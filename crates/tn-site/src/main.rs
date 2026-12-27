@@ -473,11 +473,49 @@ fn dist_to_segment(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 
 }
 
 fn rounded_rect_sdf(px: f32, py: f32, half: f32, radius: f32) -> f32 {
-    let qx = (px - 32.0).abs() - (half - radius);
-    let qy = (py - 32.0).abs() - (half - radius);
+    let qx = (px - 128.0).abs() - (half - radius);
+    let qy = (py - 128.0).abs() - (half - radius);
     let ox = qx.max(0.0);
     let oy = qy.max(0.0);
     (ox * ox + oy * oy).sqrt() + qx.max(qy).min(0.0) - radius
+}
+
+fn lerp_u8(a: u8, b: u8, t: f32) -> u8 {
+    let t = t.clamp(0.0, 1.0);
+    (a as f32 + (b as f32 - a as f32) * t).round().clamp(0.0, 255.0) as u8
+}
+
+fn lerp_rgb(a: [u8; 3], b: [u8; 3], t: f32) -> [u8; 3] {
+    [
+        lerp_u8(a[0], b[0], t),
+        lerp_u8(a[1], b[1], t),
+        lerp_u8(a[2], b[2], t),
+    ]
+}
+
+fn lerp_rgb3(a: [u8; 3], b: [u8; 3], c: [u8; 3], mid: f32, t: f32) -> [u8; 3] {
+    let t = t.clamp(0.0, 1.0);
+    if t <= mid {
+        lerp_rgb(a, b, t / mid)
+    } else {
+        lerp_rgb(b, c, (t - mid) / (1.0 - mid))
+    }
+}
+
+fn point_in_poly(px: f32, py: f32, pts: &[(f32, f32)]) -> bool {
+    let mut inside = false;
+    let mut j = pts.len() - 1;
+    for i in 0..pts.len() {
+        let (xi, yi) = pts[i];
+        let (xj, yj) = pts[j];
+        let intersects = ((yi > py) != (yj > py))
+            && (px < (xj - xi) * (py - yi) / ((yj - yi) + 1e-6) + xi);
+        if intersects {
+            inside = !inside;
+        }
+        j = i;
+    }
+    inside
 }
 
 fn blend_rgba(dst: &mut [u8; 4], src: [u8; 3], alpha: f32) {
@@ -498,40 +536,95 @@ fn blend_rgba(dst: &mut [u8; 4], src: [u8; 3], alpha: f32) {
     dst[3] = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
 }
 
-/// Renders `site/assets/mark.svg` geometry on a 64x64 viewBox at `size` x `size`.
+/// Renders `site/assets/mark.svg` geometry on a 256x256 viewBox at `size` x `size`.
 fn render_mark_rgba(size: u32) -> Vec<u8> {
+    const T_POLY: [(f32, f32); 9] = [
+        (62.0, 62.0),
+        (194.0, 62.0),
+        (182.0, 86.0),
+        (142.0, 86.0),
+        (142.0, 140.0),
+        (128.0, 156.0),
+        (114.0, 140.0),
+        (114.0, 86.0),
+        (74.0, 86.0),
+    ];
+    const CHEV_L: [(f32, f32); 4] = [
+        (70.0, 140.0),
+        (82.0, 128.0),
+        (128.0, 174.0),
+        (128.0, 198.0),
+    ];
+    const CHEV_R: [(f32, f32); 4] = [
+        (186.0, 140.0),
+        (174.0, 128.0),
+        (128.0, 174.0),
+        (128.0, 198.0),
+    ];
     let mut buf = vec![0u8; (size as usize) * (size as usize) * 4];
-    let scale = 64.0 / size as f32;
-    let aa = scale * 0.75;
+    let scale = 256.0 / size as f32;
+    let aa = scale * 0.65;
     for y in 0..size {
         for x in 0..size {
             let mut px = [0u8; 4];
             let mut cov_bg = 0.0f32;
-            let mut cov_bd = 0.0f32;
+            let mut cov_rim = 0.0f32;
+            let mut cov_spec = 0.0f32;
             let mut cov_t = 0.0f32;
-            let mut cov_c = 0.0f32;
+            let mut cov_cl = 0.0f32;
+            let mut cov_cr = 0.0f32;
             for sy in 0..2 {
                 for sx in 0..2 {
                     let fx = (x as f32 + 0.25 + 0.5 * sx as f32) * scale;
                     let fy = (y as f32 + 0.25 + 0.5 * sy as f32) * scale;
-                    let sdf = rounded_rect_sdf(fx, fy, 30.0, 14.0);
-                    cov_bg += ((0.5 - sdf / aa).clamp(0.0, 1.0)) * 0.25;
-                    let bd = (sdf.abs() - 1.0).max(-10.0);
-                    cov_bd += ((0.5 - bd / aa).clamp(0.0, 1.0)) * 0.25;
-                    let d_bar = dist_to_segment(fx, fy, 18.0, 22.0, 46.0, 22.0);
-                    let d_stem = dist_to_segment(fx, fy, 32.0, 22.0, 32.0, 46.0);
-                    let d_t = d_bar.min(d_stem) - 2.25;
-                    cov_t += ((0.5 - d_t / aa).clamp(0.0, 1.0)) * 0.25;
-                    let d_c1 = dist_to_segment(fx, fy, 22.0, 36.0, 32.0, 46.0);
-                    let d_c2 = dist_to_segment(fx, fy, 32.0, 46.0, 42.0, 36.0);
-                    let d_c = d_c1.min(d_c2) - 1.6;
-                    cov_c += ((0.5 - d_c / aa).clamp(0.0, 1.0)) * 0.25;
+                    let sdf = rounded_rect_sdf(fx, fy, 116.0, 54.0);
+                    cov_bg += (0.5 - sdf / aa).clamp(0.0, 1.0) * 0.25;
+                    let rim = sdf.abs() - 1.5;
+                    cov_rim += (0.5 - rim / aa).clamp(0.0, 1.0) * 0.25;
+                    let d_spec = dist_to_segment(fx, fy, 66.0, 15.0, 190.0, 15.0) - 0.9;
+                    cov_spec += (0.5 - d_spec / aa).clamp(0.0, 1.0) * 0.25;
+                    if point_in_poly(fx, fy, &T_POLY) {
+                        cov_t += 0.25;
+                    }
+                    if point_in_poly(fx, fy, &CHEV_L) {
+                        cov_cl += 0.25;
+                    }
+                    if point_in_poly(fx, fy, &CHEV_R) {
+                        cov_cr += 0.25;
+                    }
                 }
             }
-            blend_rgba(&mut px, [0x0c, 0x0d, 0x10], cov_bg);
-            blend_rgba(&mut px, [0x9c, 0xa3, 0xaf], cov_bd);
-            blend_rgba(&mut px, [0xe5, 0xe7, 0xeb], cov_t);
-            blend_rgba(&mut px, [0xd4, 0xaf, 0x37], cov_c);
+            let cx = (x as f32 + 0.5) * scale;
+            let cy = (y as f32 + 0.5) * scale;
+            let ty = ((cy - 12.0) / 232.0).clamp(0.0, 1.0);
+            let bg = lerp_rgb([0x18, 0x1a, 0x22], [0x0b, 0x0c, 0x10], ty);
+            blend_rgba(&mut px, bg, cov_bg);
+
+            // Radial gold core glow
+            let dx = cx - 128.0;
+            let dy = cy - 118.0;
+            let r = (dx * dx + dy * dy).sqrt() / 112.0;
+            if r < 1.0 && cov_bg > 0.0 {
+                let glow_a = (1.0 - r).powi(2) * 0.24 * cov_bg;
+                blend_rgba(&mut px, [0xd4, 0xaf, 0x37], glow_a);
+            }
+
+            let rim_rgb = lerp_rgb3([0xe5, 0xe7, 0xeb], [0xd4, 0xaf, 0x37], [0x1e, 0x24, 0x30], 0.46, ty);
+            blend_rgba(&mut px, rim_rgb, cov_rim * 0.72);
+            blend_rgba(&mut px, [0xe5, 0xe7, 0xeb], cov_spec * 0.38);
+
+            let t_grad = ((cy - 62.0) / 94.0).clamp(0.0, 1.0);
+            let silver = lerp_rgb3([0xff, 0xff, 0xff], [0xe5, 0xe7, 0xeb], [0x94, 0xa3, 0xb8], 0.52, t_grad);
+            blend_rgba(&mut px, silver, cov_t);
+
+            let gl_t = (((cx - 70.0) / 58.0) + ((cy - 128.0) / 70.0)) * 0.5;
+            let gold_l = lerp_rgb3([0xf6, 0xe2, 0x7a], [0xd4, 0xaf, 0x37], [0xa6, 0x7c, 0x1b], 0.55, gl_t);
+            blend_rgba(&mut px, gold_l, cov_cl);
+
+            let gr_t = (((186.0 - cx) / 58.0) + ((cy - 128.0) / 70.0)) * 0.5;
+            let gold_r = lerp_rgb3([0xe7, 0xc9, 0x68], [0xb8, 0x90, 0x1e], [0x7d, 0x5e, 0x10], 0.55, gr_t);
+            blend_rgba(&mut px, gold_r, cov_cr);
+
             let idx = ((y * size + x) as usize) * 4;
             buf[idx..idx + 4].copy_from_slice(&px);
         }
