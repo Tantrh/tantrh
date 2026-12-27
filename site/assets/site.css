@@ -47,7 +47,7 @@
   --tn-header-bg: color-mix(in srgb, var(--tn-panel) 90%, transparent);
   --tn-shadow-md: 0 10px 24px -10px rgba(17, 19, 24, 0.12);
   --tn-hero-img: url("hero-grid-light.svg");
-  --tn-hero-scrim: radial-gradient(ellipse min(44rem, 90%) 72% at 50% 44%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 62%, var(--tn-bg) 100%);
+  --tn-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 34%, transparent 0%, color-mix(in srgb, var(--tn-bg) 28%, transparent) 66%, var(--tn-bg) 100%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -76,6 +76,7 @@
     --tn-header-bg: color-mix(in srgb, var(--tn-bg) 82%, transparent);
     --tn-shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
     --tn-hero-img: url("hero-grid-dark.svg");
+    --tn-hero-scrim: radial-gradient(ellipse min(44rem, 90%) 72% at 50% 44%, color-mix(in srgb, var(--tn-bg) 56%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 62%, var(--tn-bg) 100%);
   }
 }
 
@@ -108,6 +109,7 @@
   --tn-header-bg: color-mix(in srgb, var(--tn-bg) 82%, transparent);
   --tn-shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
   --tn-hero-img: url("hero-grid-dark.svg");
+  --tn-hero-scrim: radial-gradient(ellipse min(44rem, 90%) 72% at 50% 44%, color-mix(in srgb, var(--tn-bg) 56%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 62%, var(--tn-bg) 100%);
 }
 
 /* Color Vision Safe (Okabe-Ito Blue / Orange accents) */
@@ -336,7 +338,8 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
   font-size: clamp(2.1rem, 4.8vw, 3.85rem); font-weight: 800; letter-spacing: -0.035em;
   line-height: 1.08; margin: var(--tn-sp-2) 0 var(--tn-sp-3); max-width: 20ch;
 }
-.lead { margin: 0 auto var(--tn-sp-4); max-width: 60ch; font-size: clamp(1rem, 1.35vw, 1.15rem); color: var(--tn-prose); }
+.lead { margin: 0 0 var(--tn-sp-4); max-width: 60ch; font-size: clamp(1rem, 1.35vw, 1.15rem); color: var(--tn-prose); }
+.hero-center .lead { margin-inline: auto; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.65rem; justify-content: center; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 40px;
