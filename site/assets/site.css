@@ -318,7 +318,7 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
 
 /* Hero Band with Contained CSS Background & Center-Weighted Scrim */
 .hero-band { position: relative; isolation: isolate; padding: var(--tn-section-gap) 0 1rem; }
-.hero-band .status-pill { max-width: 100%; white-space: normal; text-align: center; }
+.hero-band .status-pill { max-width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; white-space: normal; text-align: center; }
 .hero-bg {
   position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: var(--tn-r-lg);
   pointer-events: none;

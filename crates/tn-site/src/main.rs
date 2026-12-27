@@ -590,6 +590,10 @@ fn verify_site(root: &Path) -> Result<usize, String> {
     let prefs_digest = sha256(&prefs_bytes);
     let prefs_hash = hex_lower(&prefs_digest)[..12].to_owned();
     let prefs_sri = format!("sha256-{}", base64_encode(&prefs_digest));
+    let site_css_bytes = fs::read(root.join("assets/site.css"))
+        .map_err(|e| format!("missing assets/site.css: {e}"))?;
+    let site_css_hash = hex_lower(&sha256(&site_css_bytes))[..12].to_owned();
+    let nx_css_hash = &NX_CSS_SHA256[..12];
 
     let llms =
         fs::read_to_string(root.join("llms.txt")).map_err(|e| format!("missing llms.txt: {e}"))?;
@@ -677,6 +681,16 @@ fn verify_site(root: &Path) -> Result<usize, String> {
                 ] {
                     if !text.contains(fav) {
                         return Err(format!("{rel}: missing favicon link {fav}."));
+                    }
+                }
+                for css_link in [
+                    format!("href=\"/assets/site.css?v={site_css_hash}\""),
+                    format!("href=\"/assets/nx.css?v={nx_css_hash}\""),
+                ] {
+                    if !text.contains(&css_link) {
+                        return Err(format!(
+                            "{rel}: missing cache-busted stylesheet {css_link}."
+                        ));
                     }
                 }
                 let stripped = strip_allowed_scripts(&text, &prefs_hash, &prefs_sri, &rel)?;
