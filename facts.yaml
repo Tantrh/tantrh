@@ -1,0 +1,38 @@
+# Versioned factual snapshot for tantrh.com/investors/.
+# Informational thesis only — pre-revenue and pre-incorporation at v0.0.1.
+version: "0.0.1"
+updated: "2026-12-27"
+legal_status: "Pre-incorporation, pre-revenue, open-source project"
+org_github: "https://github.com/Tantrh"
+previous_org: "SharbhDev"
+canonical_domain: "https://tantrh.com"
+
+flagship:
+  name: "Sharbh"
+  domain: "https://sharbh.dev"
+  repo: "https://github.com/Tantrh/sharbh"
+  license: "Apache-2.0"
+  role: "Local-first pure-Rust Agentic Development Environment"
+  dependencies_on_rd_tracks: "none"
+
+research_tracks:
+  - name: "Shulni"
+    domain: "https://shulni.dev"
+    repo: "https://github.com/Tantrh/shulni"
+    license: "Apache-2.0 (sn-base adds LLVM-exception)"
+    role: "Explicit-effect systems and UI programming language"
+  - name: "Prangri"
+    domain: "https://prangri.dev"
+    repo: "https://github.com/Tantrh/prangri"
+    license: "Apache-2.0"
+    role: "Security-hardened UI toolkit for SBC, mobile, desktop, web, and TV"
+  - name: "Mandrh"
+    domain: "https://mandrh.dev"
+    repo: "https://github.com/Tantrh/mandrh"
+    license: "Apache-2.0"
+    role: "Optional capability-isolated agentic OS research substrate"
+
+signed_pitch_release:
+  tag: "pitch-v0.0.1-r5"
+  current_host: "https://github.com/Tantrh/sharbh/releases/tag/pitch-v0.0.1-r5"
+  sha256sums_prefix: "a2999564e6a4"

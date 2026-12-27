@@ -1,0 +1,17 @@
+version = 1
+SPDX-PackageName = "tantrh"
+SPDX-PackageSupplier = "Sarvex Jatasra <sarvex.jatasra@gmail.com>"
+SPDX-PackageDownloadLocation = "https://github.com/Tantrh/tantrh"
+
+[[annotations]]
+path = [
+  "site/**",
+  "crates/**",
+  ".github/**",
+  ".srx/**",
+  "LICENSE", "NOTICE", "DCO", "TRADEMARKS.md", "SECURITY.md", "REUSE.toml",
+  "README.md", "CHANGELOG.md", "VERSION", "facts.yaml", ".gitignore"
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Sarvex Jatasra <sarvex.jatasra@gmail.com>"
+SPDX-License-Identifier = "Apache-2.0"

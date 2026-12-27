@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tantrh.com/sitemap.xml

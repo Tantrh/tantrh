@@ -1,0 +1,3 @@
+# tantrh.dev, www.tantrh.dev, and www.tantrh.com -> https://tantrh.com/$1 (301)
+# are enforced at the Cloudflare Zone Single Redirect Rule layer to keep
+# .dev HSTS TLS clean and prevent multi-hop redirect chains.

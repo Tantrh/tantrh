@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<title>Tantrh — Local-First Pure-Rust Developer Tools</title>
+<meta name="description" content="Tantrh builds Sharbh, a local-first pure-Rust agentic development environment, alongside independent Apache-2.0 research tracks Shulni, Prangri, and Mandrh.">
+<link rel="canonical" href="https://tantrh.com/">
+<meta property="og:site_name" content="Tantrh">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tantrh — Local-First Pure-Rust Developer Tools">
+<meta property="og:description" content="Parent organization behind Sharbh (Rust ADE) and independent research tracks Shulni, Prangri, and Mandrh.">
+<meta property="og:url" content="https://tantrh.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Tantrh — Local-First Pure-Rust Developer Tools">
+<meta name="twitter:description" content="Parent organization behind Sharbh (Rust ADE) and independent research tracks Shulni, Prangri, and Mandrh.">
+<link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/nx.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://tantrh.com/#org","name":"Tantrh","url":"https://tantrh.com/","email":"hello@tantrh.com","logo":{"@type":"ImageObject","url":"https://tantrh.com/assets/mark.svg"},"sameAs":["https://github.com/Tantrh","https://www.linkedin.com/company/tantrh","https://sharbh.dev/","https://shulni.dev/","https://prangri.dev/","https://mandrh.dev/"]},{"@type":"WebSite","@id":"https://tantrh.com/#website","url":"https://tantrh.com/","name":"Tantrh","publisher":{"@id":"https://tantrh.com/#org"}}]}</script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<input class="state-input" type="radio" name="tn-theme" id="theme-light">
+<input class="state-input" type="radio" name="tn-theme" id="theme-auto" checked>
+<input class="state-input" type="radio" name="tn-theme" id="theme-dark">
+<input class="state-input" type="checkbox" id="tn-vision">
+<input class="state-input" type="radio" name="tn-morph" id="morph-auto" checked>
+<input class="state-input" type="radio" name="tn-morph" id="morph-f0">
+<input class="state-input" type="radio" name="tn-morph" id="morph-f1">
+<input class="state-input" type="radio" name="tn-morph" id="morph-f2">
+<input class="state-input" type="radio" name="tn-morph" id="morph-f3">
+<input class="state-input" type="radio" name="tn-morph" id="morph-f4">
+<input class="state-input" type="radio" name="tn-morph" id="morph-f5">
+<input class="state-input" type="radio" name="tn-density" id="density-compact">
+<input class="state-input" type="radio" name="tn-density" id="density-normal" checked>
+<input class="state-input" type="radio" name="tn-density" id="density-comfortable">
+<script src="/assets/prefs.js" integrity="sha256-Roiscdz3zPsz0BmfKEiTrTohpAoK9xpZ5D6/lehd7uc=" crossorigin="anonymous"></script>
+<header class="site-header"><div class="header-inner">
+<a class="brand-link" href="/"><img src="/assets/mark.svg" alt="" width="30" height="30"><span>TANTRH</span><span class="status-pill status-pill--accent nav-pill-hide">v0.0.1 Pre-GA</span></a>
+<nav class="nav-primary" aria-label="Primary">
+<a href="/" aria-current="page">Products</a>
+<a href="/security/">Security</a>
+<a href="https://sharbh.dev/research/" rel="noopener noreferrer">Research</a>
+<a href="/investors/">Investors</a>
+<a href="/about/">About</a>
+</nav>
+<div class="nav-actions">
+<button type="button" class="ctrl-btn" popovertarget="morph-popover" aria-label="Visual effects level"><span class="ctrl-dot" aria-hidden="true"></span><span>FX</span><span class="morph-val" aria-hidden="true"></span></button>
+<button type="button" class="ctrl-btn desktop-only" popovertarget="density-popover" aria-label="Layout spacing density"><span>Spacing</span><span class="density-val" aria-hidden="true"></span></button>
+<div class="mode-switch desktop-only" role="group" aria-label="Color mode">
+<label class="mode-opt" for="theme-light" title="Light mode">Light</label>
+<label class="mode-opt" for="theme-auto" title="Follow OS color mode">Auto</label>
+<label class="mode-opt" for="theme-dark" title="Dark mode">Dark</label>
+</div>
+<label class="ctrl-btn ctrl-btn--vision desktop-only" for="tn-vision" aria-label="Color vision palette">Vision</label>
+<a class="nav-icon-btn" href="https://github.com/Tantrh" rel="noopener noreferrer" aria-label="Tantrh GitHub Organization">GH</a>
+<button type="button" class="mobile-menu-btn" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+</div></div></header>
+<nav id="mobile-nav" class="nav-pop" popover="auto" aria-label="Mobile">
+<div class="pop-head"><strong>Navigation</strong><button type="button" class="pop-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button></div>
+<div class="mobile-links">
+<a href="/" aria-current="page">Products</a>
+<a href="/security/">Security</a>
+<a href="https://sharbh.dev/research/" rel="noopener noreferrer">Research</a>
+<a href="/investors/">Investors</a>
+<a href="/about/">About</a>
+</div>
+<div class="mobile-lbl">Color Mode</div>
+<div class="seg-grid" role="group" aria-label="Mobile color mode">
+<label class="opt-lbl" for="theme-light">Light</label>
+<label class="opt-lbl" for="theme-auto">Auto</label>
+<label class="opt-lbl" for="theme-dark">Dark</label>
+</div>
+<div class="mobile-lbl">Spacing Density</div>
+<div class="seg-grid" role="group" aria-label="Mobile spacing density">
+<label class="opt-lbl" for="density-compact">Compact</label>
+<label class="opt-lbl" for="density-normal">Normal</label>
+<label class="opt-lbl" for="density-comfortable">Comfortable</label>
+</div>
+<div class="mobile-lbl">Accessibility</div>
+<label class="opt-lbl" for="tn-vision">Color Vision Palette</label>
+</nav>
+<div id="morph-popover" class="nav-pop" popover="auto" aria-label="Visual effects level">
+<div class="pop-head"><strong>Visual Effects</strong><button type="button" class="pop-close" popovertarget="morph-popover" popovertargetaction="hide">Esc</button></div>
+<label class="opt-lbl" for="morph-auto">Auto (OS default)</label>
+<div class="seg-grid seg-grid--fx" role="group" aria-label="Effects tier">
+<label class="opt-lbl" for="morph-f0">F0</label>
+<label class="opt-lbl" for="morph-f1">F1</label>
+<label class="opt-lbl" for="morph-f2">F2</label>
+<label class="opt-lbl" for="morph-f3">F3</label>
+<label class="opt-lbl" for="morph-f4">F4</label>
+<label class="opt-lbl" for="morph-f5">F5</label>
+</div>
+<p class="pop-note">Controls hero backdrop rendering, header blur, borders, and surface elevation. F0–F2 remove backdrop artwork and blur.</p>
+</div>
+<div id="density-popover" class="nav-pop" popover="auto" aria-label="Layout spacing density">
+<div class="pop-head"><strong>Layout Spacing</strong><button type="button" class="pop-close" popovertarget="density-popover" popovertargetaction="hide">Esc</button></div>
+<div class="seg-grid" role="group" aria-label="Spacing density">
+<label class="opt-lbl" for="density-compact">Compact</label>
+<label class="opt-lbl" for="density-normal">Normal</label>
+<label class="opt-lbl" for="density-comfortable">Comfortable</label>
+</div>
+<p class="pop-note">Adjusts card padding, grid gaps, and vertical rhythm across Tantrh pages.</p>
+</div>
+<main id="content"><div class="container">
+<section class="hero-band" aria-label="Tantrh overview">
+<div class="hero-bg" aria-hidden="true"></div>
+<div class="hero-center">
+<img class="hero-mark" src="/assets/mark.svg" alt="" width="64" height="64">
+<span class="status-pill status-pill--accent">TANTRH · OPEN-SOURCE RUST TOOLS · v0.0.1 PRE-GA</span>
+<h1>Isolated developer tools built in pure Rust.</h1>
+<p class="lead">Tantrh is the parent organization behind <strong>Sharbh</strong>, a local-first agentic development environment that keeps secrets outside child processes. All core code ships under <code>Apache-2.0</code> with zero telemetry by default.</p>
+<div class="btn-row">
+<a class="btn btn-primary" href="https://sharbh.dev/" rel="noopener noreferrer">Open Sharbh (Flagship)</a>
+<a class="btn" href="/security/">Security and Trust</a>
+<a class="btn" href="https://github.com/Tantrh" rel="noopener noreferrer">Browse GitHub</a>
+</div>
+</div>
+</section>
+<section class="section" aria-label="Flagship product">
+<div class="section-head"><div class="eyebrow">Flagship Product</div><h2>Sharbh runs standalone</h2></div>
+<div class="grid-2">
+<article class="card card--flagship">
+<span class="status-pill status-pill--ok">Flagship · Standalone</span>
+<h3>Sharbh — Rust Agentic Development Environment</h3>
+<p>One pure-Rust daemon coordinates CLI, TUI, Desktop GUI, Web, Mobile, and TV clients with fail-closed Cedar policies, OS sandboxing, and atomic rollback. Sharbh runs on macOS, Linux, and Windows with zero dependency on the three research tracks below.</p>
+<div class="card-meta"><a href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev</a><a href="https://github.com/Tantrh/sharbh" rel="noopener noreferrer">Tantrh/sharbh</a><a href="https://sharbh.dev/contain/" rel="noopener noreferrer">Containment Proof</a></div>
+</article>
+<article class="card">
+<span class="status-pill status-pill--warn">Platform Support</span>
+<h3>Hub, Catalog, Gateway, and Benchmark</h3>
+<p>Companion repositories supply signed TUF and DSSE packages (<code>hub</code>, <code>catalog</code>), a blind-streaming inference router (<code>gateway</code>), and an open confinement benchmark (<code>cagebench</code>). Official installers live in <code>homebrew-tap</code> and <code>scoop-bucket</code>.</p>
+<div class="card-meta"><a href="https://github.com/Tantrh/hub" rel="noopener noreferrer">Tantrh/hub</a><a href="https://github.com/Tantrh/gateway" rel="noopener noreferrer">Tantrh/gateway</a><a href="https://tantrh.github.io/cagebench/" rel="noopener noreferrer">cagebench</a></div>
+</article>
+</div>
+</section>
+<section class="section" aria-label="Independent research tracks">
+<div class="section-head"><div class="eyebrow">Independent R&amp;D Tracks</div><h2>Optional systems research behind stop-loss gates</h2></div>
+<div class="grid-3">
+<article class="card">
+<span class="status-pill">R&amp;D · Language</span>
+<h3>Shulni</h3>
+<p>Explicit-effect systems and UI programming language that compiles lexical arenas to strict ISO C11 and WASI 0.3 for constrained boards, MCUs, and local AI.</p>
+<div class="card-meta"><a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev</a><a href="https://github.com/Tantrh/shulni" rel="noopener noreferrer">Tantrh/shulni</a></div>
+</article>
+<article class="card">
+<span class="status-pill">R&amp;D · UI Toolkit</span>
+<h3>Prangri</h3>
+<p>Security-hardened UI toolkit written in Shulni for 512 MiB SBC, mobile, tablet, desktop, web, and TV targets with Safety Capsules and zero Electron overhead.</p>
+<div class="card-meta"><a href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev</a><a href="https://github.com/Tantrh/prangri" rel="noopener noreferrer">Tantrh/prangri</a></div>
+</article>
+<article class="card">
+<span class="status-pill">R&amp;D · OS Substrate</span>
+<h3>Mandrh</h3>
+<p>Optional capability-isolated agentic operating system substrate. Sharbh runs without Mandrh on standard developer machines.</p>
+<div class="card-meta"><a href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev</a><a href="https://github.com/Tantrh/mandrh" rel="noopener noreferrer">Tantrh/mandrh</a></div>
+</article>
+</div>
+</section>
+</div></main>
+<footer class="site-footer"><div class="footer-inner">
+<div class="footer-grid">
+<div class="footer-col"><h4>Tantrh</h4><ul>
+<li>Local-first pure-Rust developer tools under <code>Apache-2.0</code>.</li>
+<li>Pre-incorporation and pre-revenue at <code>v0.0.1</code>.</li>
+<li>Contact: <a href="mailto:hello@tantrh.com">hello@tantrh.com</a></li>
+</ul></div>
+<div class="footer-col"><h4>Company</h4><ul>
+<li><a href="/">Products</a></li>
+<li><a href="/investors/">Investors</a></li>
+<li><a href="/security/">Security and Trust</a></li>
+<li><a href="/about/">About and Org History</a></li>
+</ul></div>
+<div class="footer-col"><h4>Developer Portals</h4><ul>
+<li><a href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev</a></li>
+<li><a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev</a></li>
+<li><a href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev</a></li>
+<li><a href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+</ul></div>
+</div>
+<div class="footer-bottom"><span>&copy; 2026 Tantrh &middot; Apache-2.0 &middot; DCO 1.1</span><span><a href="https://github.com/Tantrh" rel="noopener noreferrer">github.com/Tantrh</a> &middot; <a href="/.well-known/security.txt">security.txt</a></span></div>
+</div></footer>
+</body>
+</html>
