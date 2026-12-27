@@ -12,7 +12,7 @@ flagship:
   domain: "https://sharbh.dev"
   repo: "https://github.com/Tantrh/sharbh"
   license: "Apache-2.0"
-  role: "Local-first pure-Rust Agentic Development Environment"
+  role: "Local-first Agentic Development Environment"
   dependencies_on_rd_tracks: "none"
 
 research_tracks:

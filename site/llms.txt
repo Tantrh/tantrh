@@ -1,6 +1,6 @@
 # Tantrh
 
-> Tantrh builds local-first, pure-Rust developer tools under Apache-2.0. Pre-incorporation and pre-revenue at v0.0.1.
+> Tantrh builds local-first, native developer tools under Apache-2.0. Pre-incorporation and pre-revenue at v0.0.1.
 
 ## Company Hub
 - [Home](https://tantrh.com/): Five-second architecture map separating flagship Sharbh from independent R&D tracks.
@@ -9,7 +9,7 @@
 - [About](https://tantrh.com/about/): Founder, org-rename history, and pronunciation guide.
 
 ## Product Portals
-- [Sharbh (Flagship Rust ADE)](https://sharbh.dev/llms.txt)
+- [Sharbh (Flagship ADE)](https://sharbh.dev/llms.txt)
 - [Shulni (Programming Language)](https://shulni.dev/llms.txt)
 - [Prangri (UI Toolkit)](https://prangri.dev/llms.txt)
 - [Mandrh (Agentic OS Substrate)](https://mandrh.dev/llms.txt)

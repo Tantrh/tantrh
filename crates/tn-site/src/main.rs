@@ -15,6 +15,14 @@ const PNG_MAGIC: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
 const LD_OPEN: &str = "<script type=\"application/ld+json\">";
 const LD_CLOSE: &str = "</script>";
 const ZONE2_BANNED: &[&str] = &["sharbh vyuha", "trika", "dakshinacara", "vamacara"];
+const RUST_BRAND_BANNED: &[&str] = &[
+    "pure-rust",
+    "pure rust",
+    "rust tools",
+    "rust ade",
+    "rust agentic",
+    "built in rust",
+];
 const LEGACY_URLS: &[&str] = &["github.com/sharbhdev", "sharbhdev.github.io"];
 
 const SHA256_K: [u32; 64] = [
@@ -650,6 +658,13 @@ fn verify_site(root: &Path) -> Result<usize, String> {
             for bad in ZONE2_BANNED {
                 if lower.contains(bad) {
                     return Err(format!("{rel}: Zone-2 term '{bad}' leaked in Zone-1."));
+                }
+            }
+            if rel.ends_with(".html") || rel.ends_with(".txt") {
+                for bad in RUST_BRAND_BANNED {
+                    if lower.contains(bad) {
+                        return Err(format!("{rel}: Rust brand phrase '{bad}' leaked."));
+                    }
                 }
             }
             if rel.ends_with(".html") {

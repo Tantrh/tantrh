@@ -10,13 +10,13 @@ This repository hosts the canonical company hub for **Tantrh** (`https://tantrh.
 ## Repository Layout
 
 * `site/`: Lean static HTML5, Obsidian + Silver/Gold CSS, shared SHA-256-locked `nx.css`, SRI-pinned `prefs.js`, and Cloudflare Pages `_headers` / `_redirects`.
-* `crates/tn-site/`: Pure-Rust (`std` only, zero external crates, `#![forbid(unsafe_code)]`) static verifier checking `nx.css` integrity, inert JSON-LD safety, CSP headers, `SharbhDev` leak bans, Zone-1 terminology purity, and `_redirects` shadowing.
+* `crates/tn-site/`: Zero-dependency (`std` only, zero external crates, `#![forbid(unsafe_code)]`) static verifier checking `nx.css` integrity, inert JSON-LD safety, CSP headers, `SharbhDev` leak bans, Zone-1 terminology purity, and `_redirects` shadowing.
 * `facts.yaml`: Versioned factual snapshot for `/investors/`.
 * `.github/workflows/deploy.yml`: CI verification and Cloudflare Pages Direct Upload (`tantrh-web`).
 
 ## Five-Second Hierarchy
 
-* **Flagship Product:** [Sharbh](https://sharbh.dev) (`Tantrh/sharbh`) — Local-first Rust Agentic Development Environment. Zero dependency on the three research tracks.
+* **Flagship Product:** [Sharbh](https://sharbh.dev) (`Tantrh/sharbh`) — Local-first Agentic Development Environment. Zero dependency on the three research tracks.
 * **Independent R&D Tracks:** [Shulni](https://shulni.dev) (language), [Prangri](https://prangri.dev) (UI toolkit), and [Mandrh](https://mandrh.dev) (agentic OS substrate).
 * **Organization Manifest:** [Tantrh/.github `repos.yaml`](https://github.com/Tantrh/.github/blob/main/repos.yaml).
 
