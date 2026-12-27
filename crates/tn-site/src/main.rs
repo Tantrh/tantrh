@@ -482,7 +482,9 @@ fn rounded_rect_sdf(px: f32, py: f32, half: f32, radius: f32) -> f32 {
 
 fn lerp_u8(a: u8, b: u8, t: f32) -> u8 {
     let t = t.clamp(0.0, 1.0);
-    (a as f32 + (b as f32 - a as f32) * t).round().clamp(0.0, 255.0) as u8
+    (a as f32 + (b as f32 - a as f32) * t)
+        .round()
+        .clamp(0.0, 255.0) as u8
 }
 
 fn lerp_rgb(a: [u8; 3], b: [u8; 3], t: f32) -> [u8; 3] {
@@ -508,8 +510,8 @@ fn point_in_poly(px: f32, py: f32, pts: &[(f32, f32)]) -> bool {
     for i in 0..pts.len() {
         let (xi, yi) = pts[i];
         let (xj, yj) = pts[j];
-        let intersects = ((yi > py) != (yj > py))
-            && (px < (xj - xi) * (py - yi) / ((yj - yi) + 1e-6) + xi);
+        let intersects =
+            ((yi > py) != (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) + 1e-6) + xi);
         if intersects {
             inside = !inside;
         }
@@ -549,12 +551,7 @@ fn render_mark_rgba(size: u32) -> Vec<u8> {
         (114.0, 86.0),
         (74.0, 86.0),
     ];
-    const CHEV_L: [(f32, f32); 4] = [
-        (70.0, 140.0),
-        (82.0, 128.0),
-        (128.0, 174.0),
-        (128.0, 198.0),
-    ];
+    const CHEV_L: [(f32, f32); 4] = [(70.0, 140.0), (82.0, 128.0), (128.0, 174.0), (128.0, 198.0)];
     const CHEV_R: [(f32, f32); 4] = [
         (186.0, 140.0),
         (174.0, 128.0),
@@ -609,20 +606,44 @@ fn render_mark_rgba(size: u32) -> Vec<u8> {
                 blend_rgba(&mut px, [0xd4, 0xaf, 0x37], glow_a);
             }
 
-            let rim_rgb = lerp_rgb3([0xe5, 0xe7, 0xeb], [0xd4, 0xaf, 0x37], [0x1e, 0x24, 0x30], 0.46, ty);
+            let rim_rgb = lerp_rgb3(
+                [0xe5, 0xe7, 0xeb],
+                [0xd4, 0xaf, 0x37],
+                [0x1e, 0x24, 0x30],
+                0.46,
+                ty,
+            );
             blend_rgba(&mut px, rim_rgb, cov_rim * 0.72);
             blend_rgba(&mut px, [0xe5, 0xe7, 0xeb], cov_spec * 0.38);
 
             let t_grad = ((cy - 62.0) / 94.0).clamp(0.0, 1.0);
-            let silver = lerp_rgb3([0xff, 0xff, 0xff], [0xe5, 0xe7, 0xeb], [0x94, 0xa3, 0xb8], 0.52, t_grad);
+            let silver = lerp_rgb3(
+                [0xff, 0xff, 0xff],
+                [0xe5, 0xe7, 0xeb],
+                [0x94, 0xa3, 0xb8],
+                0.52,
+                t_grad,
+            );
             blend_rgba(&mut px, silver, cov_t);
 
             let gl_t = (((cx - 70.0) / 58.0) + ((cy - 128.0) / 70.0)) * 0.5;
-            let gold_l = lerp_rgb3([0xf6, 0xe2, 0x7a], [0xd4, 0xaf, 0x37], [0xa6, 0x7c, 0x1b], 0.55, gl_t);
+            let gold_l = lerp_rgb3(
+                [0xf6, 0xe2, 0x7a],
+                [0xd4, 0xaf, 0x37],
+                [0xa6, 0x7c, 0x1b],
+                0.55,
+                gl_t,
+            );
             blend_rgba(&mut px, gold_l, cov_cl);
 
             let gr_t = (((186.0 - cx) / 58.0) + ((cy - 128.0) / 70.0)) * 0.5;
-            let gold_r = lerp_rgb3([0xe7, 0xc9, 0x68], [0xb8, 0x90, 0x1e], [0x7d, 0x5e, 0x10], 0.55, gr_t);
+            let gold_r = lerp_rgb3(
+                [0xe7, 0xc9, 0x68],
+                [0xb8, 0x90, 0x1e],
+                [0x7d, 0x5e, 0x10],
+                0.55,
+                gr_t,
+            );
             blend_rgba(&mut px, gold_r, cov_cr);
 
             let idx = ((y * size + x) as usize) * 4;
