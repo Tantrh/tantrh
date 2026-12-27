@@ -279,7 +279,7 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
 .ctrl-btn--icon { width: 34px; padding: 0; position: relative; }
 .ctrl-btn svg, .mode-opt svg, .nav-icon-btn svg, .mobile-menu-btn svg { width: 16px; height: 16px; display: block; flex-shrink: 0; }
 .ctrl-dot { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--tn-accent); }
-.nav-icon-btn { width: 34px; padding: 0; }
+.nav-icon-btn, .mobile-menu-btn { width: 34px; padding: 0; }
 .mode-switch { padding: 3px; gap: 2px; }
 @media (min-width: 1080px) {
   .header-inner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -320,6 +320,7 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
   .desktop-only { display: none !important; }
   .nav-actions { gap: 0.35rem; }
   .ctrl-btn, .mobile-menu-btn, .nav-icon-btn { height: 44px; min-width: 44px; }
+  .mobile-menu-btn { width: 44px; }
   .opt-lbl { min-height: 44px; }
 }
 @media (pointer: coarse) {
@@ -537,3 +538,101 @@ tr:last-child td { border-bottom: 0; }
 .container .nx-island-stage,
 .container .nx-cmp-panel,
 .container .nx-acc-body { padding: var(--tn-pad-card); }
+
+/* 4-Plane Pure-CSS Scroll-Driven Parallax (0 B JS, GPU-Only) */
+@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes px-bg-drift {
+      from { transform: translate3d(0, 0, 0) scale(1.06); }
+      to { transform: translate3d(0, -56px, 0) scale(1.13); }
+    }
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) body::before {
+      inset: -64px 0;
+      transform-origin: center top;
+      will-change: transform;
+      animation: px-bg-drift linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @media (min-width: 760px) {
+      @keyframes px-mark-drift {
+        from { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+        to { transform: translate3d(0, -34px, 0) scale(0.92); opacity: 0.72; }
+      }
+      @keyframes px-hero-copy {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(0, -24px, 0); }
+      }
+      @keyframes stage-scroll-zoom {
+        from { transform: perspective(1200px) translate3d(0, 22px, 0) rotateX(2.4deg) scale(0.975); }
+        to { transform: perspective(1200px) translate3d(0, -14px, 0) rotateX(0deg) scale(1); }
+      }
+      :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .hero-mark {
+        will-change: transform, opacity;
+        animation: px-mark-drift linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 520px;
+      }
+      :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .hero-band .status-pill,
+      :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .hero-center h1,
+      :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .hero-center .lead {
+        will-change: transform;
+        animation: px-hero-copy linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 520px;
+      }
+      :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .stage-shell {
+        will-change: transform;
+        animation: stage-scroll-zoom linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 480px;
+      }
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @keyframes px-head-rise {
+      from { opacity: 0.55; transform: translate3d(0, 26px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes px-card-rise {
+      from { opacity: 0.72; transform: translate3d(0, var(--px-rise, 32px), 0) scale(0.98); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes px-counter-drift {
+      from { transform: translate3d(0, 18px, 0); }
+      to { transform: translate3d(0, -18px, 0); }
+    }
+
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .section-head,
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) main section > h2 {
+      will-change: transform, opacity;
+      animation: px-head-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .card:nth-child(3n+1),
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .tele-cell:nth-child(3n+1) { --px-rise: 24px; }
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .card:nth-child(3n+2),
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .tele-cell:nth-child(3n+2) { --px-rise: 40px; }
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .card:nth-child(3n),
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .tele-cell:nth-child(3n) { --px-rise: 54px; }
+
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .card,
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .tele-cell {
+      will-change: transform, opacity;
+      animation: px-card-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .tele-rail,
+    :root:not(:has(:is(#morph-f0, #morph-f1, #morph-f2):checked)) .stage-code {
+      will-change: transform;
+      animation: px-counter-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
