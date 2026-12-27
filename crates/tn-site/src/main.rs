@@ -9,7 +9,9 @@ const NX_CSS_SHA256: &str = "2c81960d82fc14570a9366a1c097c73f2d50f389b4747112780
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
 const MAX_PREFS_JS_BYTES: usize = 1_024;
-const PREFS_OPEN_PREFIX: &str = "<script src=\"/assets/prefs.js\" integrity=\"";
+const PREFS_OPEN_PREFIX: &str = "<script src=\"/assets/prefs.js?v=";
+const ICO_PNG_HEADER: [u8; 8] = [0, 0, 1, 0, 1, 0, 32, 32];
+const PNG_MAGIC: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
 const LD_OPEN: &str = "<script type=\"application/ld+json\">";
 const LD_CLOSE: &str = "</script>";
 const ZONE2_BANNED: &[&str] = &["sharbh vyuha", "trika", "dakshinacara", "vamacara"];
@@ -192,9 +194,16 @@ fn base64_encode(bytes: &[u8]) -> String {
     out
 }
 
-/// Validates and strips inert `<script type="application/ld+json">` and SRI-pinned `prefs.js`.
-fn strip_allowed_scripts(html: &str, prefs_sri: &str, rel: &str) -> Result<String, String> {
-    let prefs_tag = format!("{PREFS_OPEN_PREFIX}{prefs_sri}\" crossorigin=\"anonymous\"></script>");
+/// Validates and strips inert `<script type="application/ld+json">` and SRI-pinned `prefs.js?v=<hash>`.
+fn strip_allowed_scripts(
+    html: &str,
+    prefs_hash: &str,
+    prefs_sri: &str,
+    rel: &str,
+) -> Result<String, String> {
+    let prefs_tag = format!(
+        "{PREFS_OPEN_PREFIX}{prefs_hash}\" integrity=\"{prefs_sri}\" crossorigin=\"anonymous\"></script>"
+    );
     let mut rest = html.replace(&prefs_tag, "");
     let mut out = String::with_capacity(rest.len());
     while let Some(idx) = rest.find(LD_OPEN) {
@@ -361,7 +370,198 @@ fn walk_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
     Ok(())
 }
 
+fn crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xffff_ffffu32;
+    for &b in data {
+        crc ^= u32::from(b);
+        for _ in 0..8 {
+            let mask = (crc & 1).wrapping_neg();
+            crc = (crc >> 1) ^ (0xedb8_8320u32 & mask);
+        }
+    }
+    !crc
+}
+
+fn adler32(data: &[u8]) -> u32 {
+    const MOD: u32 = 65_521;
+    let mut a: u32 = 1;
+    let mut b: u32 = 0;
+    for &byte in data {
+        a = (a + u32::from(byte)) % MOD;
+        b = (b + a) % MOD;
+    }
+    (b << 16) | a
+}
+
+fn push_png_chunk(out: &mut Vec<u8>, tag: &[u8; 4], data: &[u8]) {
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    out.extend_from_slice(tag);
+    out.extend_from_slice(data);
+    let mut crc_buf = Vec::with_capacity(4 + data.len());
+    crc_buf.extend_from_slice(tag);
+    crc_buf.extend_from_slice(data);
+    out.extend_from_slice(&crc32(&crc_buf).to_be_bytes());
+}
+
+fn encode_png_rgba(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
+    let stride = (width as usize) * 4;
+    let mut raw = Vec::with_capacity((stride + 1) * height as usize);
+    for y in 0..height as usize {
+        raw.push(0);
+        raw.extend_from_slice(&rgba[y * stride..(y + 1) * stride]);
+    }
+    let mut zlib = Vec::with_capacity(raw.len() + 6 + (raw.len() / 65_535 + 1) * 5);
+    zlib.extend_from_slice(&[0x78, 0x01]);
+    let mut offset = 0usize;
+    while offset < raw.len() {
+        let end = (offset + 65_535).min(raw.len());
+        let block = &raw[offset..end];
+        let is_last = if end == raw.len() { 1u8 } else { 0u8 };
+        let len = block.len() as u16;
+        zlib.push(is_last);
+        zlib.extend_from_slice(&len.to_le_bytes());
+        zlib.extend_from_slice(&(!len).to_le_bytes());
+        zlib.extend_from_slice(block);
+        offset = end;
+    }
+    zlib.extend_from_slice(&adler32(&raw).to_be_bytes());
+
+    let mut out = Vec::with_capacity(zlib.len() + 64);
+    out.extend_from_slice(&PNG_MAGIC);
+    let mut ihdr = Vec::with_capacity(13);
+    ihdr.extend_from_slice(&width.to_be_bytes());
+    ihdr.extend_from_slice(&height.to_be_bytes());
+    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]);
+    push_png_chunk(&mut out, b"IHDR", &ihdr);
+    push_png_chunk(&mut out, b"IDAT", &zlib);
+    push_png_chunk(&mut out, b"IEND", &[]);
+    out
+}
+
+fn encode_ico_png(png_32: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(22 + png_32.len());
+    out.extend_from_slice(&[0, 0, 1, 0, 1, 0]);
+    out.extend_from_slice(&[32, 32, 0, 0]);
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&32u16.to_le_bytes());
+    out.extend_from_slice(&(png_32.len() as u32).to_le_bytes());
+    out.extend_from_slice(&22u32.to_le_bytes());
+    out.extend_from_slice(png_32);
+    out
+}
+
+fn dist_to_segment(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
+    let abx = bx - ax;
+    let aby = by - ay;
+    let denom = abx * abx + aby * aby;
+    let t = if denom <= f32::EPSILON {
+        0.0
+    } else {
+        (((px - ax) * abx + (py - ay) * aby) / denom).clamp(0.0, 1.0)
+    };
+    let dx = px - (ax + t * abx);
+    let dy = py - (ay + t * aby);
+    (dx * dx + dy * dy).sqrt()
+}
+
+fn rounded_rect_sdf(px: f32, py: f32, half: f32, radius: f32) -> f32 {
+    let qx = (px - 32.0).abs() - (half - radius);
+    let qy = (py - 32.0).abs() - (half - radius);
+    let ox = qx.max(0.0);
+    let oy = qy.max(0.0);
+    (ox * ox + oy * oy).sqrt() + qx.max(qy).min(0.0) - radius
+}
+
+fn blend_rgba(dst: &mut [u8; 4], src: [u8; 3], alpha: f32) {
+    let a = alpha.clamp(0.0, 1.0);
+    if a <= 0.0 {
+        return;
+    }
+    let out_a = a + (dst[3] as f32 / 255.0) * (1.0 - a);
+    if out_a <= 0.0 {
+        return;
+    }
+    for c in 0..3 {
+        let sc = src[c] as f32 / 255.0;
+        let dc = dst[c] as f32 / 255.0;
+        let v = (sc * a + dc * (dst[3] as f32 / 255.0) * (1.0 - a)) / out_a;
+        dst[c] = (v * 255.0).round().clamp(0.0, 255.0) as u8;
+    }
+    dst[3] = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
+}
+
+/// Renders `site/assets/mark.svg` geometry on a 64x64 viewBox at `size` x `size`.
+fn render_mark_rgba(size: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; (size as usize) * (size as usize) * 4];
+    let scale = 64.0 / size as f32;
+    let aa = scale * 0.75;
+    for y in 0..size {
+        for x in 0..size {
+            let mut px = [0u8; 4];
+            let mut cov_bg = 0.0f32;
+            let mut cov_bd = 0.0f32;
+            let mut cov_t = 0.0f32;
+            let mut cov_c = 0.0f32;
+            for sy in 0..2 {
+                for sx in 0..2 {
+                    let fx = (x as f32 + 0.25 + 0.5 * sx as f32) * scale;
+                    let fy = (y as f32 + 0.25 + 0.5 * sy as f32) * scale;
+                    let sdf = rounded_rect_sdf(fx, fy, 30.0, 14.0);
+                    cov_bg += ((0.5 - sdf / aa).clamp(0.0, 1.0)) * 0.25;
+                    let bd = (sdf.abs() - 1.0).max(-10.0);
+                    cov_bd += ((0.5 - bd / aa).clamp(0.0, 1.0)) * 0.25;
+                    let d_bar = dist_to_segment(fx, fy, 18.0, 22.0, 46.0, 22.0);
+                    let d_stem = dist_to_segment(fx, fy, 32.0, 22.0, 32.0, 46.0);
+                    let d_t = d_bar.min(d_stem) - 2.25;
+                    cov_t += ((0.5 - d_t / aa).clamp(0.0, 1.0)) * 0.25;
+                    let d_c1 = dist_to_segment(fx, fy, 22.0, 36.0, 32.0, 46.0);
+                    let d_c2 = dist_to_segment(fx, fy, 32.0, 46.0, 42.0, 36.0);
+                    let d_c = d_c1.min(d_c2) - 1.6;
+                    cov_c += ((0.5 - d_c / aa).clamp(0.0, 1.0)) * 0.25;
+                }
+            }
+            blend_rgba(&mut px, [0x0c, 0x0d, 0x10], cov_bg);
+            blend_rgba(&mut px, [0x9c, 0xa3, 0xaf], cov_bd);
+            blend_rgba(&mut px, [0xe5, 0xe7, 0xeb], cov_t);
+            blend_rgba(&mut px, [0xd4, 0xaf, 0x37], cov_c);
+            let idx = ((y * size + x) as usize) * 4;
+            buf[idx..idx + 4].copy_from_slice(&px);
+        }
+    }
+    buf
+}
+
+fn write_favicons(root: &Path) -> Result<(), String> {
+    let assets = root.join("assets");
+    fs::create_dir_all(&assets).map_err(|e| format!("create assets dir: {e}"))?;
+    let png_32 = encode_png_rgba(32, 32, &render_mark_rgba(32));
+    let png_180 = encode_png_rgba(180, 180, &render_mark_rgba(180));
+    let ico = encode_ico_png(&png_32);
+    fs::write(root.join("favicon.ico"), ico).map_err(|e| format!("write favicon.ico: {e}"))?;
+    fs::write(assets.join("favicon-32x32.png"), png_32)
+        .map_err(|e| format!("write favicon-32x32.png: {e}"))?;
+    fs::write(assets.join("apple-touch-icon.png"), png_180)
+        .map_err(|e| format!("write apple-touch-icon.png: {e}"))?;
+    Ok(())
+}
+
+fn verify_favicons(root: &Path) -> Result<(), String> {
+    let ico =
+        fs::read(root.join("favicon.ico")).map_err(|e| format!("missing favicon.ico: {e}"))?;
+    if ico.len() < 30 || ico[..8] != ICO_PNG_HEADER || ico[22..30] != PNG_MAGIC {
+        return Err("favicon.ico must have 32x32 ICO header and embedded PNG magic.".to_owned());
+    }
+    for rel in ["assets/favicon-32x32.png", "assets/apple-touch-icon.png"] {
+        let bytes = fs::read(root.join(rel)).map_err(|e| format!("missing {rel}: {e}"))?;
+        if bytes.len() < 24 || bytes[..8] != PNG_MAGIC {
+            return Err(format!("{rel}: invalid PNG magic."));
+        }
+    }
+    Ok(())
+}
+
 fn verify_site(root: &Path) -> Result<usize, String> {
+    verify_favicons(root)?;
     let nx_bytes =
         fs::read(root.join("assets/nx.css")).map_err(|e| format!("missing nx.css: {e}"))?;
     let nx_hex = hex_lower(&sha256(&nx_bytes));
@@ -379,7 +579,9 @@ fn verify_site(root: &Path) -> Result<usize, String> {
             prefs_bytes.len()
         ));
     }
-    let prefs_sri = format!("sha256-{}", base64_encode(&sha256(&prefs_bytes)));
+    let prefs_digest = sha256(&prefs_bytes);
+    let prefs_hash = hex_lower(&prefs_digest)[..12].to_owned();
+    let prefs_sri = format!("sha256-{}", base64_encode(&prefs_digest));
 
     let llms =
         fs::read_to_string(root.join("llms.txt")).map_err(|e| format!("missing llms.txt: {e}"))?;
@@ -452,7 +654,17 @@ fn verify_site(root: &Path) -> Result<usize, String> {
             }
             if rel.ends_with(".html") {
                 html_count += 1;
-                let stripped = strip_allowed_scripts(&text, &prefs_sri, &rel)?;
+                for fav in [
+                    "href=\"/favicon.ico\"",
+                    "href=\"/assets/mark.svg\"",
+                    "href=\"/assets/favicon-32x32.png\"",
+                    "href=\"/assets/apple-touch-icon.png\"",
+                ] {
+                    if !text.contains(fav) {
+                        return Err(format!("{rel}: missing favicon link {fav}."));
+                    }
+                }
+                let stripped = strip_allowed_scripts(&text, &prefs_hash, &prefs_sri, &rel)?;
                 if stripped.to_ascii_lowercase().contains(" style=") {
                     return Err(format!("{rel}: inline style= attribute is forbidden."));
                 }
@@ -485,23 +697,37 @@ fn verify_site(root: &Path) -> Result<usize, String> {
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
-    if args.get(1).map(String::as_str) != Some("check") {
-        eprintln!("Usage: tn-site check [site-dir]");
-        return ExitCode::FAILURE;
-    }
     let dir = args
         .get(2)
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("site"));
-    match verify_site(&dir) {
-        Ok(pages) => {
-            println!(
-                "tn-site check: OK ({pages} HTML pages, nx.css locked, prefs.js SRI verified)"
-            );
-            ExitCode::SUCCESS
-        }
-        Err(err) => {
-            eprintln!("tn-site check: FAILED — {err}");
+    match args.get(1).map(String::as_str) {
+        Some("favicons") => match write_favicons(&dir) {
+            Ok(()) => {
+                println!(
+                    "tn-site favicons: OK (wrote favicon.ico, favicon-32x32.png, apple-touch-icon.png)"
+                );
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                eprintln!("tn-site favicons: FAILED — {err}");
+                ExitCode::FAILURE
+            }
+        },
+        Some("check") => match verify_site(&dir) {
+            Ok(pages) => {
+                println!(
+                    "tn-site check: OK ({pages} HTML pages, favicons valid, nx.css locked, prefs.js?v=<hash> SRI verified)"
+                );
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                eprintln!("tn-site check: FAILED — {err}");
+                ExitCode::FAILURE
+            }
+        },
+        _ => {
+            eprintln!("Usage: tn-site <check|favicons> [site-dir]");
             ExitCode::FAILURE
         }
     }
@@ -533,5 +759,18 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site");
         let res = verify_site(&root);
         assert!(res.is_ok(), "site verification failed: {res:?}");
+    }
+
+    #[test]
+    fn favicons_are_deterministic_valid_ico_and_png() {
+        let p32_a = encode_png_rgba(32, 32, &render_mark_rgba(32));
+        let p32_b = encode_png_rgba(32, 32, &render_mark_rgba(32));
+        assert_eq!(p32_a, p32_b);
+        assert_eq!(&p32_a[..8], &PNG_MAGIC);
+        let p180 = encode_png_rgba(180, 180, &render_mark_rgba(180));
+        assert_eq!(&p180[..8], &PNG_MAGIC);
+        let ico = encode_ico_png(&p32_a);
+        assert_eq!(&ico[..8], &ICO_PNG_HEADER);
+        assert_eq!(&ico[22..30], &PNG_MAGIC);
     }
 }

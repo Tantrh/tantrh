@@ -17,7 +17,7 @@
   --tn-sp-3: 1rem;
   --tn-sp-4: 1.5rem;
   --tn-sp-5: 2.25rem;
-  --tn-pad-card: 1.15rem 1.3rem;
+  --tn-pad-card: 0.75rem 1.3rem;
   --tn-gap-grid: 1rem;
   --tn-section-gap: 3rem;
   --tn-hero-pad: clamp(3.2rem, 6vw, 5.2rem) clamp(1.25rem, 4vw, 2.5rem);
@@ -122,13 +122,13 @@
 
 /* Density Modes */
 :root:has(#density-compact:checked) {
-  --tn-pad-card: 0.75rem 0.9rem;
+  --tn-pad-card: 0.55rem 0.9rem;
   --tn-gap-grid: 0.65rem;
   --tn-section-gap: 1.9rem;
   --tn-hero-pad: clamp(2rem, 4vw, 3.2rem) clamp(1rem, 2.5vw, 1.8rem);
 }
 :root:has(#density-comfortable:checked) {
-  --tn-pad-card: 1.65rem 1.75rem;
+  --tn-pad-card: 1.05rem 1.75rem;
   --tn-gap-grid: 1.45rem;
   --tn-section-gap: 4rem;
   --tn-hero-pad: clamp(4.2rem, 7vw, 6.2rem) clamp(1.5rem, 4vw, 3rem);
@@ -380,7 +380,7 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
 .card p { margin: 0; color: var(--tn-prose); font-size: 0.94rem; }
 .card-meta { margin-top: auto; padding-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.65rem; font-size: 0.84rem; }
 .notice {
-  margin: var(--tn-sp-3) 0; padding: 0.95rem 1.15rem; border-radius: var(--tn-r-md);
+  margin: var(--tn-sp-3) 0; padding: 0.7rem 1.15rem; border-radius: var(--tn-r-md);
   border: 1px solid var(--tn-accent); background: var(--tn-accent-soft); color: var(--tn-ink); font-size: 0.92rem;
 }
 .table-wrap { overflow-x: auto; margin-top: var(--tn-sp-3); border: 1px solid var(--tn-border); border-radius: var(--tn-r-md); }
@@ -400,3 +400,11 @@ tr:last-child td { border-bottom: 0; }
 .footer-col a { color: var(--tn-prose); text-decoration: none; }
 .footer-col a:hover { color: var(--tn-accent-hi); text-decoration: underline; }
 .footer-bottom { margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--tn-border); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; color: var(--tn-muted); }
+
+/* Asymmetric widget padding overrides (keeps SHA-locked nx.css untouched) */
+.container .nx-bento-card,
+.container .nx-step-pane,
+.container .nx-gauge-card,
+.container .nx-island-stage,
+.container .nx-cmp-panel,
+.container .nx-acc-body { padding: var(--tn-pad-card); }
