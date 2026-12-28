@@ -31,12 +31,12 @@ jobs:
           ref: main
           path: .sharbh-fonts
           sparse-checkout: |
-            crates/srx-font
+            tools/srx-font
             crates/srx-icons
       - name: Build Sharbh Nerd Font web subsets and stage tantrh.com
         if: github.event_name != 'pull_request'
         run: |
-          cargo run --release --manifest-path .sharbh-fonts/crates/srx-font/Cargo.toml -- web-subset --out-dir target/web-fonts
+          cargo run --release --manifest-path .sharbh-fonts/tools/srx-font/Cargo.toml -- web-subset --out-dir target/web-fonts
           cargo run --release --manifest-path crates/tn-site/Cargo.toml -- stage-fonts --site site --fonts-dir target/web-fonts --out dist/website
           ls dist/website/assets/fonts/*.woff >/dev/null
       - name: Deploy to Cloudflare Pages (tantrh-web)
