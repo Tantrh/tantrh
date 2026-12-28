@@ -127,6 +127,19 @@
   --tn-focus: #56B4E9;
 }
 
+.brand-grid { display: grid; grid-template-columns: 1fr; gap: var(--tn-gap-grid); margin-top: var(--tn-sp-3); }
+@media (min-width: 760px) { .brand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.brand-card {
+  margin: 0; padding: var(--tn-pad-card); border-radius: var(--tn-r-md);
+  border: 1px solid var(--tn-border); background: var(--tn-panel);
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.brand-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--tn-r-sm); display: block; background: #0B0C10; }
+.brand-card--square img { aspect-ratio: 1 / 1; max-height: 220px; width: auto; margin-inline: auto; }
+.brand-card figcaption { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--tn-muted); }
+.brand-card figcaption a { color: var(--tn-accent-hi); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.brand-card figcaption a:hover { text-decoration: underline; }
+
 /* Density Modes */
 :root:has(#density-compact:checked) {
   --tn-sp-1: 0.1rem; --tn-sp-2: 0.2rem; --tn-sp-3: 0.35rem; --tn-sp-4: 0.45rem; --tn-sp-5: 0.55rem;
@@ -453,7 +466,7 @@ pre code { font-weight: 400; }
   padding: var(--tn-hero-pad) var(--tn-sp-3) var(--tn-sp-4); display: flex; flex-direction: column; align-items: center;
 }
 .hero-center > * { max-width: 100%; min-width: 0; }
-.hero-mark { width: 64px; height: 64px; border-radius: var(--tn-r-lg); margin-bottom: 0.55rem; box-shadow: var(--tn-mark-shadow); }
+.hero-mark { width: 72px; height: 72px; border-radius: var(--tn-r-lg); margin-bottom: 0.55rem; box-shadow: var(--tn-mark-shadow); object-fit: cover; }
 .hero-center h1 {
   font-size: clamp(2.1rem, 4.8vw, 3.85rem); font-weight: 800; letter-spacing: -0.02em;
   line-height: 1.08; margin: 0.35rem 0 0.45rem; max-width: 20ch;
