@@ -467,6 +467,17 @@ pre code { font-weight: 400; }
 }
 .hero-center > * { max-width: 100%; min-width: 0; }
 .hero-mark { width: 72px; height: 72px; border-radius: var(--tn-r-lg); margin-bottom: 0.55rem; box-shadow: var(--tn-mark-shadow); object-fit: cover; }
+.hero-mark--light { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:has(#theme-auto:checked) .hero-mark--dark,
+  :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) .hero-mark--dark { display: none; }
+  :root:has(#theme-auto:checked) .hero-mark--light,
+  :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) .hero-mark--light { display: block; }
+}
+:root:has(#theme-light:checked) .hero-mark--dark { display: none; }
+:root:has(#theme-light:checked) .hero-mark--light { display: block; }
+:root:has(:is(#pal-nord, #pal-dracula):checked) .hero-mark--dark { display: block; }
+:root:has(:is(#pal-nord, #pal-dracula):checked) .hero-mark--light { display: none; }
 .hero-center h1 {
   font-size: clamp(2.1rem, 4.8vw, 3.85rem); font-weight: 800; letter-spacing: -0.02em;
   line-height: 1.08; margin: 0.35rem 0 0.45rem; max-width: 20ch;

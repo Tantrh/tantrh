@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Tantrh geometric mark (light): ivory-alabaster squircle with obsidian T glyph and gilded chevron prism">
+  <defs>
+    <linearGradient id="tn-bg-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F5F2EB" />
+    </linearGradient>
+    <linearGradient id="tn-rim-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.68" />
+      <stop offset="50%" stop-color="#94A3B8" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.65" />
+    </linearGradient>
+    <radialGradient id="tn-glow-l" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.13" />
+      <stop offset="58%" stop-color="#D4AF37" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#F5F2EB" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tn-silver-l" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="52%" stop-color="#181A22" />
+      <stop offset="100%" stop-color="#0B0C10" />
+    </linearGradient>
+    <linearGradient id="tn-gold-l-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7C968" />
+      <stop offset="55%" stop-color="#B8901E" />
+      <stop offset="100%" stop-color="#7D5E10" />
+    </linearGradient>
+    <linearGradient id="tn-gold-r-l" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF37" />
+      <stop offset="55%" stop-color="#9E7812" />
+      <stop offset="100%" stop-color="#634808" />
+    </linearGradient>
+  </defs>
+
+  <!-- Warm ivory-alabaster squircle tile -->
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#tn-bg-l)" stroke="url(#tn-rim-l)" stroke-width="2" />
+  <rect x="16" y="16" width="224" height="224" rx="50" fill="url(#tn-glow-l)" />
+
+  <!-- Crisp white top inner highlight -->
+  <path d="M66 15 H190" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1.5" stroke-linecap="round" />
+
+  <!-- Crisp obsidian-slate T glyph with beveled crossbar and tapered spear stem -->
+  <path d="M62 62 H194 L182 86 H142 V140 L128 156 L114 140 V86 H74 Z" fill="url(#tn-silver-l)" />
+
+  <!-- Gilded two-facet chevron prism below -->
+  <path d="M70 140 L82 128 L128 174 L128 198 Z" fill="url(#tn-gold-l-l)" />
+  <path d="M186 140 L174 128 L128 174 L128 198 Z" fill="url(#tn-gold-r-l)" />
+</svg>
