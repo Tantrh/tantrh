@@ -12,20 +12,20 @@
   --tn-r-md: 12px;
   --tn-r-lg: 14px;
   --tn-r-pill: 999px;
-  --tn-sp-1: 0.25rem;
-  --tn-sp-2: 0.5rem;
-  --tn-sp-3: 1rem;
-  --tn-sp-4: 1.5rem;
-  --tn-sp-5: 2.25rem;
-  --tn-pad-card: 0.75rem 1.3rem;
-  --tn-badge-pad: 0.36rem 1.05rem;
-  --tn-chip-pad: 0.44rem 1.05rem;
-  --tn-btn-pad: 0.56rem 1.25rem;
-  --tn-hero-btn-pad: 0.62rem 1.38rem;
-  --tn-gap-grid: 1rem;
-  --tn-section-gap: 3rem;
-  --tn-hero-pad: clamp(3.2rem, 6vw, 5.2rem) clamp(1.25rem, 4vw, 2.5rem);
-  --tn-container-px: clamp(14px, 3vw, 24px);
+  --tn-sp-1: 0.15rem;
+  --tn-sp-2: 0.28rem;
+  --tn-sp-3: 0.5rem;
+  --tn-sp-4: 0.65rem;
+  --tn-sp-5: 0.8rem;
+  --tn-pad-card: 0.42rem 0.65rem;
+  --tn-badge-pad: 0.18rem 0.55rem;
+  --tn-chip-pad: 0.22rem 0.55rem;
+  --tn-btn-pad: 0.28rem 0.65rem;
+  --tn-hero-btn-pad: 0.34rem 0.78rem;
+  --tn-gap-grid: 0.55rem;
+  --tn-section-gap: clamp(1.25rem, 2.25vw, 1.75rem);
+  --tn-hero-pad: clamp(0.85rem, 1.7vw, 1.25rem) clamp(0.65rem, 2vw, 1.25rem);
+  --tn-container-px: clamp(10px, 1.6vw, 16px);
 
   /* Light baseline (System default matches OS preference automatically) */
   --tn-bg: #F8F8F6;
@@ -53,7 +53,7 @@
   --tn-mark-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.24), 0 0 0 1px color-mix(in srgb, var(--tn-ink) 12%, transparent);
   --tn-hero-img: url("hero-grid-light.svg");
   --tn-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 34%, transparent 0%, color-mix(in srgb, var(--tn-bg) 28%, transparent) 66%, var(--tn-bg) 100%);
-  --tn-site-scrim: radial-gradient(ellipse 85% 78% at 50% 30%, transparent 0%, color-mix(in srgb, var(--tn-bg) 26%, transparent) 72%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 100%);
+  --tn-site-scrim: radial-gradient(ellipse 72% 54% at 50% 18%, rgba(138, 106, 16, 0.08) 0%, transparent 68%), radial-gradient(ellipse 56% 48% at 82% 12%, rgba(71, 85, 105, 0.06) 0%, transparent 64%), radial-gradient(ellipse 85% 78% at 50% 30%, transparent 0%, color-mix(in srgb, var(--tn-bg) 24%, transparent) 72%, color-mix(in srgb, var(--tn-bg) 48%, transparent) 100%);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -84,7 +84,7 @@
     --tn-mark-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px color-mix(in srgb, var(--tn-accent) 24%, var(--tn-border-strong));
     --tn-hero-img: url("hero-grid-dark.svg");
     --tn-hero-scrim: radial-gradient(ellipse min(44rem, 90%) 72% at 50% 44%, color-mix(in srgb, var(--tn-bg) 56%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 62%, var(--tn-bg) 100%);
-    --tn-site-scrim: radial-gradient(ellipse 85% 78% at 50% 30%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 78%, var(--tn-bg) 100%);
+    --tn-site-scrim: radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 48%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 70%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%), linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%);
   }
 }
 
@@ -119,7 +119,7 @@
   --tn-mark-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px color-mix(in srgb, var(--tn-accent) 24%, var(--tn-border-strong));
   --tn-hero-img: url("hero-grid-dark.svg");
   --tn-hero-scrim: radial-gradient(ellipse min(44rem, 90%) 72% at 50% 44%, color-mix(in srgb, var(--tn-bg) 56%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 62%, var(--tn-bg) 100%);
-  --tn-site-scrim: radial-gradient(ellipse 85% 78% at 50% 30%, color-mix(in srgb, var(--tn-bg) 42%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 78%, var(--tn-bg) 100%);
+  --tn-site-scrim: radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 48%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 70%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%), linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%);
 }
 
 /* Color Vision Safe (Okabe-Ito Blue / Orange accents) */
@@ -135,24 +135,26 @@
 
 /* Density Modes */
 :root:has(#density-compact:checked) {
-  --tn-pad-card: 0.55rem 0.9rem;
-  --tn-badge-pad: 0.22rem 0.72rem;
-  --tn-chip-pad: 0.28rem 0.74rem;
-  --tn-btn-pad: 0.36rem 0.88rem;
-  --tn-hero-btn-pad: 0.42rem 0.96rem;
-  --tn-gap-grid: 0.65rem;
-  --tn-section-gap: 1.9rem;
-  --tn-hero-pad: clamp(2rem, 4vw, 3.2rem) clamp(1rem, 2.5vw, 1.8rem);
+  --tn-sp-1: 0.1rem; --tn-sp-2: 0.2rem; --tn-sp-3: 0.35rem; --tn-sp-4: 0.45rem; --tn-sp-5: 0.55rem;
+  --tn-pad-card: 0.28rem 0.45rem;
+  --tn-badge-pad: 0.14rem 0.42rem;
+  --tn-chip-pad: 0.16rem 0.42rem;
+  --tn-btn-pad: 0.2rem 0.48rem;
+  --tn-hero-btn-pad: 0.24rem 0.56rem;
+  --tn-gap-grid: 0.4rem;
+  --tn-section-gap: clamp(0.85rem, 1.5vw, 1.2rem);
+  --tn-hero-pad: clamp(0.55rem, 1.1vw, 0.85rem) clamp(0.5rem, 1.4vw, 0.9rem);
 }
 :root:has(#density-comfortable:checked) {
-  --tn-pad-card: 1.05rem 1.75rem;
-  --tn-badge-pad: 0.48rem 1.32rem;
-  --tn-chip-pad: 0.58rem 1.32rem;
-  --tn-btn-pad: 0.74rem 1.55rem;
-  --tn-hero-btn-pad: 0.8rem 1.68rem;
-  --tn-gap-grid: 1.45rem;
-  --tn-section-gap: 4rem;
-  --tn-hero-pad: clamp(4.2rem, 7vw, 6.2rem) clamp(1.5rem, 4vw, 3rem);
+  --tn-sp-1: 0.24rem; --tn-sp-2: 0.44rem; --tn-sp-3: 0.8rem; --tn-sp-4: 1rem; --tn-sp-5: 1.25rem;
+  --tn-pad-card: 0.65rem 1rem;
+  --tn-badge-pad: 0.28rem 0.85rem;
+  --tn-chip-pad: 0.34rem 0.85rem;
+  --tn-btn-pad: 0.44rem 1rem;
+  --tn-hero-btn-pad: 0.5rem 1.12rem;
+  --tn-gap-grid: 0.85rem;
+  --tn-section-gap: clamp(1.9rem, 3.4vw, 2.75rem);
+  --tn-hero-pad: clamp(1.4rem, 2.8vw, 2rem) clamp(0.85rem, 2.5vw, 1.5rem);
 }
 
 /* Morph Fidelity Profiles (F0-F5) */
@@ -196,7 +198,7 @@ body::before {
   background-image: var(--tn-site-scrim), var(--tn-hero-img);
   background-repeat: no-repeat, repeat;
   background-size: cover, 1280px 640px;
-  background-position: center top, center top;
+  background-position: center center, center center;
 }
 .sr-only, .state-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -324,7 +326,7 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
   .opt-lbl { min-height: 44px; }
 }
 @media (pointer: coarse) {
-  .opt-lbl { min-height: 44px; }
+  .opt-lbl, .btn { min-height: 44px; }
 }
 @media (pointer: coarse) and (max-width: 760px) {
   .desktop-only { display: none !important; }
@@ -359,9 +361,9 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
 .mobile-lbl { margin: 0.75rem 0 0.35rem; font-family: var(--tn-font-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--tn-muted); }
 
 /* Hero Band with Full-Bleed CSS Background & Center-Weighted Scrim */
-.hero-band { position: relative; padding: 1.5rem 0 1.25rem; }
+.hero-band { position: relative; padding: 0.75rem 0 0.65rem; }
 .hero-band .status-pill {
-  border-radius: var(--tn-r-pill); padding: var(--tn-badge-pad); gap: 0.5rem; margin-bottom: var(--tn-sp-3);
+  border-radius: var(--tn-r-pill); padding: var(--tn-badge-pad); gap: 0.45rem; margin-bottom: 0.5rem;
   border: 1px solid var(--tn-border-strong); background: var(--tn-panel);
   max-width: 100%; box-sizing: border-box; flex-wrap: wrap; justify-content: center; white-space: normal; text-align: center;
 }
@@ -371,16 +373,16 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
   padding: var(--tn-hero-pad) var(--tn-sp-3) var(--tn-sp-4); display: flex; flex-direction: column; align-items: center;
 }
 .hero-center > * { max-width: 100%; min-width: 0; }
-.hero-mark { width: 64px; height: 64px; border-radius: var(--tn-r-lg); margin-bottom: var(--tn-sp-3); box-shadow: var(--tn-mark-shadow); }
+.hero-mark { width: 64px; height: 64px; border-radius: var(--tn-r-lg); margin-bottom: 0.55rem; box-shadow: var(--tn-mark-shadow); }
 .hero-center h1 {
   font-size: clamp(2.1rem, 4.8vw, 3.85rem); font-weight: 800; letter-spacing: -0.035em;
-  line-height: 1.08; margin: var(--tn-sp-2) 0 var(--tn-sp-3); max-width: 20ch;
+  line-height: 1.08; margin: 0.35rem 0 0.45rem; max-width: 20ch;
 }
-.lead { margin: 0 0 var(--tn-sp-4); max-width: 60ch; font-size: clamp(1rem, 1.35vw, 1.15rem); color: var(--tn-prose); }
+.lead { margin: 0 0 0.65rem; max-width: 60ch; font-size: clamp(1rem, 1.35vw, 1.15rem); color: var(--tn-prose); }
 .hero-center .lead { max-width: 58ch; margin-inline: auto; }
-.btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 36px;
   padding: var(--tn-btn-pad); border-radius: var(--tn-r-ctrl);
   border: 1px solid var(--tn-border-strong); background: var(--tn-panel); color: var(--tn-ink);
   font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap;
@@ -399,8 +401,8 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
   overflow: hidden; text-align: left;
 }
 .stage-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
-  padding: 0.7rem 1rem; border-bottom: 1px solid var(--tn-border); background: var(--tn-band);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; flex-wrap: wrap;
+  padding: 0.42rem 0.65rem; border-bottom: 1px solid var(--tn-border); background: var(--tn-band);
 }
 .stage-dots { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .stage-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--tn-border-strong); }
@@ -410,14 +412,14 @@ code { font-family: var(--tn-font-mono); font-size: 0.88em; background: var(--tn
 .stage-tabs { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-left: auto; background: transparent; border: 0; padding: 0; }
 .stage-tab {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-  min-height: 36px; padding: var(--tn-chip-pad); border-radius: var(--tn-r-pill);
+  min-height: 28px; padding: var(--tn-chip-pad); border-radius: var(--tn-r-pill);
   border: 1px solid var(--tn-border); background: var(--tn-panel); color: var(--tn-muted);
   font-family: var(--tn-font-mono); font-size: 0.74rem; font-weight: 600;
   cursor: pointer; white-space: nowrap;
 }
 .stage-tab:hover { color: var(--tn-ink); background: var(--tn-elevated); }
 .stage-tab-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.65; }
-.stage-pane { display: none; padding: 1.1rem 1.25rem; }
+.stage-pane { display: none; padding: 0.6rem 0.75rem; }
 #tn-st-1:checked ~ .stage-win .stage-tab[for="tn-st-1"],
 #tn-st-2:checked ~ .stage-win .stage-tab[for="tn-st-2"],
 #tn-st-3:checked ~ .stage-win .stage-tab[for="tn-st-3"],

@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
   <defs>
     <pattern id="g" width="64" height="64" patternUnits="userSpaceOnUse">
-      <path d="M64 0H0V64" stroke="#334155" stroke-opacity="0.10" stroke-width="1"/>
+      <path d="M64 0H0V64" stroke="#334155" stroke-opacity="0.16" stroke-width="1"/>
     </pattern>
     <radialGradient id="r" cx="50%" cy="32%" r="64%">
-      <stop offset="0%" stop-color="#B48A1E" stop-opacity="0.15"/>
-      <stop offset="55%" stop-color="#64748B" stop-opacity="0.05"/>
+      <stop offset="0%" stop-color="#B48A1E" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#64748B" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#F8F8F6" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="1280" height="640" fill="url(#g)"/>
   <rect width="1280" height="640" fill="url(#r)"/>
-  <circle cx="640" cy="240" r="220" stroke="#8A6A10" stroke-opacity="0.14" stroke-width="1"/>
-  <circle cx="640" cy="240" r="350" stroke="#475569" stroke-opacity="0.09" stroke-width="1" stroke-dasharray="6 10"/>
-  <path d="M640 0V640M0 240H1280" stroke="#8A6A10" stroke-opacity="0.10" stroke-width="1"/>
+  <circle cx="640" cy="240" r="220" stroke="#8A6A10" stroke-opacity="0.21" stroke-width="1"/>
+  <circle cx="640" cy="240" r="350" stroke="#475569" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="6 10"/>
+  <path d="M640 0V640M0 240H1280" stroke="#8A6A10" stroke-opacity="0.16" stroke-width="1"/>
 </svg>
