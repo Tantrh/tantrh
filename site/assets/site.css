@@ -736,7 +736,8 @@ tr:last-child td { border-bottom: 0; }
 
 /* --- Community Theme Picker (12 MIT Themes, Dark + Light Paired, Zero-JS CSS) --- */
 .pal-radio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
-#mobile-nav{max-height:calc(100dvh - 24px);overflow-y:auto;}
+#mobile-nav{max-height:calc(100dvh - 88px);overflow-y:auto;}
+#mobile-nav :is(.pal-opt,.pal-default-pill){min-height:44px;}
 .pal-trigger{position:relative;}
 .pal-trigger-dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--tn-accent);pointer-events:none;}
 @media (max-width:640px){.nav-actions .pal-trigger{display:none;}}
