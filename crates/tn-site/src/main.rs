@@ -9,6 +9,10 @@ const NX_CSS_SHA256: &str = "2c81960d82fc14570a9366a1c097c73f2d50f389b4747112780
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
 const MAX_PREFS_JS_BYTES: usize = 1_024;
+const MAX_WEBFONT_TOTAL_BYTES: u64 = 1_572_864;
+const WOFF_SIGNATURE: u32 = 0x774F_4646;
+const WOFF_HEADER_LEN: usize = 44;
+const WOFF_DIR_ENTRY_LEN: usize = 20;
 const PREFS_OPEN_PREFIX: &str = "<script src=\"/assets/prefs.js?v=";
 const ICO_PNG_HEADER: [u8; 8] = [0, 0, 1, 0, 1, 0, 32, 32];
 const PNG_MAGIC: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -682,6 +686,367 @@ fn verify_favicons(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn read_u16_be(data: &[u8], off: usize) -> Result<u16, String> {
+    let s = data
+        .get(off..off + 2)
+        .ok_or_else(|| "SFNT data truncated reading u16.".to_owned())?;
+    Ok(u16::from_be_bytes([s[0], s[1]]))
+}
+
+fn read_u32_be(data: &[u8], off: usize) -> Result<u32, String> {
+    let s = data
+        .get(off..off + 4)
+        .ok_or_else(|| "SFNT data truncated reading u32.".to_owned())?;
+    Ok(u32::from_be_bytes([s[0], s[1], s[2], s[3]]))
+}
+
+fn align4(n: usize) -> usize {
+    (n + 3) & !3
+}
+
+/// Encodes a TrueType/OpenType SFNT binary into a valid W3C WOFF 1.0 binary using
+/// uncompressed table storage (`compLength == origLength`), zero external dependencies.
+fn encode_ttf_to_woff1_stored(ttf: &[u8]) -> Result<Vec<u8>, String> {
+    if ttf.len() < 12 {
+        return Err("SFNT input shorter than 12 bytes.".to_owned());
+    }
+    let flavor = read_u32_be(ttf, 0)?;
+    if flavor != 0x0001_0000 && flavor != 0x4F54_544F && flavor != 0x7472_7565 {
+        return Err(format!("Unsupported SFNT flavor 0x{flavor:08X}."));
+    }
+    let num_tables = usize::from(read_u16_be(ttf, 4)?);
+    if num_tables == 0 || num_tables > 64 {
+        return Err(format!("Invalid SFNT numTables {num_tables}."));
+    }
+    let dir_end = 12usize
+        .checked_add(num_tables * 16)
+        .ok_or_else(|| "SFNT table directory overflow.".to_owned())?;
+    if dir_end > ttf.len() {
+        return Err("SFNT table directory extends past EOF.".to_owned());
+    }
+    let mut entries: Vec<([u8; 4], u32, &[u8])> = Vec::with_capacity(num_tables);
+    let mut seen_tags = std::collections::BTreeSet::new();
+    for i in 0..num_tables {
+        let off = 12 + i * 16;
+        let tag = [ttf[off], ttf[off + 1], ttf[off + 2], ttf[off + 3]];
+        if !seen_tags.insert(tag) {
+            return Err("Duplicate SFNT table tag.".to_owned());
+        }
+        let checksum = read_u32_be(ttf, off + 4)?;
+        let tbl_off = read_u32_be(ttf, off + 8)? as usize;
+        let tbl_len = read_u32_be(ttf, off + 12)? as usize;
+        let end = tbl_off
+            .checked_add(tbl_len)
+            .ok_or_else(|| "SFNT table offset overflow.".to_owned())?;
+        let raw = ttf
+            .get(tbl_off..end)
+            .ok_or_else(|| "SFNT table extends past EOF.".to_owned())?;
+        entries.push((tag, checksum, raw));
+    }
+    entries.sort_by_key(|(tag, _, _)| *tag);
+
+    let sfnt_dir_len = align4(12 + num_tables * 16);
+    let total_sfnt_size = entries
+        .iter()
+        .try_fold(sfnt_dir_len, |acc, (_, _, raw)| {
+            acc.checked_add(align4(raw.len()))
+        })
+        .ok_or_else(|| "SFNT total size overflow.".to_owned())?;
+    let woff_data_start = WOFF_HEADER_LEN + num_tables * WOFF_DIR_ENTRY_LEN;
+    let total_woff_size = entries
+        .iter()
+        .try_fold(woff_data_start, |acc, (_, _, raw)| {
+            acc.checked_add(align4(raw.len()))
+        })
+        .ok_or_else(|| "WOFF total size overflow.".to_owned())?;
+
+    let mut out = Vec::with_capacity(total_woff_size);
+    out.resize(woff_data_start, 0);
+    out[0..4].copy_from_slice(&WOFF_SIGNATURE.to_be_bytes());
+    out[4..8].copy_from_slice(&flavor.to_be_bytes());
+    out[8..12].copy_from_slice(&(total_woff_size as u32).to_be_bytes());
+    out[12..14].copy_from_slice(&(num_tables as u16).to_be_bytes());
+    out[16..20].copy_from_slice(&(total_sfnt_size as u32).to_be_bytes());
+    out[20..22].copy_from_slice(&1u16.to_be_bytes());
+
+    for (idx, (tag, checksum, raw)) in entries.into_iter().enumerate() {
+        let off = out.len() as u32;
+        let orig_len = raw.len() as u32;
+        out.extend_from_slice(raw);
+        while !out.len().is_multiple_of(4) {
+            out.push(0);
+        }
+        let rec = WOFF_HEADER_LEN + idx * WOFF_DIR_ENTRY_LEN;
+        out[rec..rec + 4].copy_from_slice(&tag);
+        out[rec + 4..rec + 8].copy_from_slice(&off.to_be_bytes());
+        out[rec + 8..rec + 12].copy_from_slice(&orig_len.to_be_bytes());
+        out[rec + 12..rec + 16].copy_from_slice(&orig_len.to_be_bytes());
+        out[rec + 16..rec + 20].copy_from_slice(&checksum.to_be_bytes());
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone)]
+struct SubsetEntry {
+    filename: String,
+    family: String,
+    weight: u16,
+    style: String,
+    unicode_range: String,
+    sha256: String,
+}
+
+fn safe_css_token(val: &str) -> bool {
+    !val.is_empty()
+        && !val.chars().any(|c| {
+            matches!(
+                c,
+                '"' | '\'' | ';' | '{' | '}' | '\\' | '<' | '>' | '\n' | '\r'
+            )
+        })
+}
+
+fn parse_web_manifest(text: &str) -> Result<Vec<SubsetEntry>, String> {
+    let mut entries = Vec::new();
+    let mut cur_filename: Option<String> = None;
+    let mut cur_family: Option<String> = None;
+    let mut cur_weight: Option<u16> = None;
+    let mut cur_style: Option<String> = None;
+    let mut cur_range: Option<String> = None;
+    let mut cur_sha: Option<String> = None;
+
+    let flush = |filename: &mut Option<String>,
+                 family: &mut Option<String>,
+                 weight: &mut Option<u16>,
+                 style: &mut Option<String>,
+                 range: &mut Option<String>,
+                 sha: &mut Option<String>,
+                 out: &mut Vec<SubsetEntry>|
+     -> Result<(), String> {
+        let Some(fname) = filename.take() else {
+            return Ok(());
+        };
+        let fam = family.take().ok_or("web-manifest subset missing family.")?;
+        let wt = weight.take().ok_or("web-manifest subset missing weight.")?;
+        let st = style.take().ok_or("web-manifest subset missing style.")?;
+        let ur = range
+            .take()
+            .ok_or("web-manifest subset missing unicode_range.")?;
+        let sh = sha.take().ok_or("web-manifest subset missing sha256.")?;
+        if fname.contains('/')
+            || fname.contains('\\')
+            || fname.contains("..")
+            || !fname.ends_with(".ttf")
+        {
+            return Err(format!("Unsafe web-manifest filename '{fname}'."));
+        }
+        if !safe_css_token(&fam) || !safe_css_token(&st) || !safe_css_token(&ur) {
+            return Err(format!("Unsafe CSS token in web-manifest entry '{fname}'."));
+        }
+        if sh.len() != 64 || !sh.chars().all(|c| c.is_ascii_hexdigit()) {
+            return Err(format!("Invalid sha256 for web-manifest entry '{fname}'."));
+        }
+        out.push(SubsetEntry {
+            filename: fname,
+            family: fam,
+            weight: wt,
+            style: st,
+            unicode_range: ur,
+            sha256: sh.to_ascii_lowercase(),
+        });
+        Ok(())
+    };
+
+    for raw in text.lines() {
+        let line = raw.split('#').next().unwrap_or("").trim();
+        if line == "[[subset]]" {
+            flush(
+                &mut cur_filename,
+                &mut cur_family,
+                &mut cur_weight,
+                &mut cur_style,
+                &mut cur_range,
+                &mut cur_sha,
+                &mut entries,
+            )?;
+            continue;
+        }
+        if let Some((k, v)) = line.split_once('=') {
+            let key = k.trim();
+            let val = v.trim().trim_matches('"');
+            match key {
+                "filename" => cur_filename = Some(val.to_owned()),
+                "family" => cur_family = Some(val.to_owned()),
+                "weight" => {
+                    cur_weight = Some(
+                        val.parse::<u16>()
+                            .map_err(|_| format!("Invalid font weight '{val}'."))?,
+                    );
+                }
+                "style" => cur_style = Some(val.to_owned()),
+                "unicode_range" => cur_range = Some(val.to_owned()),
+                "sha256" => cur_sha = Some(val.to_owned()),
+                _ => {}
+            }
+        }
+    }
+    flush(
+        &mut cur_filename,
+        &mut cur_family,
+        &mut cur_weight,
+        &mut cur_style,
+        &mut cur_range,
+        &mut cur_sha,
+        &mut entries,
+    )?;
+    if entries.is_empty() {
+        return Err("web-manifest.toml contains zero [[subset]] entries.".to_owned());
+    }
+    Ok(entries)
+}
+
+fn copy_dir_no_symlinks(src: &Path, dst: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| format!("create_dir_all {}: {e}", dst.display()))?;
+    let entries = fs::read_dir(src).map_err(|e| format!("read_dir {}: {e}", src.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("dir entry error: {e}"))?;
+        let path = entry.path();
+        let meta = fs::symlink_metadata(&path)
+            .map_err(|e| format!("symlink_metadata {}: {e}", path.display()))?;
+        if meta.file_type().is_symlink() {
+            return Err(format!("Refusing symlink in site tree: {}", path.display()));
+        }
+        let target = dst.join(entry.file_name());
+        if meta.is_dir() {
+            copy_dir_no_symlinks(&path, &target)?;
+        } else if meta.is_file() {
+            fs::copy(&path, &target)
+                .map_err(|e| format!("copy {} -> {}: {e}", path.display(), target.display()))?;
+        }
+    }
+    Ok(())
+}
+
+fn stage_fonts(site_dir: &Path, fonts_dir: &Path, out_dir: &Path) -> Result<usize, String> {
+    if out_dir.exists() {
+        fs::remove_dir_all(out_dir)
+            .map_err(|e| format!("remove existing {}: {e}", out_dir.display()))?;
+    }
+    copy_dir_no_symlinks(site_dir, out_dir)?;
+    let manifest_path = fonts_dir.join("web-manifest.toml");
+    let manifest_text = fs::read_to_string(&manifest_path)
+        .map_err(|e| format!("read {}: {e}", manifest_path.display()))?;
+    let entries = parse_web_manifest(&manifest_text)?;
+    let out_fonts = out_dir.join("assets/fonts");
+    fs::create_dir_all(&out_fonts)
+        .map_err(|e| format!("create_dir_all {}: {e}", out_fonts.display()))?;
+
+    let mut font_css = String::new();
+    let mut total_bytes = 0u64;
+    let count = entries.len();
+    for e in entries {
+        let src_path = fonts_dir.join(&e.filename);
+        let meta = fs::symlink_metadata(&src_path)
+            .map_err(|err| format!("stat {}: {err}", src_path.display()))?;
+        if meta.file_type().is_symlink() || !meta.is_file() {
+            return Err(format!("Refusing non-regular font input: {}", e.filename));
+        }
+        let ttf = fs::read(&src_path).map_err(|err| format!("read {}: {err}", e.filename))?;
+        let actual_sha = hex_lower(&sha256(&ttf));
+        if actual_sha != e.sha256 {
+            return Err(format!(
+                "Font '{}' SHA-256 mismatch (want {}, got {actual_sha}).",
+                e.filename, e.sha256
+            ));
+        }
+        let woff = encode_ttf_to_woff1_stored(&ttf)?;
+        let hash8 = hex_lower(&sha256(&woff))[..8].to_owned();
+        let stem = e.filename.trim_end_matches(".ttf");
+        let out_name = format!("{stem}-{hash8}.woff");
+        fs::write(out_fonts.join(&out_name), &woff)
+            .map_err(|err| format!("write {out_name}: {err}"))?;
+        total_bytes = total_bytes.saturating_add(woff.len() as u64);
+        if total_bytes > MAX_WEBFONT_TOTAL_BYTES {
+            return Err(format!(
+                "Emitted assets/fonts/ size {total_bytes} B exceeds {MAX_WEBFONT_TOTAL_BYTES} B cap."
+            ));
+        }
+        use std::fmt::Write as _;
+        let _ = writeln!(
+            font_css,
+            "@font-face{{font-family:\"{}\";font-weight:{};font-style:{};font-display:swap;src:url('./fonts/{out_name}') format('woff');unicode-range:{};}}",
+            e.family, e.weight, e.style, e.unicode_range
+        );
+    }
+
+    let site_css_path = out_dir.join("assets/site.css");
+    let old_css = fs::read_to_string(&site_css_path)
+        .map_err(|e| format!("read {}: {e}", site_css_path.display()))?;
+    let old_hash = hex_lower(&sha256(old_css.as_bytes()))[..12].to_owned();
+    let mut new_css = String::with_capacity(font_css.len() + old_css.len() + 1);
+    new_css.push_str(&font_css);
+    new_css.push('\n');
+    new_css.push_str(&old_css);
+    let new_hash = hex_lower(&sha256(new_css.as_bytes()))[..12].to_owned();
+    fs::write(&site_css_path, &new_css)
+        .map_err(|e| format!("write {}: {e}", site_css_path.display()))?;
+
+    let old_ref = format!("href=\"/assets/site.css?v={old_hash}\"");
+    let new_ref = format!("href=\"/assets/site.css?v={new_hash}\"");
+    let mut files = Vec::new();
+    walk_files(out_dir, &mut files)?;
+    for path in files {
+        if path.extension().and_then(|s| s.to_str()) == Some("html") {
+            let html =
+                fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
+            if html.contains(&old_ref) {
+                fs::write(&path, html.replace(&old_ref, &new_ref))
+                    .map_err(|e| format!("write {}: {e}", path.display()))?;
+            }
+        }
+    }
+    let _ = verify_site(out_dir)?;
+    Ok(count)
+}
+
+fn verify_webfonts_if_present(root: &Path, site_css: &str) -> Result<(), String> {
+    let fonts_dir = root.join("assets/fonts");
+    if !fonts_dir.is_dir() {
+        return Ok(());
+    }
+    let mut total = 0u64;
+    let entries = fs::read_dir(&fonts_dir).map_err(|e| format!("read_dir assets/fonts: {e}"))?;
+    for entry in entries {
+        let path = entry.map_err(|e| format!("dir entry error: {e}"))?.path();
+        if path.extension().and_then(|s| s.to_str()) != Some("woff") {
+            continue;
+        }
+        let bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
+        if bytes.len() < WOFF_HEADER_LEN || read_u32_be(&bytes, 0)? != WOFF_SIGNATURE {
+            return Err(format!("{}: invalid WOFF 1.0 magic.", path.display()));
+        }
+        total = total.saturating_add(bytes.len() as u64);
+    }
+    if total > MAX_WEBFONT_TOTAL_BYTES {
+        return Err(format!(
+            "assets/fonts/ size {total} B exceeds {MAX_WEBFONT_TOTAL_BYTES} B cap."
+        ));
+    }
+    let mut rest = site_css;
+    while let Some(pos) = rest.find("url('./fonts/") {
+        let after = &rest[pos + 13..];
+        let Some(end) = after.find('\'') else {
+            return Err("Unterminated ./fonts/ URL in site.css.".to_owned());
+        };
+        let fname = &after[..end];
+        if fname.contains('/') || fname.contains("..") || !fonts_dir.join(fname).is_file() {
+            return Err(format!("Missing referenced webfont assets/fonts/{fname}."));
+        }
+        rest = &after[end..];
+    }
+    Ok(())
+}
+
 fn verify_site(root: &Path) -> Result<usize, String> {
     verify_favicons(root)?;
     let nx_bytes =
@@ -707,6 +1072,9 @@ fn verify_site(root: &Path) -> Result<usize, String> {
     let site_css_bytes = fs::read(root.join("assets/site.css"))
         .map_err(|e| format!("missing assets/site.css: {e}"))?;
     let site_css_hash = hex_lower(&sha256(&site_css_bytes))[..12].to_owned();
+    let site_css_text = String::from_utf8(site_css_bytes)
+        .map_err(|_| "assets/site.css is not valid UTF-8.".to_owned())?;
+    verify_webfonts_if_present(root, &site_css_text)?;
     let nx_css_hash = &NX_CSS_SHA256[..12];
 
     let llms =
@@ -869,8 +1237,52 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        Some("stage-fonts") => {
+            let mut site = PathBuf::from("site");
+            let mut fonts_dir: Option<PathBuf> = None;
+            let mut out: Option<PathBuf> = None;
+            let mut i = 2usize;
+            while i < args.len() {
+                match args[i].as_str() {
+                    "--site" => {
+                        i += 1;
+                        site = PathBuf::from(args.get(i).cloned().unwrap_or_default());
+                    }
+                    "--fonts-dir" => {
+                        i += 1;
+                        fonts_dir = args.get(i).map(PathBuf::from);
+                    }
+                    "--out" => {
+                        i += 1;
+                        out = args.get(i).map(PathBuf::from);
+                    }
+                    other => {
+                        eprintln!("tn-site stage-fonts: unknown flag '{other}'");
+                        return ExitCode::FAILURE;
+                    }
+                }
+                i += 1;
+            }
+            let (Some(fd), Some(od)) = (fonts_dir, out) else {
+                eprintln!("Usage: tn-site stage-fonts --site <dir> --fonts-dir <dir> --out <dir>");
+                return ExitCode::FAILURE;
+            };
+            match stage_fonts(&site, &fd, &od) {
+                Ok(n) => {
+                    println!(
+                        "tn-site stage-fonts: OK ({n} WOFF 1.0 slices staged into {})",
+                        od.display()
+                    );
+                    ExitCode::SUCCESS
+                }
+                Err(err) => {
+                    eprintln!("tn-site stage-fonts: FAILED — {err}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
         _ => {
-            eprintln!("Usage: tn-site <check|favicons> [site-dir]");
+            eprintln!("Usage: tn-site <check|favicons|stage-fonts> [args]");
             ExitCode::FAILURE
         }
     }
@@ -915,5 +1327,24 @@ mod tests {
         let ico = encode_ico_png(&p32_a);
         assert_eq!(&ico[..8], &ICO_PNG_HEADER);
         assert_eq!(&ico[22..30], &PNG_MAGIC);
+    }
+
+    #[test]
+    fn woff1_stored_roundtrip_and_rejects_bad_sfnt() {
+        assert!(encode_ttf_to_woff1_stored(b"bad").is_err());
+        let mut ttf = vec![0u8; 32];
+        ttf[0..4].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        ttf[4..6].copy_from_slice(&1u16.to_be_bytes());
+        ttf[12..16].copy_from_slice(b"test");
+        ttf[16..20].copy_from_slice(&0x1234_5678u32.to_be_bytes());
+        ttf[20..24].copy_from_slice(&28u32.to_be_bytes());
+        ttf[24..28].copy_from_slice(&4u32.to_be_bytes());
+        ttf[28..32].copy_from_slice(b"abcd");
+        let woff = encode_ttf_to_woff1_stored(&ttf).unwrap_or_else(|e| panic!("woff: {e}"));
+        assert_eq!(read_u32_be(&woff, 0).unwrap_or(0), WOFF_SIGNATURE);
+        assert_eq!(read_u16_be(&woff, 12).unwrap_or(0), 1);
+        assert_eq!(&woff[WOFF_HEADER_LEN..WOFF_HEADER_LEN + 4], b"test");
+        assert_eq!(&woff[64..68], b"abcd");
+        assert!(parse_web_manifest("[[subset]]\nfilename=\"../bad.ttf\"\nfamily=\"x\"\nweight=400\nstyle=\"normal\"\nunicode_range=\"U+0020\"\nsha256=\"0000000000000000000000000000000000000000000000000000000000000000\"").is_err());
     }
 }
