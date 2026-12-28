@@ -165,7 +165,7 @@
 :root:has(#morph-f0:checked) .card, :root:has(#morph-f0:checked) .btn { border-style: dashed; box-shadow: none; }
 :root:has(#morph-f0:checked, #morph-f1:checked) * { animation: none !important; transition: none !important; }
 :root:has(#morph-f1:checked) {
-  --tn-r-xs: 2px; --tn-r-sm: 2px; --tn-r-ctrl: 3px; --tn-r-md: 4px; --tn-r-lg: 4px;
+  --tn-r-xs: 2px; --tn-r-sm: 2px; --tn-r-ctrl: 3px; --tn-r-md: 4px; --tn-r-lg: 4px; --tn-r-pill: 4px;
 }
 :root:has(#morph-f2:checked) .card, :root:has(#morph-f2:checked) .btn { box-shadow: none; }
 :root:has(#morph-f4:checked, #morph-f5:checked) .site-header::before {
@@ -384,7 +384,7 @@ pre code { font-weight: 400; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 36px;
-  padding: var(--tn-btn-pad); border-radius: var(--tn-r-ctrl);
+  padding: var(--tn-btn-pad); border-radius: var(--tn-r-pill);
   border: 1px solid var(--tn-border-strong); background: var(--tn-panel); color: var(--tn-ink);
   font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap;
 }
