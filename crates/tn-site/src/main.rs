@@ -9,7 +9,8 @@ const NX_CSS_SHA256: &str = "2c81960d82fc14570a9366a1c097c73f2d50f389b4747112780
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
 const MAX_PREFS_JS_BYTES: usize = 1_024;
-const MAX_WEBFONT_TOTAL_BYTES: u64 = 1_572_864;
+// Accommodates 23 zero-dependency stored (uncompressed) WOFF 1.0 Sharbh font slices (~1.58 MiB).
+const MAX_WEBFONT_TOTAL_BYTES: u64 = 1_835_008;
 const WOFF_SIGNATURE: u32 = 0x774F_4646;
 const WOFF_HEADER_LEN: usize = 44;
 const WOFF_DIR_ENTRY_LEN: usize = 20;
