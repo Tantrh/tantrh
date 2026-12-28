@@ -25,7 +25,8 @@
 <link rel="icon" type="image/svg+xml" href="/assets/mark.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=e8aca805a511">
+<link rel="preload" as="image" href="/assets/foundry-hero.jpg" media="(min-width: 720px)">
+<link rel="stylesheet" href="/assets/site.css?v=7a7b97413253">
 <link rel="stylesheet" href="/assets/nx.css?v=2c81960d82fc">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://tantrh.com/#org","name":"Tantrh","url":"https://tantrh.com/","email":"hello@tantrh.com","logo":{"@type":"ImageObject","url":"https://tantrh.com/assets/mark.svg"},"sameAs":["https://github.com/Tantrh","https://www.linkedin.com/company/tantrh","https://sharbh.dev/","https://shulni.dev/","https://prangri.dev/","https://mandrh.dev/"]},{"@type":"WebSite","@id":"https://tantrh.com/#website","url":"https://tantrh.com/","name":"Tantrh","publisher":{"@id":"https://tantrh.com/#org"}}]}</script>
 </head>
@@ -46,17 +47,18 @@
 <input class="state-input" type="radio" name="tn-density" id="density-normal" checked>
 <input class="state-input" type="radio" name="tn-density" id="density-comfortable">
 <script src="/assets/prefs.js?v=3bca50474e58" integrity="sha256-O8pQR05YzczovBHfxHwQOvQp4ij5b3WgKUemQ+2FC20=" crossorigin="anonymous"></script>
+<div class="page-backdrop" aria-hidden="true"></div>
 <header class="site-header"><div class="header-inner">
 <a class="brand-link" href="/"><img src="/assets/mark.svg" alt="" width="30" height="30"><span>TANTRH</span><span class="status-pill status-pill--accent nav-pill-hide">v0.0.1 Pre-GA</span></a>
 <nav class="nav-primary" aria-label="Primary">
-<a href="/" aria-current="page">Products</a>
+<a href="/">Products</a>
 <a href="/security/">Security</a>
 <a href="https://sharbh.dev/research/" rel="noopener noreferrer">Research</a>
 <a href="/investors/">Investors</a>
 <a href="/about/">About</a>
 </nav>
 <div class="nav-actions">
-<button type="button" class="ctrl-btn ctrl-btn--icon desktop-only" popovertarget="morph-popover" title="Visual effects (Auto)" aria-label="Visual effects level"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8Z"/><circle cx="19" cy="5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="ctrl-dot" aria-hidden="true"></span><span class="sr-only">Visual effects</span></button>
+<button type="button" class="ctrl-btn ctrl-btn--icon desktop-only" popovertarget="morph-popover" title="Visual effects (Auto)" aria-label="Visual effects level"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8Z"/></svg><span class="ctrl-dot" aria-hidden="true"></span><span class="sr-only">Visual effects</span></button>
 <button type="button" class="ctrl-btn ctrl-btn--icon desktop-only" popovertarget="density-popover" title="Layout spacing" aria-label="Layout spacing density"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6H20M4 12H20M4 18H20"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/></svg><span class="sr-only">Layout spacing</span></button>
 <div class="mode-switch desktop-only" role="group" aria-label="Color mode">
 <label class="mode-opt" for="theme-light" title="Light theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3V5M12 19V21M3 12H5M19 12H21M5.6 5.6L7 7M17 17L18.4 18.4M5.6 18.4L7 17M17 7L18.4 5.6"/></svg><span class="sr-only">Light</span></label>
@@ -66,7 +68,7 @@
 <label class="ctrl-btn ctrl-btn--icon ctrl-btn--vision desktop-only" for="tn-vision" title="Color vision palette" aria-label="Color vision palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/><circle cx="12" cy="12" r="2.75"/></svg><span class="sr-only">Color vision palette</span></label>
 <a class="nav-icon-btn" href="https://github.com/Tantrh" rel="noopener noreferrer" title="GitHub" aria-label="Tantrh GitHub Organization"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
 <button type="button" class="mobile-menu-btn" popovertarget="mobile-nav" aria-label="Open menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span></button>
-</div></div></header>
+</div></div><div class="read-progress" aria-hidden="true"></div></header>
 <nav id="mobile-nav" class="nav-pop" popover="auto" aria-label="Mobile">
 <div class="pop-head"><strong>Navigation</strong><button type="button" class="pop-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button></div>
 <div class="mobile-links">
@@ -92,8 +94,8 @@
 <label class="opt-lbl opt-lbl--block" for="tn-vision" title="Color vision palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/><circle cx="12" cy="12" r="2.75"/></svg><span>Color Vision Palette</span></label>
 </nav>
 <div id="morph-popover" class="nav-pop" popover="auto" aria-label="Visual effects level">
-<div class="pop-head"><strong>Visual Effects</strong><button type="button" class="pop-close" popovertarget="morph-popover" popovertargetaction="hide">Esc</button></div>
-<label class="opt-lbl" for="morph-auto">Auto (OS default)</label>
+<div class="pop-head"><strong>Effects</strong><button type="button" class="pop-close" popovertarget="morph-popover" popovertargetaction="hide">Esc</button></div>
+<div class="morph-auto-row"><label class="opt-lbl" for="morph-auto">Auto</label><span class="morph-auto-meta">Active: <strong class="morph-val"></strong></span></div>
 <div class="seg-grid seg-grid--fx" role="group" aria-label="Effects tier">
 <label class="opt-lbl" for="morph-f0">F0</label>
 <label class="opt-lbl" for="morph-f1">F1</label>
@@ -105,7 +107,7 @@
 <p class="pop-note">Controls hero backdrop rendering, header blur, borders, and surface elevation. F0–F2 remove backdrop artwork and blur.</p>
 </div>
 <div id="density-popover" class="nav-pop" popover="auto" aria-label="Layout spacing density">
-<div class="pop-head"><strong>Layout Spacing</strong><button type="button" class="pop-close" popovertarget="density-popover" popovertargetaction="hide">Esc</button></div>
+<div class="pop-head"><strong>Spacing</strong><button type="button" class="pop-close" popovertarget="density-popover" popovertargetaction="hide">Esc</button></div>
 <div class="seg-grid" role="group" aria-label="Spacing density">
 <label class="opt-lbl" for="density-compact">Compact</label>
 <label class="opt-lbl" for="density-normal">Normal</label>
