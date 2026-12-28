@@ -1,0 +1,22 @@
+# Tantrh Brand Token Manifest (schema_version = 1).
+
+[meta]
+schema_version = 1
+version = "0.0.1"
+pillar = "tantrh"
+code = "tn"
+zone = "zone-1"
+
+[emblem]
+obsidian_void = "#0B0C10"
+obsidian_surface = "#181A22"
+brushed_silver = "#E5E7EB"
+molten_gold = "#D4AF37"
+gold_highlight = "#F6E27A"
+gold_shadow = "#8A6A10"
+
+[editorial_summary]
+dark_canvas = "#0B0C10"
+dark_accent = "#D4AF37"
+light_canvas = "#F8FAFC"
+light_accent = "#8A6A10"

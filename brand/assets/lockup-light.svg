@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" width="520" height="128" role="img" aria-label="Tantrh light wordmark lockup">
+  <rect width="520" height="128" rx="16" fill="#F8FAFC" stroke="#CBD5E1" />
+  <g transform="translate(24,16) scale(0.375)">
+    <rect x="12" y="12" width="232" height="232" rx="54" fill="#0B0C10" stroke="#A67C1B" stroke-width="4" />
+    <path d="M62 62 H194 L182 86 H142 V140 L128 156 L114 140 V86 H74 Z" fill="#E5E7EB" />
+    <path d="M70 140 L82 128 L128 174 L128 198 Z" fill="#F6E27A" />
+    <path d="M186 140 L174 128 L128 174 L128 198 Z" fill="#B8901E" />
+  </g>
+  <text x="140" y="72" fill="#0B0C10" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="700">Tantrh</text>
+  <text x="140" y="98" fill="#8A6A10" font-family="ui-monospace, monospace" font-size="14">LOCAL-FIRST SYSTEMS LAB</text>
+</svg>
