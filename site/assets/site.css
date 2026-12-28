@@ -134,9 +134,9 @@
   border: 1px solid var(--tn-border); background: var(--tn-panel);
   display: flex; flex-direction: column; gap: 0.5rem;
 }
-.brand-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--tn-r-sm); display: block; background: #0B0C10; }
-.brand-card--square img { aspect-ratio: 1 / 1; max-height: 220px; width: auto; margin-inline: auto; }
-.brand-card figcaption { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--tn-muted); }
+.brand-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: var(--tn-r-sm); display: block; background: #0B0C10; }
+.brand-card--square img { aspect-ratio: 16 / 9; width: 100%; object-fit: contain; padding: 0.65rem; }
+.brand-card figcaption { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--tn-muted); }
 .brand-card figcaption a { color: var(--tn-accent-hi); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .brand-card figcaption a:hover { text-decoration: underline; }
 
