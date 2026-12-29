@@ -23,7 +23,7 @@ jobs:
       - run: cargo clippy --manifest-path crates/tn-site/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --manifest-path crates/tn-site/Cargo.toml
       - run: cargo run --manifest-path crates/tn-site/Cargo.toml -- check
-      - name: Checkout Sharbh font generator (sparse)
+      - name: Checkout Sharbh font and brand tools (sparse)
         if: github.event_name != 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -32,7 +32,17 @@ jobs:
           path: .sharbh-fonts
           sparse-checkout: |
             tools/srx-font
+            tools/srx-brand
             crates/srx-icons
+      - name: Verify Tantrh brand manifest and site asset parity
+        if: github.event_name != 'pull_request'
+        run: |
+          cargo run --release --manifest-path .sharbh-fonts/tools/srx-brand/Cargo.toml -- check --pillar tantrh --repo .
+          cmp -s brand/assets/favicon.ico site/favicon.ico
+          cmp -s brand/assets/favicon-32x32.png site/assets/favicon-32x32.png
+          cmp -s brand/assets/apple-touch-icon.png site/assets/apple-touch-icon.png
+          cmp -s brand/assets/icon.jpg site/assets/icon.jpg
+          cmp -s brand/assets/foundry-hero.jpg site/assets/foundry-hero.jpg
       - name: Build Sharbh Nerd Font web subsets and stage tantrh.com
         if: github.event_name != 'pull_request'
         run: |

@@ -16,7 +16,7 @@ Tantrh uses a **Zone-1 neutral architectural palette**: obsidian void (`#0B0C10`
 * **Zone-1 rule:** All Tantrh web pages, headers, and brand files use plain English terminology.
 * **3D Foundry master:** `brand/assets/foundry-hero.jpg` (`1344×756`) depicts a brushed-silver architectural `T` monolith above a two-facet molten-gold chevron prism inside a chamfered obsidian squircle shield.
 * **Icon derivation:** `srx-brand` derives `brand/assets/icon.jpg`, `brand/social/avatar-mark-512.png`, and Foundry wallpapers from `brand/assets/foundry-hero.jpg`.
-* **Manifest lock:** `brand/manifest.yaml` records dimensions, byte counts, and SHA-256 digests for all 11 Foundry assets.
+* **Manifest lock:** `brand/manifest.yaml` records dimensions, byte counts, and SHA-256 digests for all 14 Foundry assets.
 
 ## Foundry Asset Dimensions
 

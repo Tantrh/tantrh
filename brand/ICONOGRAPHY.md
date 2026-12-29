@@ -8,7 +8,7 @@
 
 The Tantrh emblem represents the parent systems lab behind `Sharbh`, `Shulni`, `Prangri`, and `Mandrh`.
 
-* **3D Foundry raster:** `brand/assets/foundry-hero.jpg` (`1344×756`) anchors `brand/assets/icon.jpg` (`512×512`), `brand/assets/social-preview.png` (`1280×640`), `brand/social/avatar-mark-512.png` (`512×512`), `site/favicon.ico`, `site/assets/favicon-32x32.png` (`32×32`), and `site/assets/apple-touch-icon.png` (`180×180`).
+* **3D Foundry raster:** `brand/assets/foundry-hero.jpg` (`1344×756`) drives the unified desktop and mobile `tantrh.com` backdrop and anchors `brand/assets/icon.jpg` (`512×512`), `brand/assets/social-preview.png` (`1280×640`), `brand/social/avatar-mark-512.png` (`512×512`), `brand/assets/favicon.ico` (`32×32`), `brand/assets/favicon-32x32.png` (`32×32`), and `brand/assets/apple-touch-icon.png` (`180×180`). The three favicons mirror byte-for-byte into `site/`. `icon.jpg` drives the `tantrh.com` navbar (`30×30`), hero (`72×72` desktop, `52×52` mobile), and JSON-LD `logo`. `brand/manifest.yaml` locks all `14` Foundry assets.
 * **Geometric SVG marks:**
   * `brand/assets/mark.svg` (`256×256`) and `site/assets/mark.svg` (`256×256`) — Color squircle mark with beveled silver `T` and two-facet gold chevron prism.
   * `brand/assets/mono.svg` (`256×256`) — Monochrome `currentColor` mark.
