@@ -7,6 +7,21 @@ use std::process::ExitCode;
 
 const PILLAR_NAME: &str = "tantrh";
 const BUILD_MANIFEST_SCHEMA_VERSION: u64 = 2;
+const PARITY_SCHEMA_VERSION: u64 = 1;
+const DEFAULT_PARITY_SPEC: &str = "site-parity.yaml";
+const SANDBOX_ROUTE_PREFIXES: &[&str] = &[
+    "/contain/replay/",
+    "/learn/studio/",
+    "/learn/play/",
+    "/play/",
+];
+const DEFAULT_LIVE_URLS: &[(&str, &str)] = &[
+    ("tantrh.com", "https://tantrh.com"),
+    ("sharbh.dev", "https://sharbh.dev"),
+    ("prangri.dev", "https://prangri.dev"),
+    ("shulni.dev", "https://shulni.dev"),
+    ("mandrh.dev", "https://mandrh.dev"),
+];
 const SITE_CSS_GZIP_CAP_BYTES: u64 = 32_768;
 const NX_CSS_GZIP_CAP_BYTES: u64 = 12_288;
 const MAX_HERO_SVG_BYTES: usize = 3_072;
@@ -1963,6 +1978,1178 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ParitySpec {
+    schema_version: u64,
+    nx_css_sha256: String,
+    site_css_gzip_cap_bytes: u64,
+    nx_css_gzip_cap_bytes: u64,
+    tier1_js_bytes: u64,
+    tier1_csp_script_src: String,
+    referrer_policy: String,
+    investors_owner: String,
+    investors_redirect: u16,
+}
+
+fn strip_yaml_comment(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    let mut in_single = false;
+    let mut in_double = false;
+    let mut escaped = false;
+    for (i, &b) in bytes.iter().enumerate() {
+        if in_double {
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                in_double = false;
+            }
+        } else if in_single {
+            if b == b'\'' {
+                in_single = false;
+            }
+        } else if b == b'"' {
+            in_double = true;
+        } else if b == b'\'' {
+            in_single = true;
+        } else if b == b'#' && (i == 0 || bytes[i - 1].is_ascii_whitespace()) {
+            return &line[..i];
+        }
+    }
+    line
+}
+
+fn unquote_yaml_scalar(raw: &str) -> Result<String, String> {
+    let s = raw.trim();
+    if let Some(inner) = s.strip_prefix('"') {
+        let Some(body) = inner.strip_suffix('"') else {
+            return Err(format!("unterminated double-quoted YAML scalar: {s}"));
+        };
+        let mut out = String::with_capacity(body.len());
+        let mut chars = body.chars();
+        while let Some(c) = chars.next() {
+            if c == '\\' {
+                match chars.next() {
+                    Some('"') => out.push('"'),
+                    Some('\\') => out.push('\\'),
+                    Some(other) => return Err(format!("unsupported YAML escape \\{other}")),
+                    None => return Err("unterminated escape in YAML scalar".to_owned()),
+                }
+            } else {
+                out.push(c);
+            }
+        }
+        return Ok(out);
+    }
+    if let Some(inner) = s.strip_prefix('\'') {
+        let Some(body) = inner.strip_suffix('\'') else {
+            return Err(format!("unterminated single-quoted YAML scalar: {s}"));
+        };
+        return Ok(body.replace("''", "'"));
+    }
+    Ok(s.to_owned())
+}
+
+fn parse_parity_yaml(text: &str) -> Result<ParitySpec, String> {
+    let mut schema_version: Option<u64> = None;
+    let mut nx_css_sha256: Option<String> = None;
+    let mut site_css_gzip_cap_bytes: Option<u64> = None;
+    let mut nx_css_gzip_cap_bytes: Option<u64> = None;
+    let mut tier1_js_bytes: Option<u64> = None;
+    let mut tier1_csp_script_src: Option<String> = None;
+    let mut referrer_policy: Option<String> = None;
+    let mut investors_owner: Option<String> = None;
+    let mut investors_redirect: Option<u16> = None;
+
+    let mut section: Option<String> = None;
+    let mut subsection: Option<String> = None;
+    let mut sub_indent: usize = 0;
+
+    for (idx, raw_line) in text.lines().enumerate() {
+        let line_no = idx + 1;
+        let uncommented = strip_yaml_comment(raw_line);
+        let trimmed = uncommented.trim_end();
+        if trimmed.trim().is_empty() {
+            continue;
+        }
+        let indent = trimmed.len() - trimmed.trim_start_matches(' ').len();
+        if trimmed.as_bytes().get(indent) == Some(&b'\t') {
+            return Err(format!("site-parity.yaml:{line_no}: tabs are forbidden."));
+        }
+        let body = &trimmed[indent..];
+        let Some((raw_key, raw_val)) = body.split_once(':') else {
+            return Err(format!(
+                "site-parity.yaml:{line_no}: expected 'key: value', got '{body}'."
+            ));
+        };
+        let key = raw_key.trim();
+        let val_trimmed = raw_val.trim();
+
+        if indent == 0 {
+            section = None;
+            subsection = None;
+            sub_indent = 0;
+            if val_trimmed.is_empty() {
+                section = Some(key.to_owned());
+                continue;
+            }
+            let val = unquote_yaml_scalar(val_trimmed)?;
+            match key {
+                "schema_version" => {
+                    schema_version =
+                        Some(val.parse::<u64>().map_err(|_| {
+                            format!("line {line_no}: invalid schema_version '{val}'")
+                        })?);
+                }
+                "nx_css_sha256" => nx_css_sha256 = Some(val.to_ascii_lowercase()),
+                "site_css_gzip_cap_bytes" => {
+                    site_css_gzip_cap_bytes = Some(val.parse::<u64>().map_err(|_| {
+                        format!("line {line_no}: invalid site_css_gzip_cap_bytes '{val}'")
+                    })?);
+                }
+                "nx_css_gzip_cap_bytes" => {
+                    nx_css_gzip_cap_bytes = Some(val.parse::<u64>().map_err(|_| {
+                        format!("line {line_no}: invalid nx_css_gzip_cap_bytes '{val}'")
+                    })?);
+                }
+                "tier1_js_bytes" => {
+                    tier1_js_bytes =
+                        Some(val.parse::<u64>().map_err(|_| {
+                            format!("line {line_no}: invalid tier1_js_bytes '{val}'")
+                        })?);
+                }
+                "tier1_csp_script_src" => tier1_csp_script_src = Some(val),
+                "referrer_policy" => referrer_policy = Some(val),
+                other => {
+                    return Err(format!(
+                        "site-parity.yaml:{line_no}: unknown top-level key '{other}'."
+                    ));
+                }
+            }
+        } else if section.as_deref() == Some("route_ownership") {
+            if val_trimmed.is_empty() {
+                subsection = Some(key.to_owned());
+                sub_indent = indent;
+                continue;
+            }
+            if indent <= sub_indent {
+                return Err(format!(
+                    "site-parity.yaml:{line_no}: unexpected indentation under route_ownership."
+                ));
+            }
+            let val = unquote_yaml_scalar(val_trimmed)?;
+            if subsection.as_deref() == Some("investors") {
+                match key {
+                    "owner" => investors_owner = Some(val),
+                    "product_redirect" => {
+                        investors_redirect = Some(val.parse::<u16>().map_err(|_| {
+                            format!("line {line_no}: invalid product_redirect '{val}'")
+                        })?);
+                    }
+                    other => {
+                        return Err(format!(
+                            "site-parity.yaml:{line_no}: unknown investors key '{other}'."
+                        ));
+                    }
+                }
+            }
+        } else {
+            return Err(format!(
+                "site-parity.yaml:{line_no}: unexpected nested key '{key}'."
+            ));
+        }
+    }
+
+    let sv = schema_version.ok_or("site-parity.yaml missing 'schema_version'.")?;
+    if sv != PARITY_SCHEMA_VERSION {
+        return Err(format!(
+            "site-parity.yaml schema_version {sv} != {PARITY_SCHEMA_VERSION}."
+        ));
+    }
+    let nx_sha = nx_css_sha256.ok_or("site-parity.yaml missing 'nx_css_sha256'.")?;
+    if nx_sha.len() != 64 || !is_lower_hex(&nx_sha) {
+        return Err(format!(
+            "site-parity.yaml nx_css_sha256 must be 64 lowercase hex chars, got '{nx_sha}'."
+        ));
+    }
+    let site_cap =
+        site_css_gzip_cap_bytes.ok_or("site-parity.yaml missing 'site_css_gzip_cap_bytes'.")?;
+    if site_cap == 0 {
+        return Err("site-parity.yaml site_css_gzip_cap_bytes must be > 0.".to_owned());
+    }
+    let nx_cap =
+        nx_css_gzip_cap_bytes.ok_or("site-parity.yaml missing 'nx_css_gzip_cap_bytes'.")?;
+    if nx_cap == 0 {
+        return Err("site-parity.yaml nx_css_gzip_cap_bytes must be > 0.".to_owned());
+    }
+    let t1_js = tier1_js_bytes.ok_or("site-parity.yaml missing 'tier1_js_bytes'.")?;
+    let csp_src = tier1_csp_script_src.ok_or("site-parity.yaml missing 'tier1_csp_script_src'.")?;
+    if csp_src.is_empty() {
+        return Err("site-parity.yaml tier1_csp_script_src must not be empty.".to_owned());
+    }
+    let ref_pol = referrer_policy.ok_or("site-parity.yaml missing 'referrer_policy'.")?;
+    if ref_pol.is_empty() {
+        return Err("site-parity.yaml referrer_policy must not be empty.".to_owned());
+    }
+    let inv_owner =
+        investors_owner.ok_or("site-parity.yaml missing 'route_ownership.investors.owner'.")?;
+    if inv_owner.is_empty() {
+        return Err("site-parity.yaml investors.owner must not be empty.".to_owned());
+    }
+    let inv_redir = investors_redirect
+        .ok_or("site-parity.yaml missing 'route_ownership.investors.product_redirect'.")?;
+
+    Ok(ParitySpec {
+        schema_version: sv,
+        nx_css_sha256: nx_sha,
+        site_css_gzip_cap_bytes: site_cap,
+        nx_css_gzip_cap_bytes: nx_cap,
+        tier1_js_bytes: t1_js,
+        tier1_csp_script_src: csp_src,
+        referrer_policy: ref_pol,
+        investors_owner: inv_owner,
+        investors_redirect: inv_redir,
+    })
+}
+
+fn is_owner_site(site_name: &str, spec: &ParitySpec) -> bool {
+    let lower = site_name.to_ascii_lowercase();
+    let owner = spec.investors_owner.to_ascii_lowercase();
+    lower == owner || format!("{lower}.com") == owner
+}
+
+fn is_sandbox_route(route: &str) -> bool {
+    SANDBOX_ROUTE_PREFIXES.iter().any(|prefix| {
+        let bare = prefix.trim_end_matches('/');
+        route == bare || route.starts_with(prefix)
+    })
+}
+
+fn parse_headers_blocks(text: &str) -> Vec<(String, Vec<String>)> {
+    let mut blocks: Vec<(String, Vec<String>)> = Vec::new();
+    for raw in text.lines() {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        if !raw.starts_with(' ') && !raw.starts_with('\t') {
+            blocks.push((trimmed.to_owned(), Vec::new()));
+        } else if let Some((_, directives)) = blocks.last_mut() {
+            directives.push(trimmed.to_owned());
+        }
+    }
+    blocks
+}
+
+fn header_values<'a>(directives: &'a [String], name_lower: &str) -> Vec<&'a str> {
+    let mut out = Vec::new();
+    for d in directives {
+        if d.starts_with('!') {
+            continue;
+        }
+        if let Some((k, v)) = d.split_once(':')
+            && k.trim().to_ascii_lowercase() == name_lower
+        {
+            out.push(v.trim());
+        }
+    }
+    out
+}
+
+fn has_header_detach(directives: &[String], name_lower: &str) -> bool {
+    directives.iter().any(|d| {
+        d.strip_prefix('!')
+            .is_some_and(|rest| rest.trim().to_ascii_lowercase() == name_lower)
+    })
+}
+
+fn detach_precedes_header(directives: &[String], name_lower: &str) -> bool {
+    let mut saw_detach = false;
+    for d in directives {
+        if let Some(rest) = d.strip_prefix('!') {
+            if rest.trim().to_ascii_lowercase() == name_lower {
+                saw_detach = true;
+            }
+        } else if let Some((k, _)) = d.split_once(':')
+            && k.trim().to_ascii_lowercase() == name_lower
+        {
+            return saw_detach;
+        }
+    }
+    saw_detach
+}
+
+fn verify_parity_headers(headers: &str, spec: &ParitySpec) -> Result<(), String> {
+    let blocks = parse_headers_blocks(headers);
+    let Some((_, root_dirs)) = blocks.iter().find(|(p, _)| p == "/*") else {
+        return Err("_headers missing '/*' block.".to_owned());
+    };
+
+    let want_script_src = format!("script-src {}", spec.tier1_csp_script_src).to_ascii_lowercase();
+    let csp_vals = header_values(root_dirs, "content-security-policy");
+    if csp_vals.is_empty() {
+        return Err("_headers '/*' block missing Content-Security-Policy.".to_owned());
+    }
+    let has_required_csp = csp_vals
+        .iter()
+        .any(|v| v.to_ascii_lowercase().contains(&want_script_src));
+    if !has_required_csp {
+        return Err(format!(
+            "_headers '/*' Content-Security-Policy must contain \"{want_script_src}\"."
+        ));
+    }
+    if csp_vals
+        .iter()
+        .any(|v| v.to_ascii_lowercase().contains("script-src 'self'"))
+    {
+        return Err("_headers '/*' must not allow script-src 'self' on Tier-1 routes.".to_owned());
+    }
+
+    let cc_vals = header_values(root_dirs, "cache-control");
+    let has_no_cache = cc_vals.iter().any(|v| {
+        let lower = v.to_ascii_lowercase();
+        lower.contains("no-cache") && lower.contains("must-revalidate")
+    });
+    if !has_no_cache {
+        return Err(
+            "_headers '/*' Cache-Control must include 'no-cache, must-revalidate'.".to_owned(),
+        );
+    }
+
+    let ref_vals = header_values(root_dirs, "referrer-policy");
+    let want_ref = spec.referrer_policy.to_ascii_lowercase();
+    if !ref_vals.iter().any(|v| v.to_ascii_lowercase() == want_ref) {
+        return Err(format!(
+            "_headers '/*' Referrer-Policy must equal '{}'.",
+            spec.referrer_policy
+        ));
+    }
+
+    for (pattern, directives) in &blocks {
+        if pattern.contains("/assets/site.*") || pattern.contains("/assets/nx.*") {
+            return Err(format!(
+                "_headers must not mark unhashed wildcard '{pattern}'."
+            ));
+        }
+        if pattern == "/*"
+            && header_values(directives, "cache-control")
+                .iter()
+                .any(|v| v.to_ascii_lowercase().contains("immutable"))
+        {
+            return Err("_headers '/*' block must not set immutable Cache-Control.".to_owned());
+        }
+        let norm = pattern.strip_suffix('*').unwrap_or(pattern);
+        if is_sandbox_route(norm) {
+            if !has_header_detach(directives, "content-security-policy") {
+                return Err(format!(
+                    "_headers sandbox block '{pattern}' missing '! Content-Security-Policy'."
+                ));
+            }
+            if !detach_precedes_header(directives, "content-security-policy") {
+                return Err(format!(
+                    "_headers sandbox block '{pattern}' must place '! Content-Security-Policy' before Content-Security-Policy."
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn verify_parity_redirects(site_name: &str, root: &Path, spec: &ParitySpec) -> Result<(), String> {
+    let want_target = format!("https://{}/investors/", spec.investors_owner);
+    let want_target_bare = want_target.trim_end_matches('/');
+    let want_status = spec.investors_redirect.to_string();
+    let redirects_path = root.join("_redirects");
+
+    if is_owner_site(site_name, spec) {
+        if !root.join("investors/index.html").is_file() {
+            return Err(format!(
+                "{site_name}: owner site missing /investors/index.html."
+            ));
+        }
+        if redirects_path.is_file() {
+            let text =
+                fs::read_to_string(&redirects_path).map_err(|e| format!("read _redirects: {e}"))?;
+            for raw in text.lines() {
+                let line = raw.trim();
+                if line.is_empty() || line.starts_with('#') {
+                    continue;
+                }
+                if let Some(src) = line.split_whitespace().next()
+                    && (src == "/investors" || src == "/investors/*" || src == "/investors/")
+                {
+                    return Err(format!(
+                        "{site_name}: owner site _redirects must not redirect '{src}'."
+                    ));
+                }
+            }
+        }
+        return Ok(());
+    }
+
+    let text = fs::read_to_string(&redirects_path)
+        .map_err(|e| format!("{site_name}: missing _redirects: {e}"))?;
+    let mut has_exact = false;
+    let mut has_wildcard = false;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let cols: Vec<&str> = line.split_whitespace().collect();
+        if cols.len() < 3 {
+            continue;
+        }
+        let (src, dst, status) = (cols[0], cols[1], cols[2]);
+        let dst_ok =
+            dst == want_target || dst == want_target_bare || dst == format!("{want_target}:splat");
+        if src == "/investors" && dst_ok && status == want_status {
+            has_exact = true;
+        }
+        if src == "/investors/*" && dst_ok && status == want_status {
+            has_wildcard = true;
+        }
+    }
+    if !has_exact || !has_wildcard {
+        return Err(format!(
+            "{site_name}: _redirects must map '/investors' and '/investors/*' to '{want_target}' with status {want_status} (exact={has_exact}, wildcard={has_wildcard})."
+        ));
+    }
+    Ok(())
+}
+
+fn verify_css_no_data_uri(label: &str, css: &str) -> Result<(), String> {
+    let stripped = strip_css_comments(css);
+    let lower = stripped.to_ascii_lowercase();
+    let bytes = lower.as_bytes();
+    let mut offset = 0usize;
+    while let Some(rel_pos) = lower[offset..].find("url(") {
+        let pos = offset + rel_pos;
+        let boundary_ok = pos == 0 || {
+            let prev = bytes[pos - 1];
+            !(prev.is_ascii_alphanumeric() || prev == b'-' || prev == b'_')
+        };
+        if boundary_ok {
+            let after = lower[pos + 4..].trim_start();
+            let after = after
+                .strip_prefix('\'')
+                .or_else(|| after.strip_prefix('"'))
+                .unwrap_or(after);
+            if after.starts_with("data:") {
+                return Err(format!(
+                    "{label}: forbidden url(data:...) under img-src 'self'."
+                ));
+            }
+        }
+        offset = pos + 4;
+    }
+    Ok(())
+}
+
+fn verify_json_ld_lenient(payload: &str, rel: &str) -> Result<(), String> {
+    let lower = payload.to_ascii_lowercase();
+    for bad in [
+        "<",
+        "\u{2028}",
+        "\u{2029}",
+        "javascript:",
+        "vbscript:",
+        "data:text/html",
+    ] {
+        if lower.contains(bad) {
+            return Err(format!("{rel}: unsafe token '{bad}' in JSON-LD payload."));
+        }
+    }
+    if !lower.contains("\"@context\"") || !lower.contains("schema.org") {
+        return Err(format!(
+            "{rel}: JSON-LD must declare a schema.org @context."
+        ));
+    }
+    let mut chars = payload.chars().peekable();
+    parse_json_value(&mut chars).map_err(|e| format!("{rel}: invalid JSON-LD: {e}"))?;
+    skip_ws(&mut chars);
+    if chars.peek().is_some() {
+        return Err(format!("{rel}: trailing tokens after JSON-LD object."));
+    }
+    Ok(())
+}
+
+fn find_ascii_ci(haystack: &str, needle_lower: &str) -> Option<usize> {
+    haystack.to_ascii_lowercase().find(needle_lower)
+}
+
+fn verify_tier1_html_scripts(html: &str, rel: &str) -> Result<(), String> {
+    let (head_part, body_part) = match find_ascii_ci(html, "</head>") {
+        Some(idx) => (&html[..idx], &html[idx..]),
+        None => ("", html),
+    };
+    if find_ascii_ci(body_part, "<script").is_some() {
+        return Err(format!(
+            "{rel}: executable <script> tag forbidden outside <head>."
+        ));
+    }
+    let mut rest = head_part;
+    while let Some(pos) = find_ascii_ci(rest, "<script") {
+        let after_open = &rest[pos + "<script".len()..];
+        let Some(gt) = after_open.find('>') else {
+            return Err(format!("{rel}: unclosed <script tag in <head>."));
+        };
+        let attrs = after_open[..gt].trim().to_ascii_lowercase();
+        let norm_attrs: String = attrs.split_whitespace().collect::<Vec<_>>().join(" ");
+        if norm_attrs != "type=\"application/ld+json\""
+            && norm_attrs != "type='application/ld+json'"
+        {
+            return Err(format!(
+                "{rel}: forbidden executable <script> tag in <head>."
+            ));
+        }
+        let after_tag = &after_open[gt + 1..];
+        let Some(close_pos) = find_ascii_ci(after_tag, "</script>") else {
+            return Err(format!("{rel}: unclosed application/ld+json tag."));
+        };
+        verify_json_ld_lenient(after_tag[..close_pos].trim(), rel)?;
+        rest = &after_tag[close_pos + "</script>".len()..];
+    }
+    Ok(())
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ParityManifest {
+    schema_version: u64,
+    pillar: Option<String>,
+    nx_css_sha256: String,
+    tier1_js_bytes: u64,
+    css_assets: Option<Vec<CssAsset>>,
+}
+
+fn parse_parity_manifest(text: &str) -> Result<ParityManifest, String> {
+    let mut it = text.chars().peekable();
+    expect_char(&mut it, '{')?;
+    let mut schema_version: Option<u64> = None;
+    let mut pillar: Option<String> = None;
+    let mut nx_css_sha256: Option<String> = None;
+    let mut tier1_js_bytes: Option<u64> = None;
+    let mut css_assets: Option<Vec<CssAsset>> = None;
+
+    loop {
+        skip_ws(&mut it);
+        if it.peek() == Some(&'}') {
+            let _ = it.next();
+            break;
+        }
+        let key = read_json_string_val(&mut it)?;
+        expect_char(&mut it, ':')?;
+        match key.as_str() {
+            "schema_version" => schema_version = Some(read_json_u64(&mut it)?),
+            "pillar" => pillar = Some(read_json_string_val(&mut it)?),
+            "nx_css_sha256" => nx_css_sha256 = Some(read_json_string_val(&mut it)?),
+            "tier1_js_bytes" => tier1_js_bytes = Some(read_json_u64(&mut it)?),
+            "css_assets" => {
+                expect_char(&mut it, '[')?;
+                let mut list = Vec::new();
+                loop {
+                    skip_ws(&mut it);
+                    if it.peek() == Some(&']') {
+                        let _ = it.next();
+                        break;
+                    }
+                    list.push(parse_css_asset_obj(&mut it)?);
+                    skip_ws(&mut it);
+                    match it.peek().copied() {
+                        Some(',') => {
+                            let _ = it.next();
+                        }
+                        Some(']') => {
+                            let _ = it.next();
+                            break;
+                        }
+                        other => return Err(format!("expected ',' or ']', got {other:?}")),
+                    }
+                }
+                css_assets = Some(list);
+            }
+            _ => {
+                parse_json_value(&mut it)?;
+            }
+        }
+        skip_ws(&mut it);
+        match it.peek().copied() {
+            Some(',') => {
+                let _ = it.next();
+            }
+            Some('}') => {
+                let _ = it.next();
+                break;
+            }
+            other => return Err(format!("expected ',' or '}}', got {other:?}")),
+        }
+    }
+    skip_ws(&mut it);
+    if it.peek().is_some() {
+        return Err("trailing tokens after build-manifest.json object".to_owned());
+    }
+    Ok(ParityManifest {
+        schema_version: schema_version.ok_or("build-manifest missing 'schema_version'")?,
+        pillar,
+        nx_css_sha256: nx_css_sha256.ok_or("build-manifest missing 'nx_css_sha256'")?,
+        tier1_js_bytes: tier1_js_bytes.ok_or("build-manifest missing 'tier1_js_bytes'")?,
+        css_assets,
+    })
+}
+
+fn compute_top_level_tier1_js_bytes(root: &Path) -> Result<u64, String> {
+    let assets_dir = root.join("assets");
+    if !assets_dir.is_dir() {
+        return Ok(0);
+    }
+    let mut total = 0u64;
+    for entry in fs::read_dir(&assets_dir).map_err(|e| format!("read_dir assets: {e}"))? {
+        let path = entry.map_err(|e| format!("dir entry error: {e}"))?.path();
+        if path.is_file() && path.extension().and_then(|s| s.to_str()) == Some("js") {
+            let len = fs::metadata(&path)
+                .map_err(|e| format!("stat {}: {e}", path.display()))?
+                .len();
+            total = total.saturating_add(len);
+        }
+    }
+    Ok(total)
+}
+
+#[derive(Debug)]
+struct ParityReport {
+    site: String,
+    tier1_pages: usize,
+    site_gz: u64,
+    nx_gz: u64,
+    manifest_checked: bool,
+}
+
+fn verify_parity_site(
+    site_name: &str,
+    root: &Path,
+    explicit_manifest: Option<&Path>,
+    spec: &ParitySpec,
+) -> Result<ParityReport, String> {
+    if !root.is_dir() {
+        return Err(format!(
+            "{site_name}: site directory '{}' does not exist.",
+            root.display()
+        ));
+    }
+    let owner = is_owner_site(site_name, spec);
+    let assets_dir = root.join("assets");
+    if !assets_dir.is_dir() {
+        return Err(format!("{site_name}: missing assets/ directory."));
+    }
+
+    let mut hashed_nx: Vec<(String, String)> = Vec::new();
+    let mut hashed_site: Vec<(String, String)> = Vec::new();
+    let mut css_paths: Vec<PathBuf> = Vec::new();
+    for entry in fs::read_dir(&assets_dir).map_err(|e| format!("read_dir assets: {e}"))? {
+        let path = entry.map_err(|e| format!("dir entry error: {e}"))?.path();
+        if !path.is_file() {
+            continue;
+        }
+        let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if name.ends_with(".css") {
+            css_paths.push(path.clone());
+            if let Some(h) = hashed_css_hash(name, "nx") {
+                hashed_nx.push((name.to_owned(), h.to_owned()));
+            } else if let Some(h) = hashed_css_hash(name, "site") {
+                hashed_site.push((name.to_owned(), h.to_owned()));
+            }
+        }
+    }
+    css_paths.sort();
+
+    let has_unhashed_nx = assets_dir.join("nx.css").is_file();
+    let (nx_path, nx_hash_prefix) = match (hashed_nx.len(), has_unhashed_nx) {
+        (1, false) => (
+            assets_dir.join(&hashed_nx[0].0),
+            Some(hashed_nx[0].1.as_str()),
+        ),
+        (0, true) if owner => (assets_dir.join("nx.css"), None),
+        (0, true) => {
+            return Err(format!(
+                "{site_name}: product site must emit hashed assets/nx.<sha12>.css, not unhashed nx.css."
+            ));
+        }
+        _ => {
+            return Err(format!(
+                "{site_name}: expected one nx stylesheet (hashed={}, unhashed={has_unhashed_nx}).",
+                hashed_nx.len()
+            ));
+        }
+    };
+
+    let nx_bytes = fs::read(&nx_path).map_err(|e| format!("read {}: {e}", nx_path.display()))?;
+    let nx_sha = hex_lower(&sha256(&nx_bytes));
+    if nx_sha != spec.nx_css_sha256 {
+        return Err(format!(
+            "{site_name}: {} SHA-256 '{nx_sha}' != spec '{}'.",
+            nx_path.display(),
+            spec.nx_css_sha256
+        ));
+    }
+    if let Some(prefix) = nx_hash_prefix
+        && prefix != &nx_sha[..12]
+    {
+        return Err(format!(
+            "{site_name}: nx filename hash '{prefix}' != SHA-256 prefix '{}'.",
+            &nx_sha[..12]
+        ));
+    }
+    let nx_gz = gzip_deterministic(&nx_bytes).len() as u64;
+    if nx_gz > spec.nx_css_gzip_cap_bytes {
+        return Err(format!(
+            "{site_name}: nx CSS deterministic gzip {nx_gz} B exceeds {} B cap.",
+            spec.nx_css_gzip_cap_bytes
+        ));
+    }
+
+    let has_unhashed_site = assets_dir.join("site.css").is_file();
+    let (site_path, site_hash_prefix) = match (hashed_site.len(), has_unhashed_site) {
+        (1, false) => (
+            assets_dir.join(&hashed_site[0].0),
+            Some(hashed_site[0].1.as_str()),
+        ),
+        (0, true) if owner => (assets_dir.join("site.css"), None),
+        (0, true) => {
+            return Err(format!(
+                "{site_name}: product site must emit hashed assets/site.<sha12>.css, not unhashed site.css."
+            ));
+        }
+        _ => {
+            return Err(format!(
+                "{site_name}: expected one site stylesheet (hashed={}, unhashed={has_unhashed_site}).",
+                hashed_site.len()
+            ));
+        }
+    };
+    let site_bytes =
+        fs::read(&site_path).map_err(|e| format!("read {}: {e}", site_path.display()))?;
+    let site_sha = hex_lower(&sha256(&site_bytes));
+    if let Some(prefix) = site_hash_prefix
+        && prefix != &site_sha[..12]
+    {
+        return Err(format!(
+            "{site_name}: site filename hash '{prefix}' != SHA-256 prefix '{}'.",
+            &site_sha[..12]
+        ));
+    }
+    let site_gz = gzip_deterministic(&site_bytes).len() as u64;
+    if site_gz > spec.site_css_gzip_cap_bytes {
+        return Err(format!(
+            "{site_name}: site CSS deterministic gzip {site_gz} B exceeds {} B cap.",
+            spec.site_css_gzip_cap_bytes
+        ));
+    }
+
+    let mut css_texts: Vec<(String, String)> = Vec::with_capacity(css_paths.len());
+    for p in &css_paths {
+        let rel = p
+            .strip_prefix(root)
+            .unwrap_or(p)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let bytes = fs::read(p).map_err(|e| format!("read {rel}: {e}"))?;
+        let text = String::from_utf8(bytes).map_err(|_| format!("{rel}: not valid UTF-8."))?;
+        verify_css_no_data_uri(&format!("{site_name}:{rel}"), &text)?;
+        css_texts.push((rel, text));
+    }
+    let css_refs: Vec<(&str, &str)> = css_texts
+        .iter()
+        .map(|(k, v)| (k.as_str(), v.as_str()))
+        .collect();
+    verify_keyframes_unique(&css_refs)?;
+
+    let top_js = compute_top_level_tier1_js_bytes(root)?;
+    if top_js != spec.tier1_js_bytes {
+        return Err(format!(
+            "{site_name}: top-level assets/*.js totals {top_js} B != {}.",
+            spec.tier1_js_bytes
+        ));
+    }
+
+    let manifest_path = explicit_manifest
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| root.join("build-manifest.json"));
+    let manifest_checked = if explicit_manifest.is_some() || manifest_path.exists() {
+        let text = fs::read_to_string(&manifest_path)
+            .map_err(|e| format!("{site_name}: read {}: {e}", manifest_path.display()))?;
+        let m = parse_parity_manifest(&text)
+            .map_err(|e| format!("{site_name}: invalid build-manifest.json: {e}"))?;
+        if m.schema_version != BUILD_MANIFEST_SCHEMA_VERSION {
+            return Err(format!(
+                "{site_name}: build-manifest.json schema_version {} != {BUILD_MANIFEST_SCHEMA_VERSION}.",
+                m.schema_version
+            ));
+        }
+        if m.tier1_js_bytes != spec.tier1_js_bytes {
+            return Err(format!(
+                "{site_name}: build-manifest.json tier1_js_bytes {} != {}.",
+                m.tier1_js_bytes, spec.tier1_js_bytes
+            ));
+        }
+        if m.nx_css_sha256 != spec.nx_css_sha256 {
+            return Err(format!(
+                "{site_name}: build-manifest.json nx_css_sha256 '{}' != '{}'.",
+                m.nx_css_sha256, spec.nx_css_sha256
+            ));
+        }
+        if let Some(ref assets) = m.css_assets {
+            if !assets.windows(2).all(|w| w[0].path < w[1].path) {
+                return Err(format!(
+                    "{site_name}: build-manifest.json css_assets must be sorted lexicographically."
+                ));
+            }
+            for a in assets {
+                let p = root.join(&a.path);
+                let raw = fs::read(&p)
+                    .map_err(|e| format!("{site_name}: missing manifest asset {}: {e}", a.path))?;
+                if raw.len() as u64 != a.raw_bytes {
+                    return Err(format!(
+                        "{site_name}: manifest raw_bytes mismatch for {}.",
+                        a.path
+                    ));
+                }
+                if hex_lower(&sha256(&raw)) != a.sha256 {
+                    return Err(format!(
+                        "{site_name}: manifest sha256 mismatch for {}.",
+                        a.path
+                    ));
+                }
+                let fname = p.file_name().and_then(|s| s.to_str()).unwrap_or("");
+                if (fname == "nx.css" || hashed_css_hash(fname, "nx").is_some())
+                    && a.gzip_bytes > spec.nx_css_gzip_cap_bytes
+                {
+                    return Err(format!(
+                        "{site_name}: manifest gzip_bytes {} exceeds nx cap {} for {}.",
+                        a.gzip_bytes, spec.nx_css_gzip_cap_bytes, a.path
+                    ));
+                }
+                if (fname == "site.css" || hashed_css_hash(fname, "site").is_some())
+                    && a.gzip_bytes > spec.site_css_gzip_cap_bytes
+                {
+                    return Err(format!(
+                        "{site_name}: manifest gzip_bytes {} exceeds site cap {} for {}.",
+                        a.gzip_bytes, spec.site_css_gzip_cap_bytes, a.path
+                    ));
+                }
+            }
+        }
+        true
+    } else {
+        false
+    };
+
+    let headers = fs::read_to_string(root.join("_headers"))
+        .map_err(|e| format!("{site_name}: missing _headers: {e}"))?;
+    verify_parity_headers(&headers, spec).map_err(|e| format!("{site_name}: {e}"))?;
+    verify_parity_redirects(site_name, root, spec)?;
+
+    let mut files = Vec::new();
+    walk_files(root, &mut files)?;
+    files.sort();
+    let mut tier1_pages = 0usize;
+    for path in files {
+        if path.extension().and_then(|s| s.to_str()) != Some("html") {
+            continue;
+        }
+        let rel = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let route = if rel == "index.html" {
+            "/".to_owned()
+        } else if let Some(prefix) = rel.strip_suffix("index.html") {
+            format!("/{prefix}")
+        } else {
+            format!("/{rel}")
+        };
+        if is_sandbox_route(&route) {
+            continue;
+        }
+        tier1_pages += 1;
+        let html =
+            fs::read_to_string(&path).map_err(|e| format!("{site_name}: read {rel}: {e}"))?;
+        verify_tier1_html_scripts(&html, &format!("{site_name}:{rel}"))?;
+    }
+    if tier1_pages == 0 {
+        return Err(format!("{site_name}: zero Tier-1 HTML pages found."));
+    }
+    Ok(ParityReport {
+        site: site_name.to_owned(),
+        tier1_pages,
+        site_gz,
+        nx_gz,
+        manifest_checked,
+    })
+}
+
+fn parse_http_head(raw: &str) -> Result<(u16, Vec<(String, String)>), String> {
+    let mut blocks: Vec<(u16, Vec<(String, String)>)> = Vec::new();
+    let mut cur_status: Option<u16> = None;
+    let mut cur_headers: Vec<(String, String)> = Vec::new();
+    for line in raw.lines() {
+        let line = line.trim_end_matches('\r');
+        if line.is_empty() {
+            if let Some(st) = cur_status.take() {
+                blocks.push((st, std::mem::take(&mut cur_headers)));
+            }
+            continue;
+        }
+        if line.starts_with("HTTP/") {
+            if let Some(st) = cur_status.take() {
+                blocks.push((st, std::mem::take(&mut cur_headers)));
+            }
+            let code = line
+                .split_whitespace()
+                .nth(1)
+                .and_then(|s| s.parse::<u16>().ok())
+                .ok_or_else(|| format!("malformed HTTP status line: '{line}'"))?;
+            cur_status = Some(code);
+        } else if cur_status.is_some()
+            && let Some((k, v)) = line.split_once(':')
+        {
+            cur_headers.push((k.trim().to_ascii_lowercase(), v.trim().to_owned()));
+        }
+    }
+    if let Some(st) = cur_status {
+        blocks.push((st, cur_headers));
+    }
+    blocks
+        .pop()
+        .ok_or_else(|| "empty HTTP response from curl".to_owned())
+}
+
+fn curl_head(url: &str) -> Result<(u16, Vec<(String, String)>), String> {
+    let out = std::process::Command::new("curl")
+        .args([
+            "-sS",
+            "-I",
+            "--max-time",
+            "15",
+            "--connect-timeout",
+            "10",
+            url,
+        ])
+        .output()
+        .map_err(|e| format!("failed to run curl for {url}: {e}"))?;
+    if !out.status.success() {
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        return Err(format!("curl failed for {url}: {}", stderr.trim()));
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    parse_http_head(&text)
+}
+
+fn verify_live_site(name: &str, base_url: &str, spec: &ParitySpec) -> Result<(), String> {
+    let base = base_url.trim_end_matches('/');
+    let (root_code, root_hdrs) = curl_head(&format!("{base}/"))?;
+    if root_code != 200 {
+        return Err(format!(
+            "{name}: GET / returned HTTP {root_code}, expected 200."
+        ));
+    }
+    let csp_vals: Vec<&str> = root_hdrs
+        .iter()
+        .filter(|(k, _)| k == "content-security-policy")
+        .map(|(_, v)| v.as_str())
+        .collect();
+    if csp_vals.len() != 1 {
+        return Err(format!(
+            "{name}: GET / returned {} Content-Security-Policy headers, expected 1.",
+            csp_vals.len()
+        ));
+    }
+    let want_script_src = format!("script-src {}", spec.tier1_csp_script_src).to_ascii_lowercase();
+    if !csp_vals[0].to_ascii_lowercase().contains(&want_script_src) {
+        return Err(format!(
+            "{name}: GET / Content-Security-Policy missing \"{want_script_src}\"."
+        ));
+    }
+    let cc_ok = root_hdrs
+        .iter()
+        .any(|(k, v)| k == "cache-control" && v.to_ascii_lowercase().contains("no-cache"));
+    if !cc_ok {
+        return Err(format!("{name}: GET / Cache-Control missing 'no-cache'."));
+    }
+    let want_ref = spec.referrer_policy.to_ascii_lowercase();
+    let ref_ok = root_hdrs
+        .iter()
+        .any(|(k, v)| k == "referrer-policy" && v.to_ascii_lowercase() == want_ref);
+    if !ref_ok {
+        return Err(format!(
+            "{name}: GET / Referrer-Policy != '{}'.",
+            spec.referrer_policy
+        ));
+    }
+
+    let (inv_code, inv_hdrs) = curl_head(&format!("{base}/investors/"))?;
+    if is_owner_site(name, spec) {
+        if inv_code != 200 {
+            return Err(format!(
+                "{name}: GET /investors/ returned HTTP {inv_code}, expected 200."
+            ));
+        }
+    } else {
+        if inv_code != spec.investors_redirect {
+            return Err(format!(
+                "{name}: GET /investors/ returned HTTP {inv_code}, expected {}.",
+                spec.investors_redirect
+            ));
+        }
+        let want_loc = format!("https://{}/investors/", spec.investors_owner);
+        let loc_ok = inv_hdrs.iter().any(|(k, v)| {
+            k == "location" && (v == &want_loc || v == want_loc.trim_end_matches('/'))
+        });
+        if !loc_ok {
+            return Err(format!(
+                "{name}: GET /investors/ Location must equal '{want_loc}'."
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn infer_site_name(site_dir: &Path, explicit_manifest: Option<&Path>) -> String {
+    let manifest_path = explicit_manifest
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| site_dir.join("build-manifest.json"));
+    if let Ok(text) = fs::read_to_string(&manifest_path)
+        && let Ok(m) = parse_parity_manifest(&text)
+        && let Some(pillar) = m.pillar
+        && !pillar.is_empty()
+    {
+        return pillar;
+    }
+    site_dir
+        .file_name()
+        .and_then(|s| s.to_str())
+        .filter(|s| !s.is_empty() && *s != ".")
+        .unwrap_or(PILLAR_NAME)
+        .to_owned()
+}
+
+fn parse_named_arg(raw: &str, flag: &str) -> Result<(String, String), String> {
+    let Some((name, val)) = raw.split_once(':') else {
+        return Err(format!("{flag} expects '<name>:<value>', got '{raw}'."));
+    };
+    if name.is_empty() || val.is_empty() {
+        return Err(format!(
+            "{flag} expects non-empty '<name>:<value>', got '{raw}'."
+        ));
+    }
+    Ok((name.to_owned(), val.to_owned()))
+}
+
+fn run_parity(args: &[String]) -> Result<Vec<String>, String> {
+    let mut spec_path = PathBuf::from(DEFAULT_PARITY_SPEC);
+    let mut sites: Vec<(String, PathBuf, Option<PathBuf>)> = Vec::new();
+    let mut site_dir: Option<PathBuf> = None;
+    let mut manifest_path: Option<PathBuf> = None;
+    let mut explicit_name: Option<String> = None;
+    let mut live = false;
+    let mut live_urls: Vec<(String, String)> = Vec::new();
+
+    let mut i = 0usize;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--spec" => {
+                i += 1;
+                let v = args.get(i).ok_or("--spec requires a path.")?;
+                spec_path = PathBuf::from(v);
+            }
+            "--site" | "--artifact" => {
+                let flag = args[i].as_str();
+                i += 1;
+                let v = args
+                    .get(i)
+                    .ok_or_else(|| format!("{flag} requires <name>:<dir>."))?;
+                let (name, dir) = parse_named_arg(v, flag)?;
+                sites.push((name, PathBuf::from(dir), None));
+            }
+            "--site-dir" => {
+                i += 1;
+                let v = args.get(i).ok_or("--site-dir requires a directory.")?;
+                site_dir = Some(PathBuf::from(v));
+            }
+            "--manifest" => {
+                i += 1;
+                let v = args.get(i).ok_or("--manifest requires a file path.")?;
+                manifest_path = Some(PathBuf::from(v));
+            }
+            "--name" => {
+                i += 1;
+                let v = args.get(i).ok_or("--name requires a site name.")?;
+                explicit_name = Some(v.clone());
+            }
+            "--offline" => {
+                live = false;
+            }
+            "--live" => {
+                live = true;
+            }
+            "--url" => {
+                i += 1;
+                let v = args.get(i).ok_or("--url requires <name>:<base_url>.")?;
+                let (name, url) = parse_named_arg(v, "--url")?;
+                live_urls.push((name, url));
+                live = true;
+            }
+            other => return Err(format!("unknown flag '{other}'.")),
+        }
+        i += 1;
+    }
+
+    if let Some(dir) = site_dir {
+        let name = explicit_name.unwrap_or_else(|| infer_site_name(&dir, manifest_path.as_deref()));
+        sites.push((name, dir, manifest_path));
+    } else if manifest_path.is_some() {
+        return Err("--manifest requires --site-dir.".to_owned());
+    }
+
+    if sites.is_empty() && !live {
+        return Err(
+            "Usage: tn-site parity [--spec <path>] [--site <name>:<dir> | --artifact <name>:<dir>]... [--site-dir <dir> [--name <name>] [--manifest <path>]] [--offline] [--live [--url <name>:<base_url>]...]"
+                .to_owned(),
+        );
+    }
+
+    let spec_text =
+        fs::read_to_string(&spec_path).map_err(|e| format!("read {}: {e}", spec_path.display()))?;
+    let spec = parse_parity_yaml(&spec_text)?;
+
+    let mut lines = Vec::new();
+    for (name, dir, mpath) in &sites {
+        let rep = verify_parity_site(name, dir, mpath.as_deref(), &spec)?;
+        lines.push(format!(
+            "tn-site parity: OK ({}, mode=offline, tier1_pages={}, nx_gz={} B, site_gz={} B, manifest={})",
+            rep.site, rep.tier1_pages, rep.nx_gz, rep.site_gz, rep.manifest_checked
+        ));
+    }
+    if live {
+        let targets: Vec<(String, String)> = if live_urls.is_empty() {
+            DEFAULT_LIVE_URLS
+                .iter()
+                .map(|(n, u)| ((*n).to_owned(), (*u).to_owned()))
+                .collect()
+        } else {
+            live_urls
+        };
+        for (name, url) in &targets {
+            verify_live_site(name, url, &spec)?;
+            lines.push(format!("tn-site parity: OK ({name}, mode=live, url={url})"));
+        }
+    }
+    Ok(lines)
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
     let dir = args
@@ -2040,8 +3227,20 @@ fn main() -> ExitCode {
                 }
             }
         }
+        Some("parity") => match run_parity(&args[2..]) {
+            Ok(lines) => {
+                for line in lines {
+                    println!("{line}");
+                }
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                eprintln!("tn-site parity: FAILED — {err}");
+                ExitCode::FAILURE
+            }
+        },
         _ => {
-            eprintln!("Usage: tn-site <check|favicons|stage-fonts> [args]");
+            eprintln!("Usage: tn-site <check|favicons|stage-fonts|parity> [args]");
             ExitCode::FAILURE
         }
     }
@@ -2448,5 +3647,255 @@ mod tests {
             parity.contains(&format!("nx_css_sha256: \"{nx_sha}\"")),
             "site-parity.yaml nx_css_sha256 mismatch; expected {nx_sha}"
         );
+    }
+
+    fn write_minimal_parity_site(
+        root: &Path,
+        site_name: &str,
+        nx_css: &[u8],
+        site_css: &[u8],
+        headers: &str,
+        redirects: &str,
+        hashed: bool,
+    ) -> (String, String) {
+        let _ = fs::remove_dir_all(root);
+        let assets = root.join("assets");
+        fs::create_dir_all(&assets).unwrap_or_else(|e| panic!("mkdir assets: {e}"));
+        let nx_sha = hex_lower(&sha256(nx_css));
+        let site_sha = hex_lower(&sha256(site_css));
+        let nx_name = if hashed {
+            format!("nx.{}.css", &nx_sha[..12])
+        } else {
+            "nx.css".to_owned()
+        };
+        let site_name_css = if hashed {
+            format!("site.{}.css", &site_sha[..12])
+        } else {
+            "site.css".to_owned()
+        };
+        fs::write(assets.join(&nx_name), nx_css).unwrap_or_else(|e| panic!("write nx: {e}"));
+        fs::write(assets.join(&site_name_css), site_css)
+            .unwrap_or_else(|e| panic!("write site: {e}"));
+        fs::write(root.join("_headers"), headers).unwrap_or_else(|e| panic!("write _headers: {e}"));
+        fs::write(root.join("_redirects"), redirects)
+            .unwrap_or_else(|e| panic!("write _redirects: {e}"));
+        let html = format!(
+            "<!doctype html><html><head><title>{site_name}</title><script type=\"application/ld+json\">{{\"@context\": \"https://schema.org\", \"@type\": \"Organization\"}}</script></head><body><main id=\"content\"></main></body></html>"
+        );
+        fs::write(root.join("index.html"), html).unwrap_or_else(|e| panic!("write index: {e}"));
+        (nx_name, site_name_css)
+    }
+
+    #[test]
+    fn parity_spec_parses_repo_yaml_and_rejects_bad_input() {
+        let parity_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site-parity.yaml");
+        let text = fs::read_to_string(&parity_path)
+            .unwrap_or_else(|e| panic!("read site-parity.yaml: {e}"));
+        let spec = parse_parity_yaml(&text).unwrap_or_else(|e| panic!("parse yaml: {e}"));
+        assert_eq!(spec.schema_version, 1);
+        assert_eq!(
+            spec.nx_css_sha256,
+            "1104b91ba98b2af55f69ebdbb8181480f865d9683bcb1638866111870ca37b1f"
+        );
+        assert_eq!(spec.site_css_gzip_cap_bytes, 32_768);
+        assert_eq!(spec.nx_css_gzip_cap_bytes, 12_288);
+        assert_eq!(spec.tier1_js_bytes, 0);
+        assert_eq!(spec.tier1_csp_script_src, "'none'");
+        assert_eq!(spec.referrer_policy, "strict-origin-when-cross-origin");
+        assert_eq!(spec.investors_owner, "tantrh.com");
+        assert_eq!(spec.investors_redirect, 301);
+
+        assert!(parse_parity_yaml("schema_version: 2\n").is_err());
+        assert!(parse_parity_yaml(&text.replace("301", "abc")).is_err());
+    }
+
+    #[test]
+    fn parity_passes_repo_site_and_detects_violations() {
+        let repo_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec_text = fs::read_to_string(repo_root.join("site-parity.yaml"))
+            .unwrap_or_else(|e| panic!("read spec: {e}"));
+        let spec = parse_parity_yaml(&spec_text).unwrap_or_else(|e| panic!("parse spec: {e}"));
+
+        // Real tantrh.com source site passes.
+        let rep = verify_parity_site("tantrh", &repo_root.join("site"), None, &spec)
+            .unwrap_or_else(|e| panic!("tantrh parity failed: {e}"));
+        assert!(rep.tier1_pages >= 4);
+        assert!(!rep.manifest_checked);
+
+        // Synthetic product site with hashed CSS, sandbox override, manifest v2, and /investors/ 301.
+        let tmp = env::temp_dir().join(format!("tn-site-parity-test-{}", std::process::id()));
+        let nx_bytes = pn_web::NX_COMPONENTS_CSS.as_bytes();
+        let site_css = b"body{color:#fff;margin:0}";
+        let good_headers = "\
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'
+  Cache-Control: no-cache, must-revalidate
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/contain/replay/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self'; img-src 'self' blob:
+
+/learn/studio/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'
+
+/learn/play/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'
+
+/play/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'
+";
+        let good_redirects = "\
+/investors https://tantrh.com/investors/ 301
+/investors/* https://tantrh.com/investors/ 301
+";
+        let (nx_name, site_name_css) = write_minimal_parity_site(
+            &tmp,
+            "sharbh",
+            nx_bytes,
+            site_css,
+            good_headers,
+            good_redirects,
+            true,
+        );
+        // Sandbox route HTML with script tag must be allowed.
+        let play_dir = tmp.join("learn/play/demo");
+        fs::create_dir_all(&play_dir).unwrap_or_else(|e| panic!("mkdir play: {e}"));
+        fs::write(
+            play_dir.join("index.html"),
+            "<!doctype html><html><body><script src=\"app.js\"></script></body></html>",
+        )
+        .unwrap_or_else(|e| panic!("write play html: {e}"));
+        let mut assets = vec![
+            CssAsset {
+                path: format!("assets/{nx_name}"),
+                raw_bytes: nx_bytes.len() as u64,
+                gzip_bytes: gzip_deterministic(nx_bytes).len() as u64,
+                sha256: hex_lower(&sha256(nx_bytes)),
+            },
+            CssAsset {
+                path: format!("assets/{site_name_css}"),
+                raw_bytes: site_css.len() as u64,
+                gzip_bytes: gzip_deterministic(site_css).len() as u64,
+                sha256: hex_lower(&sha256(site_css)),
+            },
+        ];
+        assets.sort_by(|a, b| a.path.cmp(&b.path));
+        let manifest = BuildManifest {
+            schema_version: 2,
+            pillar: "sharbh".to_owned(),
+            nx_css_sha256: hex_lower(&sha256(nx_bytes)),
+            tier1_js_bytes: 0,
+            css_assets: assets,
+        };
+        let manifest_json = render_build_manifest(&manifest);
+        fs::write(tmp.join("build-manifest.json"), &manifest_json)
+            .unwrap_or_else(|e| panic!("write manifest: {e}"));
+
+        let prod_rep = verify_parity_site("sharbh", &tmp, None, &spec)
+            .unwrap_or_else(|e| panic!("synthetic product parity failed: {e}"));
+        assert!(prod_rep.manifest_checked);
+
+        // 1. Missing ! Content-Security-Policy on sandbox block must fail.
+        let bad_hdr = good_headers.replace("  ! Content-Security-Policy\n", "");
+        assert!(verify_parity_headers(&bad_hdr, &spec).is_err());
+
+        // 2. Missing no-cache on /* must fail.
+        let bad_cc = good_headers.replace("no-cache, must-revalidate", "public, max-age=300");
+        assert!(verify_parity_headers(&bad_cc, &spec).is_err());
+
+        // 3. Executable <script> on Tier-1 HTML must fail.
+        assert!(
+            verify_tier1_html_scripts(
+                "<html><head></head><body><script>alert(1)</script></body></html>",
+                "t"
+            )
+            .is_err()
+        );
+        assert!(
+            verify_tier1_html_scripts(
+                "<html><head><script src=\"prefs.js\"></script></head><body></body></html>",
+                "t"
+            )
+            .is_err()
+        );
+        assert!(verify_tier1_html_scripts("<html><head><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\"}</script></head><body></body></html>", "t").is_ok());
+
+        // 4. url(data:...) in CSS must fail; comment ignored; my-url( ignored.
+        assert!(
+            verify_css_no_data_uri("a.css", "body{background:url(data:image/png;base64,AA)}")
+                .is_err()
+        );
+        assert!(
+            verify_css_no_data_uri("a.css", "body{background:url('data:image/svg+xml,x')}")
+                .is_err()
+        );
+        assert!(
+            verify_css_no_data_uri("a.css", "/* url(data:x) */ body{background:my-url(data:x)}")
+                .is_ok()
+        );
+
+        // 5. Missing /investors/* redirect on product site must fail.
+        fs::write(
+            tmp.join("_redirects"),
+            "/investors https://tantrh.com/investors/ 301\n",
+        )
+        .unwrap_or_else(|e| panic!("write bad redirects: {e}"));
+        assert!(verify_parity_site("sharbh", &tmp, None, &spec).is_err());
+        fs::write(tmp.join("_redirects"), good_redirects)
+            .unwrap_or_else(|e| panic!("restore redirects: {e}"));
+
+        // 6. Manifest tier1_js_bytes != 0 must fail.
+        fs::write(
+            tmp.join("build-manifest.json"),
+            manifest_json.replace("\"tier1_js_bytes\": 0", "\"tier1_js_bytes\": 42"),
+        )
+        .unwrap_or_else(|e| panic!("write bad manifest: {e}"));
+        assert!(verify_parity_site("sharbh", &tmp, None, &spec).is_err());
+        fs::write(tmp.join("build-manifest.json"), &manifest_json)
+            .unwrap_or_else(|e| panic!("restore manifest: {e}"));
+
+        // 7. HTTP HEAD parser handles redirect chains and extracts final block.
+        let (st, hdrs) = parse_http_head(
+            "HTTP/2 301\r\nLocation: https://tantrh.com/\r\n\r\nHTTP/2 200\r\nContent-Security-Policy: script-src 'none'\r\n\r\n",
+        )
+        .unwrap_or_else(|e| panic!("parse http: {e}"));
+        assert_eq!(st, 200);
+        assert_eq!(hdrs.len(), 1);
+        assert_eq!(hdrs[0].0, "content-security-policy");
+
+        // 8. Unhashed nx.css on product site must fail.
+        let tmp_unhashed =
+            env::temp_dir().join(format!("tn-site-parity-uh-{}", std::process::id()));
+        write_minimal_parity_site(
+            &tmp_unhashed,
+            "sharbh",
+            nx_bytes,
+            site_css,
+            good_headers,
+            good_redirects,
+            false,
+        );
+        assert!(verify_parity_site("sharbh", &tmp_unhashed, None, &spec).is_err());
+
+        // 9. Duplicate @keyframes across stylesheets must fail.
+        let dup_css = b"@keyframes nx-reveal { from{} to{} }";
+        let dup_sha = hex_lower(&sha256(dup_css));
+        let old_site_path = tmp.join("assets").join(&site_name_css);
+        let dup_site_name = format!("site.{}.css", &dup_sha[..12]);
+        let _ = fs::remove_file(&old_site_path);
+        fs::write(tmp.join("assets").join(&dup_site_name), dup_css)
+            .unwrap_or_else(|e| panic!("write dup css: {e}"));
+        assert!(verify_parity_site("sharbh", &tmp, None, &spec).is_err());
+
+        let _ = fs::remove_dir_all(&tmp);
+        let _ = fs::remove_dir_all(&tmp_unhashed);
     }
 }

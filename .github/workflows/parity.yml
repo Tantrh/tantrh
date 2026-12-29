@@ -1,0 +1,93 @@
+name: parity
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site-parity.yaml
+      - site/**
+      - .github/workflows/parity.yml
+      - crates/tn-site/**
+  pull_request:
+    paths:
+      - site-parity.yaml
+      - site/**
+      - .github/workflows/parity.yml
+      - crates/tn-site/**
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo run --manifest-path crates/tn-site/Cargo.toml -- check
+      - run: cargo run --manifest-path crates/tn-site/Cargo.toml -- parity --spec site-parity.yaml --site tantrh:site
+
+  live-headers:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live HTTP headers and /investors/ redirects across all 5 domains
+        run: |
+          set -eu
+          fail=0
+          for host in tantrh.com sharbh.dev prangri.dev shulni.dev mandrh.dev; do
+            echo "=== ${host} ==="
+            root_hdrs=$(curl -sS -I --max-time 15 --connect-timeout 10 --retry 3 --retry-delay 2 --retry-all-errors "https://${host}/" | tr -d '\r')
+            root_code=$(printf '%s\n' "$root_hdrs" | awk 'toupper($1) ~ /^HTTP\// { code=$2 } END { print code }')
+            echo "/ -> HTTP ${root_code}"
+            if [ "$root_code" != "200" ]; then
+              echo "::error::${host}/ returned HTTP ${root_code} (expected 200)"
+              fail=1
+            fi
+
+            csp_count=$(printf '%s\n' "$root_hdrs" | awk -F: 'tolower($1) == "content-security-policy" { c++ } END { print c+0 }')
+            if [ "$csp_count" != "1" ]; then
+              echo "::error::${host}/ returned ${csp_count} Content-Security-Policy headers (expected 1)"
+              fail=1
+            fi
+
+            if ! printf '%s\n' "$root_hdrs" | grep -iqE "^content-security-policy:.*script-src 'none'"; then
+              echo "::error::${host}/ Content-Security-Policy missing script-src 'none'"
+              fail=1
+            fi
+
+            if ! printf '%s\n' "$root_hdrs" | grep -iqE "^cache-control:.*no-cache"; then
+              echo "::error::${host}/ Cache-Control missing no-cache"
+              fail=1
+            fi
+
+            if ! printf '%s\n' "$root_hdrs" | grep -iqE "^referrer-policy:[[:space:]]*strict-origin-when-cross-origin[[:space:]]*$"; then
+              echo "::error::${host}/ Referrer-Policy is not strict-origin-when-cross-origin"
+              fail=1
+            fi
+
+            inv_hdrs=$(curl -sS -I --max-time 15 --connect-timeout 10 --retry 3 --retry-delay 2 --retry-all-errors "https://${host}/investors/" | tr -d '\r')
+            inv_code=$(printf '%s\n' "$inv_hdrs" | awk 'toupper($1) ~ /^HTTP\// { code=$2 } END { print code }')
+            echo "/investors/ -> HTTP ${inv_code}"
+            if [ "$host" = "tantrh.com" ]; then
+              if [ "$inv_code" != "200" ]; then
+                echo "::error::https://tantrh.com/investors/ returned HTTP ${inv_code} (expected 200)"
+                fail=1
+              fi
+            else
+              if [ "$inv_code" != "301" ]; then
+                echo "::error::https://${host}/investors/ returned HTTP ${inv_code} (expected 301)"
+                fail=1
+              fi
+              if ! printf '%s\n' "$inv_hdrs" | grep -iqE "^location:[[:space:]]*https://tantrh\.com/investors/?[[:space:]]*$"; then
+                echo "::error::https://${host}/investors/ Location does not target https://tantrh.com/investors/"
+                fail=1
+              fi
+            fi
+          done
+          exit "$fail"
