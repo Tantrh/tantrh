@@ -2466,4 +2466,20 @@ mod tests {
 
         let _ = fs::remove_dir_all(&tmp);
     }
+
+    #[test]
+    fn site_parity_yaml_matches_pn_web_nx_css_sha256() {
+        let parity_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site-parity.yaml");
+        let parity = fs::read_to_string(&parity_path)
+            .unwrap_or_else(|e| panic!("read site-parity.yaml: {e}"));
+        let nx_sha = hex_lower(&sha256(pn_web::NX_COMPONENTS_CSS.as_bytes()));
+        assert_eq!(
+            nx_sha,
+            "1104b91ba98b2af55f69ebdbb8181480f865d9683bcb1638866111870ca37b1f"
+        );
+        assert!(
+            parity.contains(&format!("nx_css_sha256: \"{nx_sha}\"")),
+            "site-parity.yaml nx_css_sha256 mismatch; expected {nx_sha}"
+        );
+    }
 }
