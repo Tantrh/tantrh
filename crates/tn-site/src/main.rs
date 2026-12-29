@@ -1460,6 +1460,27 @@ fn compute_tier1_js_bytes(root: &Path) -> Result<u64, String> {
     Ok(total)
 }
 
+fn append_immutable_css_headers(headers: &str, hashed_css_paths: &[&str]) -> String {
+    let existing = parse_headers_blocks(headers);
+    let mut out = headers.to_owned();
+    for &path in hashed_css_paths {
+        if existing.iter().any(|(pattern, _)| pattern == path) {
+            continue;
+        }
+        if !out.is_empty() && !out.ends_with('\n') {
+            out.push('\n');
+        }
+        if !out.is_empty() && !out.ends_with("\n\n") {
+            out.push('\n');
+        }
+        use std::fmt::Write as _;
+        let _ = writeln!(out, "{path}");
+        let _ = writeln!(out, "  ! Cache-Control");
+        let _ = writeln!(out, "  Cache-Control: public, max-age=31536000, immutable");
+    }
+    out
+}
+
 fn stage_fonts(site_dir: &Path, fonts_dir: &Path, out_dir: &Path) -> Result<usize, String> {
     if out_dir.exists() {
         fs::remove_dir_all(out_dir)
@@ -1565,6 +1586,17 @@ fn stage_fonts(site_dir: &Path, fonts_dir: &Path, out_dir: &Path) -> Result<usiz
                 fs::write(&path, updated).map_err(|e| format!("write {}: {e}", path.display()))?;
             }
         }
+    }
+
+    let headers_path = out_dir.join("_headers");
+    let old_headers = fs::read_to_string(&headers_path)
+        .map_err(|e| format!("read {}: {e}", headers_path.display()))?;
+    let site_hdr_path = format!("/assets/{new_site_name}");
+    let nx_hdr_path = format!("/assets/{new_nx_name}");
+    let new_headers = append_immutable_css_headers(&old_headers, &[&site_hdr_path, &nx_hdr_path]);
+    if new_headers != old_headers {
+        fs::write(&headers_path, new_headers)
+            .map_err(|e| format!("write {}: {e}", headers_path.display()))?;
     }
 
     let mut css_assets = vec![
@@ -3607,6 +3639,73 @@ mod tests {
         assert!(index_html.contains(&format!("href=\"/{}\"", m.css_assets[1].path)));
         assert!(!index_html.contains("/assets/site.css?v="));
         assert!(!index_html.contains("/assets/nx.css?v="));
+
+        // Staged _headers must contain exact hashed CSS immutable blocks with ! Cache-Control.
+        let staged_headers = fs::read_to_string(out_dir.join("_headers"))
+            .unwrap_or_else(|e| panic!("read staged _headers: {e}"));
+        let nx_hdr_path = format!("/{}", m.css_assets[0].path);
+        let site_hdr_path = format!("/{}", m.css_assets[1].path);
+        let blocks = parse_headers_blocks(&staged_headers);
+        for css_path in [&site_hdr_path, &nx_hdr_path] {
+            let matching: Vec<_> = blocks.iter().filter(|(p, _)| p == css_path).collect();
+            assert_eq!(
+                matching.len(),
+                1,
+                "expected exactly one _headers block for {css_path}, found {}",
+                matching.len()
+            );
+            let dirs = &matching[0].1;
+            assert!(
+                has_header_detach(dirs, "cache-control"),
+                "{css_path} block missing '! Cache-Control'"
+            );
+            assert!(
+                detach_precedes_header(dirs, "cache-control"),
+                "{css_path} block must place '! Cache-Control' before Cache-Control"
+            );
+            assert_eq!(
+                header_values(dirs, "cache-control"),
+                vec!["public, max-age=31536000, immutable"]
+            );
+        }
+        assert!(!staged_headers.contains("/assets/site.*"));
+        assert!(!staged_headers.contains("/assets/nx.*"));
+
+        // Parity header check accepts exact hashed-filename immutable rules.
+        let parity_text = fs::read_to_string(site_dir.join("../site-parity.yaml"))
+            .unwrap_or_else(|e| panic!("read site-parity.yaml: {e}"));
+        let parity_spec =
+            parse_parity_yaml(&parity_text).unwrap_or_else(|e| panic!("parse spec: {e}"));
+        assert!(verify_parity_headers(&staged_headers, &parity_spec).is_ok());
+
+        // Appending headers or re-running stage_fonts is idempotent (no duplicate blocks).
+        let idempotent_headers =
+            append_immutable_css_headers(&staged_headers, &[&site_hdr_path, &nx_hdr_path]);
+        assert_eq!(idempotent_headers, staged_headers);
+        let count_again = stage_fonts(&site_dir, &fonts_dir, &out_dir)
+            .unwrap_or_else(|e| panic!("second stage_fonts: {e}"));
+        assert_eq!(count_again, 1);
+        let restaged_headers = fs::read_to_string(out_dir.join("_headers"))
+            .unwrap_or_else(|e| panic!("read restaged _headers: {e}"));
+        assert_eq!(restaged_headers, staged_headers);
+
+        // Source site/_headers must still reject /assets/site.* and /assets/nx.* wildcards.
+        let source_headers = fs::read_to_string(site_dir.join("_headers"))
+            .unwrap_or_else(|e| panic!("read source _headers: {e}"));
+        assert!(!source_headers.contains("/assets/site.*"));
+        assert!(!source_headers.contains("/assets/nx.*"));
+        let source_copy = tmp.join("source-wildcard");
+        copy_dir_no_symlinks(&site_dir, &source_copy)
+            .unwrap_or_else(|e| panic!("copy source site: {e}"));
+        for bad_pattern in ["/assets/site.*", "/assets/nx.*"] {
+            let bad_headers = format!(
+                "{source_headers}\n\n{bad_pattern}\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n"
+            );
+            assert!(verify_parity_headers(&bad_headers, &parity_spec).is_err());
+            fs::write(source_copy.join("_headers"), &bad_headers)
+                .unwrap_or_else(|e| panic!("write bad source _headers: {e}"));
+            assert!(verify_site(&source_copy).is_err());
+        }
 
         // Mutating build-manifest.json must fail verify_site.
         let bad_manifest = m_text.replace("\"tier1_js_bytes\": 0", "\"tier1_js_bytes\": 1");
