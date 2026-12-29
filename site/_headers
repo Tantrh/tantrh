@@ -14,11 +14,3 @@
 /assets/fonts/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
-
-/assets/site.*
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/nx.*
-  ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable

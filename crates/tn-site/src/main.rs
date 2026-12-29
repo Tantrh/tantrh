@@ -1848,6 +1848,13 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
     if headers.contains("script-src 'self'") {
         return Err("_headers must not allow script-src 'self' on Tier-1 routes.".to_owned());
     }
+    for bad_cache in ["/assets/site.*", "/assets/nx.*"] {
+        if headers.contains(bad_cache) {
+            return Err(format!(
+                "_headers must not mark unhashed wildcard '{bad_cache}' as immutable."
+            ));
+        }
+    }
 
     let redirects = fs::read_to_string(root.join("_redirects"))
         .map_err(|e| format!("missing _redirects: {e}"))?;
