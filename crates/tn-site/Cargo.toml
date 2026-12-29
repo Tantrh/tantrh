@@ -10,7 +10,10 @@ license = "Apache-2.0"
 repository = "https://github.com/Tantrh/tantrh"
 authors = ["Sarvex Jatasra <sarvex.jatasra@gmail.com>"]
 publish = false
-description = "Zero-dependency pure-Rust static site verifier for tantrh.com."
+description = "Zero-third-party-dependency pure-Rust static site verifier for tantrh.com."
+
+[dependencies]
+pn-web = { git = "https://github.com/Tantrh/prangri", rev = "990738dfd394d691139f16f40afccbf1a6fa7db7" }
 
 [lints.rust]
 unsafe_code = "forbid"

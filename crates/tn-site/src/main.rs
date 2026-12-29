@@ -5,7 +5,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const NX_CSS_SHA256: &str = "2c81960d82fc14570a9366a1c097c73f2d50f389b4747112780ca5e4c9abb047";
 const PILLAR_NAME: &str = "tantrh";
 const BUILD_MANIFEST_SCHEMA_VERSION: u64 = 2;
 const SITE_CSS_GZIP_CAP_BYTES: u64 = 32_768;
@@ -1561,9 +1560,11 @@ fn stage_fonts(site_dir: &Path, fonts_dir: &Path, out_dir: &Path) -> Result<usiz
     let nx_bytes =
         fs::read(&nx_css_path).map_err(|e| format!("read {}: {e}", nx_css_path.display()))?;
     let nx_sha = hex_lower(&sha256(&nx_bytes));
-    if nx_sha != NX_CSS_SHA256 {
+    let expected_nx_bytes = pn_web::NX_COMPONENTS_CSS.as_bytes();
+    let expected_nx_sha = hex_lower(&sha256(expected_nx_bytes));
+    if nx_bytes != expected_nx_bytes {
         return Err(format!(
-            "nx.css SHA-256 mismatch: got {nx_sha}, want {NX_CSS_SHA256}"
+            "nx.css mismatch against pn_web::NX_COMPONENTS_CSS: got {nx_sha}, want {expected_nx_sha}"
         ));
     }
     let nx_hash = nx_sha[..12].to_owned();
@@ -1699,6 +1700,10 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
     let manifest_path = root.join("build-manifest.json");
     let staged_mode = manifest_path.exists() || !hashed_site.is_empty() || !hashed_nx.is_empty();
 
+    let expected_nx_bytes = pn_web::NX_COMPONENTS_CSS.as_bytes();
+    let expected_nx_hex = hex_lower(&sha256(expected_nx_bytes));
+    let nx_css_hash = &expected_nx_hex[..12];
+
     let (site_css_rel, site_css_link, nx_css_rel, nx_css_link) = if staged_mode {
         if assets_dir.join("site.css").exists() {
             return Err("staged output must not contain unhashed assets/site.css.".to_owned());
@@ -1733,27 +1738,25 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
         let site_b =
             fs::read(root.join("assets/site.css")).map_err(|e| format!("missing site.css: {e}"))?;
         let sh = hex_lower(&sha256(&site_b))[..12].to_owned();
-        let nh = NX_CSS_SHA256[..12].to_owned();
         (
             "assets/site.css".to_owned(),
             format!("href=\"/assets/site.css?v={sh}\""),
             "assets/nx.css".to_owned(),
-            format!("href=\"/assets/nx.css?v={nh}\""),
+            format!("href=\"/assets/nx.css?v={nx_css_hash}\""),
         )
     };
 
     let nx_bytes =
         fs::read(root.join(&nx_css_rel)).map_err(|e| format!("missing {nx_css_rel}: {e}"))?;
     let nx_hex = hex_lower(&sha256(&nx_bytes));
-    if nx_hex != NX_CSS_SHA256 {
+    if nx_bytes != expected_nx_bytes {
         return Err(format!(
-            "{nx_css_rel} SHA-256 mismatch: got {nx_hex}, want {NX_CSS_SHA256}"
+            "{nx_css_rel} mismatch against pn_web::NX_COMPONENTS_CSS: got {nx_hex}, want {expected_nx_hex}"
         ));
     }
-    if staged_mode && hashed_nx[0].1 != nx_hex[..12] {
+    if staged_mode && hashed_nx[0].1 != nx_css_hash {
         return Err(format!(
-            "{nx_css_rel} filename hash does not match SHA-256 prefix {}.",
-            &nx_hex[..12]
+            "{nx_css_rel} filename hash does not match SHA-256 prefix {nx_css_hash}."
         ));
     }
     let nx_gz_len = gzip_deterministic(&nx_bytes).len() as u64;
@@ -1837,9 +1840,9 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
                 manifest.pillar
             ));
         }
-        if manifest.nx_css_sha256 != NX_CSS_SHA256 {
+        if manifest.nx_css_sha256 != expected_nx_hex {
             return Err(format!(
-                "build-manifest.json nx_css_sha256 '{}' != '{NX_CSS_SHA256}'.",
+                "build-manifest.json nx_css_sha256 '{}' != '{expected_nx_hex}'.",
                 manifest.nx_css_sha256
             ));
         }
@@ -2345,17 +2348,19 @@ mod tests {
 
     #[test]
     fn build_manifest_roundtrip_and_fields() {
+        let nx_sha = hex_lower(&sha256(pn_web::NX_COMPONENTS_CSS.as_bytes()));
+        let nx_short = &nx_sha[..12];
         let m = BuildManifest {
             schema_version: 2,
             pillar: "tantrh".to_owned(),
-            nx_css_sha256: NX_CSS_SHA256.to_owned(),
+            nx_css_sha256: nx_sha.clone(),
             tier1_js_bytes: 555,
             css_assets: vec![
                 CssAsset {
-                    path: "assets/nx.2c81960d82fc.css".to_owned(),
-                    raw_bytes: 25_255,
+                    path: format!("assets/nx.{nx_short}.css"),
+                    raw_bytes: pn_web::NX_COMPONENTS_CSS.len() as u64,
                     gzip_bytes: 6_000,
-                    sha256: NX_CSS_SHA256.to_owned(),
+                    sha256: nx_sha,
                 },
                 CssAsset {
                     path: "assets/site.5f792b9e5d02.css".to_owned(),
@@ -2415,7 +2420,8 @@ mod tests {
 
         assert!(!out_dir.join("assets/site.css").exists());
         assert!(!out_dir.join("assets/nx.css").exists());
-        let nx_short = &NX_CSS_SHA256[..12];
+        let nx_sha = hex_lower(&sha256(pn_web::NX_COMPONENTS_CSS.as_bytes()));
+        let nx_short = &nx_sha[..12];
         assert!(out_dir.join(format!("assets/nx.{nx_short}.css")).is_file());
 
         let m_text = fs::read_to_string(out_dir.join("build-manifest.json"))
@@ -2423,7 +2429,7 @@ mod tests {
         let m = parse_build_manifest(&m_text).unwrap_or_else(|e| panic!("parse manifest: {e}"));
         assert_eq!(m.schema_version, 2);
         assert_eq!(m.pillar, "tantrh");
-        assert_eq!(m.nx_css_sha256, NX_CSS_SHA256);
+        assert_eq!(m.nx_css_sha256, nx_sha);
         let prefs_len = fs::metadata(site_dir.join("assets/prefs.js"))
             .unwrap_or_else(|e| panic!("stat prefs.js: {e}"))
             .len();
