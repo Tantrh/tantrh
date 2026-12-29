@@ -61,6 +61,10 @@ jobs:
             base="https://tantrh.com"
             headers=$(curl -sSI --retry 5 --retry-delay 2 --retry-all-errors "${base}/")
             echo "$headers" | grep -iq "font-src 'self'"
+            echo "$headers" | grep -iq "script-src 'none';"
+            echo "$headers" | grep -iq "cache-control: no-cache, must-revalidate"
+            inv_code=$(curl -sS --retry 5 --retry-delay 2 --retry-all-errors -o /dev/null -w "%{http_code}" "${base}/investors/")
+            test "$inv_code" -eq 200
             for wf_path in dist/website/assets/fonts/*.woff; do
               [ -f "$wf_path" ] || continue
               wf="$(basename "$wf_path")"
