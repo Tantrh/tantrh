@@ -224,56 +224,41 @@ body { margin: 0; min-height: 100vh; position: relative; z-index: 0; background:
 .page-backdrop {
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-color: var(--tn-bg);
-  background-repeat: no-repeat; background-position: center center; background-size: cover;
+  background-repeat: no-repeat; background-position: center 24%; background-size: cover;
   background-image:
-    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--tn-bg) 36%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%),
-    linear-gradient(90deg, color-mix(in srgb, var(--tn-bg) 52%, transparent) 0%, transparent 14%, transparent 86%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 100%),
-    url("hero-grid-dark.svg");
+    radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%),
+    url("foundry-hero.jpg");
 }
 @media (prefers-color-scheme: light) {
   :root:has(#theme-auto:checked) .page-backdrop,
   :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) .page-backdrop {
     background-image:
-      linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--tn-bg) 28%, transparent) 100%),
-      url("hero-grid-light.svg");
-  }
-}
-:root:has(#theme-light:checked) .page-backdrop {
-  background-image:
-    linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--tn-bg) 28%, transparent) 100%),
-    url("hero-grid-light.svg");
-}
-@media (min-width: 720px) {
-  @media (prefers-color-scheme: dark) {
-    :root:has(#theme-auto:checked) .page-backdrop,
-    :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) .page-backdrop {
-      background-image:
-        radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
-        linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%),
-        url("foundry-hero.jpg");
-    }
-  }
-  @media (prefers-color-scheme: light) {
-    :root:has(#theme-auto:checked) .page-backdrop,
-    :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) .page-backdrop {
-      background-image:
-        radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 58%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
-        linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 42%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 78%, transparent) 100%),
-        url("foundry-hero.jpg");
-    }
-  }
-  :root:has(#theme-dark:checked) .page-backdrop {
-    background-image:
-      radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
-      linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%),
-      url("foundry-hero.jpg");
-  }
-  :root:has(#theme-light:checked) .page-backdrop {
-    background-image:
       radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 58%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
       linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 42%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 78%, transparent) 100%),
       url("foundry-hero.jpg");
   }
+}
+:root:has(#theme-dark:checked) .page-backdrop {
+  background-image:
+    radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%),
+    url("foundry-hero.jpg");
+}
+:root:has(#theme-light:checked) .page-backdrop {
+  background-image:
+    radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 58%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 42%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 78%, transparent) 100%),
+    url("foundry-hero.jpg");
+}
+:root:has(:is(#pal-nord, #pal-dracula):checked) .page-backdrop {
+  background-image:
+    radial-gradient(ellipse 76% 68% at 50% 34%, color-mix(in srgb, var(--tn-bg) 52%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 72%, transparent) 68%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tn-bg) 18%, transparent) 0%, color-mix(in srgb, var(--tn-bg) 68%, transparent) 100%),
+    url("foundry-hero.jpg");
+}
+@media (max-width: 719px) {
+  .page-backdrop { background-position: center 18%; background-size: cover; }
 }
 .sr-only, .state-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -326,8 +311,16 @@ pre code { font-weight: 400; }
   font-weight: 800; font-size: 0.94rem; letter-spacing: 0.09em; flex-shrink: 0;
 }
 .brand-link img {
-  width: 30px; height: 30px; border-radius: var(--tn-r-sm);
+  width: 30px; height: 30px; border-radius: var(--tn-r-sm); object-fit: cover;
   box-shadow: 0 0 0 1px var(--tn-border-strong);
+}
+:root:has(#theme-light:checked) .brand-link img {
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.25), 0 0 0 1px color-mix(in srgb, var(--tn-ink) 14%, transparent);
+}
+@media (prefers-color-scheme: light) {
+  :root:not(:has(#theme-dark:checked)) .brand-link img {
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.25), 0 0 0 1px color-mix(in srgb, var(--tn-ink) 14%, transparent);
+  }
 }
 .status-pill {
   display: inline-flex; align-items: center; gap: 0.35rem;
@@ -466,18 +459,21 @@ pre code { font-weight: 400; }
   padding: var(--tn-hero-pad) var(--tn-sp-3) var(--tn-sp-4); display: flex; flex-direction: column; align-items: center;
 }
 .hero-center > * { max-width: 100%; min-width: 0; }
-.hero-mark { width: 72px; height: 72px; border-radius: var(--tn-r-lg); margin-bottom: 0.55rem; box-shadow: var(--tn-mark-shadow); object-fit: cover; }
-:is(.hero-mark--light, .brand-mark--light) { display: none; }
-@media (prefers-color-scheme: light) {
-  :root:has(#theme-auto:checked) :is(.hero-mark--dark, .brand-mark--dark),
-  :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) :is(.hero-mark--dark, .brand-mark--dark) { display: none; }
-  :root:has(#theme-auto:checked) :is(.hero-mark--light, .brand-mark--light),
-  :root:not(:has(#theme-dark:checked)):not(:has(#theme-light:checked)) :is(.hero-mark--light, .brand-mark--light) { display: block; }
+.hero-mark {
+  width: 72px; height: 72px; display: block; border-radius: 16px; object-fit: cover; margin-bottom: 0.55rem;
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--tn-border-strong);
 }
-:root:has(#theme-light:checked) :is(.hero-mark--dark, .brand-mark--dark) { display: none; }
-:root:has(#theme-light:checked) :is(.hero-mark--light, .brand-mark--light) { display: block; }
-:root:has(:is(#pal-nord, #pal-dracula):checked) :is(.hero-mark--dark, .brand-mark--dark) { display: block; }
-:root:has(:is(#pal-nord, #pal-dracula):checked) :is(.hero-mark--light, .brand-mark--light) { display: none; }
+:root:has(#theme-light:checked) .hero-mark {
+  box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.30), 0 0 0 1px color-mix(in srgb, var(--tn-ink) 14%, transparent);
+}
+@media (prefers-color-scheme: light) {
+  :root:not(:has(#theme-dark:checked)) .hero-mark {
+    box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.30), 0 0 0 1px color-mix(in srgb, var(--tn-ink) 14%, transparent);
+  }
+}
+@media (max-width: 720px) {
+  .hero-mark { width: 52px; height: 52px; border-radius: 12px; margin-bottom: 0.35rem; }
+}
 .hero-center h1 {
   font-size: clamp(2.1rem, 4.8vw, 3.85rem); font-weight: 800; letter-spacing: -0.02em;
   line-height: 1.08; margin: 0.35rem 0 0.45rem; max-width: 20ch;

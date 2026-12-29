@@ -661,6 +661,33 @@ fn render_mark_rgba(size: u32) -> Vec<u8> {
 fn write_favicons(root: &Path) -> Result<(), String> {
     let assets = root.join("assets");
     fs::create_dir_all(&assets).map_err(|e| format!("create assets dir: {e}"))?;
+    if let Some(repo_root) = root.parent() {
+        let brand = repo_root.join("brand/assets");
+        let ico_src = brand.join("favicon.ico");
+        let png32_src = brand.join("favicon-32x32.png");
+        let touch_src = brand.join("apple-touch-icon.png");
+        if ico_src.is_file() && png32_src.is_file() && touch_src.is_file() {
+            let ico = fs::read(&ico_src).map_err(|e| format!("read brand favicon.ico: {e}"))?;
+            let png32 =
+                fs::read(&png32_src).map_err(|e| format!("read brand favicon-32x32.png: {e}"))?;
+            let touch = fs::read(&touch_src)
+                .map_err(|e| format!("read brand apple-touch-icon.png: {e}"))?;
+            if ico.len() >= 30
+                && ico[..8] == ICO_PNG_HEADER
+                && ico[22..30] == PNG_MAGIC
+                && png32.starts_with(&PNG_MAGIC)
+                && touch.starts_with(&PNG_MAGIC)
+            {
+                fs::write(root.join("favicon.ico"), ico)
+                    .map_err(|e| format!("write favicon.ico: {e}"))?;
+                fs::write(assets.join("favicon-32x32.png"), png32)
+                    .map_err(|e| format!("write favicon-32x32.png: {e}"))?;
+                fs::write(assets.join("apple-touch-icon.png"), touch)
+                    .map_err(|e| format!("write apple-touch-icon.png: {e}"))?;
+                return Ok(());
+            }
+        }
+    }
     let png_32 = encode_png_rgba(32, 32, &render_mark_rgba(32));
     let png_180 = encode_png_rgba(180, 180, &render_mark_rgba(180));
     let ico = encode_ico_png(&png_32);
@@ -1158,7 +1185,6 @@ fn verify_site(root: &Path) -> Result<usize, String> {
                 html_count += 1;
                 for fav in [
                     "href=\"/favicon.ico\"",
-                    "href=\"/assets/mark.svg\"",
                     "href=\"/assets/favicon-32x32.png\"",
                     "href=\"/assets/apple-touch-icon.png\"",
                 ] {
