@@ -11,13 +11,11 @@ const SITE_CSS_GZIP_CAP_BYTES: u64 = 32_768;
 const NX_CSS_GZIP_CAP_BYTES: u64 = 12_288;
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
-const MAX_PREFS_JS_BYTES: usize = 1_024;
 // Accommodates 23 zero-dependency stored (uncompressed) WOFF 1.0 Sharbh font slices (~1.58 MiB).
 const MAX_WEBFONT_TOTAL_BYTES: u64 = 1_835_008;
 const WOFF_SIGNATURE: u32 = 0x774F_4646;
 const WOFF_HEADER_LEN: usize = 44;
 const WOFF_DIR_ENTRY_LEN: usize = 20;
-const PREFS_OPEN_PREFIX: &str = "<script src=\"/assets/prefs.js?v=";
 const ICO_PNG_HEADER: [u8; 8] = [0, 0, 1, 0, 1, 0, 32, 32];
 const PNG_MAGIC: [u8; 8] = [137, 80, 78, 71, 13, 10, 26, 10];
 const LD_OPEN: &str = "<script type=\"application/ld+json\">";
@@ -178,49 +176,9 @@ fn hex_lower(bytes: &[u8]) -> String {
     s
 }
 
-fn base64_encode(bytes: &[u8]) -> String {
-    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let b0 = u32::from(chunk[0]);
-        let b1 = if chunk.len() > 1 {
-            u32::from(chunk[1])
-        } else {
-            0
-        };
-        let b2 = if chunk.len() > 2 {
-            u32::from(chunk[2])
-        } else {
-            0
-        };
-        let n = (b0 << 16) | (b1 << 8) | b2;
-        out.push(T[((n >> 18) & 63) as usize] as char);
-        out.push(T[((n >> 12) & 63) as usize] as char);
-        out.push(if chunk.len() > 1 {
-            T[((n >> 6) & 63) as usize] as char
-        } else {
-            '='
-        });
-        out.push(if chunk.len() > 2 {
-            T[(n & 63) as usize] as char
-        } else {
-            '='
-        });
-    }
-    out
-}
-
-/// Validates and strips inert `<script type="application/ld+json">` and SRI-pinned `prefs.js?v=<hash>`.
-fn strip_allowed_scripts(
-    html: &str,
-    prefs_hash: &str,
-    prefs_sri: &str,
-    rel: &str,
-) -> Result<String, String> {
-    let prefs_tag = format!(
-        "{PREFS_OPEN_PREFIX}{prefs_hash}\" integrity=\"{prefs_sri}\" crossorigin=\"anonymous\"></script>"
-    );
-    let mut rest = html.replace(&prefs_tag, "");
+/// Validates and strips inert `<script type="application/ld+json">` blocks only.
+fn strip_allowed_scripts(html: &str, rel: &str) -> Result<String, String> {
+    let mut rest = html.to_owned();
     let mut out = String::with_capacity(rest.len());
     while let Some(idx) = rest.find(LD_OPEN) {
         out.push_str(&rest[..idx]);
@@ -1766,17 +1724,12 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
         ));
     }
 
-    let prefs_bytes =
-        fs::read(root.join("assets/prefs.js")).map_err(|e| format!("missing prefs.js: {e}"))?;
-    if prefs_bytes.len() > MAX_PREFS_JS_BYTES {
+    let actual_js_bytes = compute_tier1_js_bytes(root)?;
+    if actual_js_bytes != 0 {
         return Err(format!(
-            "prefs.js size {} B exceeds {MAX_PREFS_JS_BYTES} B",
-            prefs_bytes.len()
+            "Tier-1 assets/ must contain 0 B JS, found {actual_js_bytes} B."
         ));
     }
-    let prefs_digest = sha256(&prefs_bytes);
-    let prefs_hash = hex_lower(&prefs_digest)[..12].to_owned();
-    let prefs_sri = format!("sha256-{}", base64_encode(&prefs_digest));
 
     let site_css_bytes =
         fs::read(root.join(&site_css_rel)).map_err(|e| format!("missing {site_css_rel}: {e}"))?;
@@ -1846,10 +1799,9 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
                 manifest.nx_css_sha256
             ));
         }
-        let actual_js_bytes = compute_tier1_js_bytes(root)?;
-        if manifest.tier1_js_bytes != actual_js_bytes {
+        if manifest.tier1_js_bytes != 0 {
             return Err(format!(
-                "build-manifest.json tier1_js_bytes {} != actual {actual_js_bytes}.",
+                "build-manifest.json tier1_js_bytes {} != 0.",
                 manifest.tier1_js_bytes
             ));
         }
@@ -1883,14 +1835,18 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
         fs::read_to_string(root.join("_headers")).map_err(|e| format!("missing _headers: {e}"))?;
     for req in [
         "default-src 'none'",
-        "script-src 'self'",
+        "script-src 'none'",
         "style-src 'self'",
         "img-src 'self'",
         "X-Frame-Options: DENY",
+        "Cache-Control: no-cache, must-revalidate",
     ] {
         if !headers.contains(req) {
             return Err(format!("_headers missing required directive '{req}'."));
         }
+    }
+    if headers.contains("script-src 'self'") {
+        return Err("_headers must not allow script-src 'self' on Tier-1 routes.".to_owned());
     }
 
     let redirects = fs::read_to_string(root.join("_redirects"))
@@ -1964,7 +1920,7 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
                         ));
                     }
                 }
-                let stripped = strip_allowed_scripts(&text, &prefs_hash, &prefs_sri, &rel)?;
+                let stripped = strip_allowed_scripts(&text, &rel)?;
                 if stripped.to_ascii_lowercase().contains(" style=") {
                     return Err(format!("{rel}: inline style= attribute is forbidden."));
                 }
@@ -2023,7 +1979,7 @@ fn main() -> ExitCode {
             Ok(r) => {
                 let mode = if r.staged { "immutable" } else { "source" };
                 println!(
-                    "tn-site check: OK ({} HTML pages, mode={mode}, favicons valid, nx.css locked, site.css gz={} B, nx.css gz={} B, prefs.js?v=<hash> SRI verified)",
+                    "tn-site check: OK ({} HTML pages, mode={mode}, favicons valid, nx.css locked, site.css gz={} B, nx.css gz={} B, 0 B JS, script-src 'none' verified)",
                     r.pages, r.site_gz, r.nx_gz
                 );
                 ExitCode::SUCCESS
@@ -2354,7 +2310,7 @@ mod tests {
             schema_version: 2,
             pillar: "tantrh".to_owned(),
             nx_css_sha256: nx_sha.clone(),
-            tier1_js_bytes: 555,
+            tier1_js_bytes: 0,
             css_assets: vec![
                 CssAsset {
                     path: format!("assets/nx.{nx_short}.css"),
@@ -2376,7 +2332,7 @@ mod tests {
             "\"schema_version\": 2",
             "\"pillar\": \"tantrh\"",
             "\"nx_css_sha256\":",
-            "\"tier1_js_bytes\": 555",
+            "\"tier1_js_bytes\": 0",
             "\"css_assets\":",
             "\"path\":",
             "\"raw_bytes\":",
@@ -2430,10 +2386,8 @@ mod tests {
         assert_eq!(m.schema_version, 2);
         assert_eq!(m.pillar, "tantrh");
         assert_eq!(m.nx_css_sha256, nx_sha);
-        let prefs_len = fs::metadata(site_dir.join("assets/prefs.js"))
-            .unwrap_or_else(|e| panic!("stat prefs.js: {e}"))
-            .len();
-        assert_eq!(m.tier1_js_bytes, prefs_len);
+        assert_eq!(m.tier1_js_bytes, 0);
+        assert!(!out_dir.join("assets/prefs.js").exists());
         assert_eq!(m.css_assets.len(), 2);
         assert!(m.css_assets[0].path < m.css_assets[1].path);
         assert_eq!(m.css_assets[0].path, format!("assets/nx.{nx_short}.css"));
@@ -2449,13 +2403,19 @@ mod tests {
         assert!(!index_html.contains("/assets/nx.css?v="));
 
         // Mutating build-manifest.json must fail verify_site.
-        let bad_manifest = m_text.replace(
-            &format!("\"tier1_js_bytes\": {prefs_len}"),
-            "\"tier1_js_bytes\": 0",
-        );
+        let bad_manifest = m_text.replace("\"tier1_js_bytes\": 0", "\"tier1_js_bytes\": 1");
         fs::write(out_dir.join("build-manifest.json"), &bad_manifest)
             .unwrap_or_else(|e| panic!("write bad manifest: {e}"));
         assert!(verify_site(&out_dir).is_err());
+
+        // Restoring manifest and adding assets/prefs.js must fail verify_site.
+        fs::write(out_dir.join("build-manifest.json"), &m_text)
+            .unwrap_or_else(|e| panic!("restore manifest: {e}"));
+        fs::write(out_dir.join("assets/prefs.js"), "(()=>{})();")
+            .unwrap_or_else(|e| panic!("write prefs.js: {e}"));
+        assert!(verify_site(&out_dir).is_err());
+        fs::remove_file(out_dir.join("assets/prefs.js"))
+            .unwrap_or_else(|e| panic!("remove prefs.js: {e}"));
 
         // Restoring manifest and adding unhashed site.css must fail verify_site.
         fs::write(out_dir.join("build-manifest.json"), &m_text)
