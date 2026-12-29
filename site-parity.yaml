@@ -1,0 +1,15 @@
+schema_version: 1
+nx_css_sha256: "2c81960d82fc14570a9366a1c097c73f2d50f389b4747112780ca5e4c9abb047"
+site_css_gzip_cap_bytes: 32768
+nx_css_gzip_cap_bytes: 12288
+tier1_js_bytes: 0
+tier1_csp_script_src: "'none'"
+referrer_policy: "strict-origin-when-cross-origin"
+route_ownership:
+  investors:
+    owner: "tantrh.com"
+    product_redirect: 301
+  about:
+    owner: "per-site"
+  security:
+    owner: "per-site"

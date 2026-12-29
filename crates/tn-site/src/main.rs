@@ -6,6 +6,10 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const NX_CSS_SHA256: &str = "2c81960d82fc14570a9366a1c097c73f2d50f389b4747112780ca5e4c9abb047";
+const PILLAR_NAME: &str = "tantrh";
+const BUILD_MANIFEST_SCHEMA_VERSION: u64 = 2;
+const SITE_CSS_GZIP_CAP_BYTES: u64 = 32_768;
+const NX_CSS_GZIP_CAP_BYTES: u64 = 12_288;
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
 const MAX_PREFS_JS_BYTES: usize = 1_024;
@@ -404,6 +408,232 @@ fn adler32(data: &[u8]) -> u32 {
         b = (b + a) % MOD;
     }
     (b << 16) | a
+}
+
+// RFC 1951 Section 3.2.5 length and distance base tables.
+const DEFLATE_LEN_BASE: [u16; 29] = [
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131,
+    163, 195, 227, 258,
+];
+const DEFLATE_LEN_EXTRA: [u8; 29] = [
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
+];
+const DEFLATE_DIST_BASE: [u16; 30] = [
+    1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537,
+    2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577,
+];
+const DEFLATE_DIST_EXTRA: [u8; 30] = [
+    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13,
+    13,
+];
+
+struct BitWriter {
+    buf: Vec<u8>,
+    acc: u64,
+    bits: u8,
+}
+
+impl BitWriter {
+    fn with_capacity(cap: usize) -> Self {
+        Self {
+            buf: Vec::with_capacity(cap),
+            acc: 0,
+            bits: 0,
+        }
+    }
+
+    fn write_bits(&mut self, value: u32, nbits: u8) {
+        self.acc |= u64::from(value) << self.bits;
+        self.bits += nbits;
+        while self.bits >= 8 {
+            self.buf.push((self.acc & 0xff) as u8);
+            self.acc >>= 8;
+            self.bits -= 8;
+        }
+    }
+
+    fn write_huffman(&mut self, code: u16, nbits: u8) {
+        let mut rev = 0u32;
+        let mut c = u32::from(code);
+        for _ in 0..nbits {
+            rev = (rev << 1) | (c & 1);
+            c >>= 1;
+        }
+        self.write_bits(rev, nbits);
+    }
+
+    fn write_litlen(&mut self, sym: u16) {
+        if sym <= 143 {
+            self.write_huffman(48 + sym, 8);
+        } else if sym <= 255 {
+            self.write_huffman(400 + (sym - 144), 9);
+        } else if sym <= 279 {
+            self.write_huffman(sym - 256, 7);
+        } else {
+            self.write_huffman(192 + (sym - 280), 8);
+        }
+    }
+
+    fn write_match(&mut self, len: usize, dist: usize) {
+        let len_u16 = len as u16;
+        let mut len_idx = 0usize;
+        for (i, &base) in DEFLATE_LEN_BASE.iter().enumerate() {
+            let max_len = if i + 1 < DEFLATE_LEN_BASE.len() {
+                DEFLATE_LEN_BASE[i + 1] - 1
+            } else {
+                258
+            };
+            if len_u16 >= base && len_u16 <= max_len {
+                len_idx = i;
+                break;
+            }
+        }
+        self.write_litlen(257 + len_idx as u16);
+        let lextra = DEFLATE_LEN_EXTRA[len_idx];
+        if lextra > 0 {
+            self.write_bits(u32::from(len_u16 - DEFLATE_LEN_BASE[len_idx]), lextra);
+        }
+
+        let dist_u16 = dist as u16;
+        let mut dist_idx = 0usize;
+        for (i, &base) in DEFLATE_DIST_BASE.iter().enumerate() {
+            let max_dist = if i + 1 < DEFLATE_DIST_BASE.len() {
+                DEFLATE_DIST_BASE[i + 1] - 1
+            } else {
+                32_768
+            };
+            if dist_u16 >= base && dist_u16 <= max_dist {
+                dist_idx = i;
+                break;
+            }
+        }
+        self.write_huffman(dist_idx as u16, 5);
+        let dextra = DEFLATE_DIST_EXTRA[dist_idx];
+        if dextra > 0 {
+            self.write_bits(u32::from(dist_u16 - DEFLATE_DIST_BASE[dist_idx]), dextra);
+        }
+    }
+
+    fn finish(mut self) -> Vec<u8> {
+        if self.bits > 0 {
+            self.buf.push((self.acc & 0xff) as u8);
+        }
+        self.buf
+    }
+}
+
+fn lz77_hash3(data: &[u8], pos: usize) -> usize {
+    let h =
+        (u32::from(data[pos]) << 10) ^ (u32::from(data[pos + 1]) << 5) ^ u32::from(data[pos + 2]);
+    ((h.wrapping_mul(0x9e37_79b1)) >> 17) as usize & 0x7fff
+}
+
+fn find_best_match(data: &[u8], pos: usize, head: &[i32], prev: &[i32]) -> (usize, usize) {
+    const WINDOW: usize = 32_768;
+    const MIN_MATCH: usize = 3;
+    const MAX_MATCH: usize = 258;
+    const MAX_CHAIN: usize = 128;
+
+    let rem = data.len() - pos;
+    if rem < MIN_MATCH {
+        return (0, 0);
+    }
+    let max_len = rem.min(MAX_MATCH);
+    let min_pos = pos.saturating_sub(WINDOW);
+    let mut candidate = head[lz77_hash3(data, pos)];
+    let mut best_len = 0usize;
+    let mut best_dist = 0usize;
+    let mut chain = 0usize;
+
+    while candidate >= 0 && chain < MAX_CHAIN {
+        let cpos = candidate as usize;
+        if cpos < min_pos || cpos >= pos {
+            break;
+        }
+        let dist = pos - cpos;
+        if dist <= WINDOW
+            && (best_len < MIN_MATCH || data[cpos + best_len] == data[pos + best_len])
+            && data[cpos] == data[pos]
+        {
+            let mut l = 1usize;
+            while l < max_len && data[cpos + l] == data[pos + l] {
+                l += 1;
+            }
+            if l >= MIN_MATCH && l > best_len {
+                best_len = l;
+                best_dist = dist;
+                if best_len == max_len {
+                    break;
+                }
+            }
+        }
+        candidate = prev[cpos & (WINDOW - 1)];
+        chain += 1;
+    }
+    (best_len, best_dist)
+}
+
+fn insert_hash(data: &[u8], pos: usize, head: &mut [i32], prev: &mut [i32]) {
+    if pos + 2 < data.len() {
+        let h = lz77_hash3(data, pos);
+        prev[pos & 0x7fff] = head[h];
+        head[h] = pos as i32;
+    }
+}
+
+/// Deterministic RFC 1952 gzip encoder (`mtime=0`, `os=0`, `XFL=2`) using LZ77 + fixed Huffman
+/// DEFLATE (RFC 1951 Section 3.2.6). Zero external dependencies.
+fn gzip_deterministic(data: &[u8]) -> Vec<u8> {
+    const WINDOW: usize = 32_768;
+    const MIN_MATCH: usize = 3;
+
+    let mut bw = BitWriter::with_capacity(data.len() / 2 + 32);
+    // BFINAL = 1, BTYPE = 01 (fixed Huffman codes)
+    bw.write_bits(1, 1);
+    bw.write_bits(1, 2);
+
+    let mut head = vec![-1i32; WINDOW];
+    let mut prev = vec![-1i32; WINDOW];
+    let mut pos = 0usize;
+
+    while pos < data.len() {
+        let (len, dist) = find_best_match(data, pos, &head, &prev);
+        insert_hash(data, pos, &mut head, &mut prev);
+
+        if len >= MIN_MATCH {
+            // Simple lazy matching: check pos + 1 for a strictly longer match.
+            let mut use_lazy = false;
+            if len < 128 && pos + 1 < data.len() {
+                let (next_len, _) = find_best_match(data, pos + 1, &head, &prev);
+                if next_len > len {
+                    use_lazy = true;
+                }
+            }
+            if use_lazy {
+                bw.write_litlen(u16::from(data[pos]));
+                pos += 1;
+            } else {
+                bw.write_match(len, dist);
+                for i in 1..len {
+                    insert_hash(data, pos + i, &mut head, &mut prev);
+                }
+                pos += len;
+            }
+        } else {
+            bw.write_litlen(u16::from(data[pos]));
+            pos += 1;
+        }
+    }
+    bw.write_litlen(256); // End of block
+    let deflate = bw.finish();
+
+    let mut out = Vec::with_capacity(10 + deflate.len() + 8);
+    // RFC 1952 header: ID1, ID2, CM=deflate, FLG=0, MTIME=0, XFL=2 (best), OS=0
+    out.extend_from_slice(&[0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00]);
+    out.extend_from_slice(&deflate);
+    out.extend_from_slice(&crc32(data).to_le_bytes());
+    out.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    out
 }
 
 fn push_png_chunk(out: &mut Vec<u8>, tag: &[u8; 4], data: &[u8]) {
@@ -955,6 +1185,309 @@ fn copy_dir_no_symlinks(src: &Path, dst: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn is_lower_hex(s: &str) -> bool {
+    !s.is_empty()
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn hashed_css_hash<'a>(filename: &'a str, stem: &str) -> Option<&'a str> {
+    let prefix = format!("{stem}.");
+    let rest = filename.strip_prefix(&prefix)?;
+    let hash = rest.strip_suffix(".css")?;
+    if hash.len() == 12 && is_lower_hex(hash) {
+        Some(hash)
+    } else {
+        None
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CssAsset {
+    path: String,
+    raw_bytes: u64,
+    gzip_bytes: u64,
+    sha256: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct BuildManifest {
+    schema_version: u64,
+    pillar: String,
+    nx_css_sha256: String,
+    tier1_js_bytes: u64,
+    css_assets: Vec<CssAsset>,
+}
+
+fn render_build_manifest(m: &BuildManifest) -> String {
+    use std::fmt::Write as _;
+    let mut out = String::new();
+    let _ = writeln!(out, "{{");
+    let _ = writeln!(out, "  \"schema_version\": {},", m.schema_version);
+    let _ = writeln!(out, "  \"pillar\": \"{}\",", m.pillar);
+    let _ = writeln!(out, "  \"nx_css_sha256\": \"{}\",", m.nx_css_sha256);
+    let _ = writeln!(out, "  \"tier1_js_bytes\": {},", m.tier1_js_bytes);
+    let _ = writeln!(out, "  \"css_assets\": [");
+    for (i, a) in m.css_assets.iter().enumerate() {
+        let comma = if i + 1 < m.css_assets.len() { "," } else { "" };
+        let _ = writeln!(out, "    {{");
+        let _ = writeln!(out, "      \"path\": \"{}\",", a.path);
+        let _ = writeln!(out, "      \"raw_bytes\": {},", a.raw_bytes);
+        let _ = writeln!(out, "      \"gzip_bytes\": {},", a.gzip_bytes);
+        let _ = writeln!(out, "      \"sha256\": \"{}\"", a.sha256);
+        let _ = writeln!(out, "    }}{comma}");
+    }
+    let _ = writeln!(out, "  ]");
+    let _ = writeln!(out, "}}");
+    out
+}
+
+fn skip_ws<I: Iterator<Item = char>>(it: &mut std::iter::Peekable<I>) {
+    while matches!(it.peek(), Some(c) if c.is_ascii_whitespace()) {
+        let _ = it.next();
+    }
+}
+
+fn read_json_string_val<I: Iterator<Item = char>>(
+    it: &mut std::iter::Peekable<I>,
+) -> Result<String, String> {
+    skip_ws(it);
+    if it.next() != Some('"') {
+        return Err("expected '\"'".to_owned());
+    }
+    let mut s = String::new();
+    while let Some(c) = it.next() {
+        if c == '"' {
+            return Ok(s);
+        }
+        if c == '\\' {
+            let esc = it.next().ok_or_else(|| "unterminated escape".to_owned())?;
+            match esc {
+                '"' => s.push('"'),
+                '\\' => s.push('\\'),
+                '/' => s.push('/'),
+                'b' => s.push('\x08'),
+                'f' => s.push('\x0c'),
+                'n' => s.push('\n'),
+                'r' => s.push('\r'),
+                't' => s.push('\t'),
+                other => return Err(format!("unsupported escape \\{other}")),
+            }
+        } else if (c as u32) < 0x20 {
+            return Err("unescaped control char".to_owned());
+        } else {
+            s.push(c);
+        }
+    }
+    Err("unterminated string".to_owned())
+}
+
+fn read_json_u64<I: Iterator<Item = char>>(it: &mut std::iter::Peekable<I>) -> Result<u64, String> {
+    skip_ws(it);
+    let mut digits = String::new();
+    while let Some(&c) = it.peek() {
+        if c.is_ascii_digit() {
+            digits.push(c);
+            let _ = it.next();
+        } else {
+            break;
+        }
+    }
+    if digits.is_empty() {
+        return Err("expected unsigned integer".to_owned());
+    }
+    digits
+        .parse::<u64>()
+        .map_err(|_| format!("invalid u64 '{digits}'"))
+}
+
+fn expect_char<I: Iterator<Item = char>>(
+    it: &mut std::iter::Peekable<I>,
+    want: char,
+) -> Result<(), String> {
+    skip_ws(it);
+    match it.next() {
+        Some(c) if c == want => Ok(()),
+        other => Err(format!("expected '{want}', got {other:?}")),
+    }
+}
+
+fn parse_css_asset_obj<I: Iterator<Item = char>>(
+    it: &mut std::iter::Peekable<I>,
+) -> Result<CssAsset, String> {
+    expect_char(it, '{')?;
+    let mut path: Option<String> = None;
+    let mut raw_bytes: Option<u64> = None;
+    let mut gzip_bytes: Option<u64> = None;
+    let mut sha256_val: Option<String> = None;
+    loop {
+        skip_ws(it);
+        if it.peek() == Some(&'}') {
+            let _ = it.next();
+            break;
+        }
+        let key = read_json_string_val(it)?;
+        expect_char(it, ':')?;
+        match key.as_str() {
+            "path" => path = Some(read_json_string_val(it)?),
+            "raw_bytes" => raw_bytes = Some(read_json_u64(it)?),
+            "gzip_bytes" => gzip_bytes = Some(read_json_u64(it)?),
+            "sha256" => sha256_val = Some(read_json_string_val(it)?),
+            other => return Err(format!("unexpected css_assets field '{other}'")),
+        }
+        skip_ws(it);
+        match it.peek().copied() {
+            Some(',') => {
+                let _ = it.next();
+            }
+            Some('}') => {
+                let _ = it.next();
+                break;
+            }
+            other => return Err(format!("expected ',' or '}}', got {other:?}")),
+        }
+    }
+    Ok(CssAsset {
+        path: path.ok_or("css_assets entry missing 'path'")?,
+        raw_bytes: raw_bytes.ok_or("css_assets entry missing 'raw_bytes'")?,
+        gzip_bytes: gzip_bytes.ok_or("css_assets entry missing 'gzip_bytes'")?,
+        sha256: sha256_val.ok_or("css_assets entry missing 'sha256'")?,
+    })
+}
+
+fn parse_build_manifest(text: &str) -> Result<BuildManifest, String> {
+    let mut it = text.chars().peekable();
+    expect_char(&mut it, '{')?;
+    let mut schema_version: Option<u64> = None;
+    let mut pillar: Option<String> = None;
+    let mut nx_css_sha256: Option<String> = None;
+    let mut tier1_js_bytes: Option<u64> = None;
+    let mut css_assets: Option<Vec<CssAsset>> = None;
+
+    loop {
+        skip_ws(&mut it);
+        if it.peek() == Some(&'}') {
+            let _ = it.next();
+            break;
+        }
+        let key = read_json_string_val(&mut it)?;
+        expect_char(&mut it, ':')?;
+        match key.as_str() {
+            "schema_version" => schema_version = Some(read_json_u64(&mut it)?),
+            "pillar" => pillar = Some(read_json_string_val(&mut it)?),
+            "nx_css_sha256" => nx_css_sha256 = Some(read_json_string_val(&mut it)?),
+            "tier1_js_bytes" => tier1_js_bytes = Some(read_json_u64(&mut it)?),
+            "css_assets" => {
+                expect_char(&mut it, '[')?;
+                let mut list = Vec::new();
+                loop {
+                    skip_ws(&mut it);
+                    if it.peek() == Some(&']') {
+                        let _ = it.next();
+                        break;
+                    }
+                    list.push(parse_css_asset_obj(&mut it)?);
+                    skip_ws(&mut it);
+                    match it.peek().copied() {
+                        Some(',') => {
+                            let _ = it.next();
+                        }
+                        Some(']') => {
+                            let _ = it.next();
+                            break;
+                        }
+                        other => return Err(format!("expected ',' or ']', got {other:?}")),
+                    }
+                }
+                css_assets = Some(list);
+            }
+            other => return Err(format!("unexpected build-manifest field '{other}'")),
+        }
+        skip_ws(&mut it);
+        match it.peek().copied() {
+            Some(',') => {
+                let _ = it.next();
+            }
+            Some('}') => {
+                let _ = it.next();
+                break;
+            }
+            other => return Err(format!("expected ',' or '}}', got {other:?}")),
+        }
+    }
+    skip_ws(&mut it);
+    if it.peek().is_some() {
+        return Err("trailing tokens after build-manifest.json object".to_owned());
+    }
+    Ok(BuildManifest {
+        schema_version: schema_version.ok_or("build-manifest missing 'schema_version'")?,
+        pillar: pillar.ok_or("build-manifest missing 'pillar'")?,
+        nx_css_sha256: nx_css_sha256.ok_or("build-manifest missing 'nx_css_sha256'")?,
+        tier1_js_bytes: tier1_js_bytes.ok_or("build-manifest missing 'tier1_js_bytes'")?,
+        css_assets: css_assets.ok_or("build-manifest missing 'css_assets'")?,
+    })
+}
+
+fn strip_css_comments(css: &str) -> String {
+    let mut out = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some(start) = rest.find("/*") {
+        out.push_str(&rest[..start]);
+        let after = &rest[start + 2..];
+        if let Some(end) = after.find("*/") {
+            rest = &after[end + 2..];
+        } else {
+            return out;
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+fn verify_keyframes_unique(stylesheets: &[(&str, &str)]) -> Result<(), String> {
+    let mut seen: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
+    for &(label, css) in stylesheets {
+        let stripped = strip_css_comments(css);
+        let mut rest = stripped.as_str();
+        while let Some(pos) = rest.find("@keyframes") {
+            let after = &rest[pos + "@keyframes".len()..];
+            let trimmed = after.trim_start();
+            let name_len = trimmed
+                .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+                .unwrap_or(trimmed.len());
+            if name_len > 0 && trimmed.len() < after.len() {
+                let name = &trimmed[..name_len];
+                if let Some(prev) = seen.insert(name.to_owned(), label.to_owned()) {
+                    return Err(format!(
+                        "Duplicate @keyframes '{name}' in '{prev}' and '{label}'."
+                    ));
+                }
+            }
+            rest = &trimmed[name_len..];
+        }
+    }
+    Ok(())
+}
+
+fn compute_tier1_js_bytes(root: &Path) -> Result<u64, String> {
+    let assets_dir = root.join("assets");
+    if !assets_dir.is_dir() {
+        return Ok(0);
+    }
+    let mut files = Vec::new();
+    walk_files(&assets_dir, &mut files)?;
+    let mut total = 0u64;
+    for path in files {
+        if path.extension().and_then(|s| s.to_str()) == Some("js") {
+            let len = fs::metadata(&path)
+                .map_err(|e| format!("stat {}: {e}", path.display()))?
+                .len();
+            total = total.saturating_add(len);
+        }
+    }
+    Ok(total)
+}
+
 fn stage_fonts(site_dir: &Path, fonts_dir: &Path, out_dir: &Path) -> Result<usize, String> {
     if out_dir.exists() {
         fs::remove_dir_all(out_dir)
@@ -1010,29 +1543,83 @@ fn stage_fonts(site_dir: &Path, fonts_dir: &Path, out_dir: &Path) -> Result<usiz
     let site_css_path = out_dir.join("assets/site.css");
     let old_css = fs::read_to_string(&site_css_path)
         .map_err(|e| format!("read {}: {e}", site_css_path.display()))?;
-    let old_hash = hex_lower(&sha256(old_css.as_bytes()))[..12].to_owned();
-    let mut new_css = String::with_capacity(font_css.len() + old_css.len() + 1);
-    new_css.push_str(&font_css);
-    new_css.push('\n');
-    new_css.push_str(&old_css);
-    let new_hash = hex_lower(&sha256(new_css.as_bytes()))[..12].to_owned();
-    fs::write(&site_css_path, &new_css)
-        .map_err(|e| format!("write {}: {e}", site_css_path.display()))?;
+    let old_site_hash = hex_lower(&sha256(old_css.as_bytes()))[..12].to_owned();
+    let mut new_site_css = String::with_capacity(font_css.len() + old_css.len() + 1);
+    new_site_css.push_str(&font_css);
+    new_site_css.push('\n');
+    new_site_css.push_str(&old_css);
+    let new_site_sha = hex_lower(&sha256(new_site_css.as_bytes()));
+    let new_site_hash = new_site_sha[..12].to_owned();
+    let new_site_name = format!("site.{new_site_hash}.css");
+    let new_site_path = out_dir.join("assets").join(&new_site_name);
+    fs::write(&new_site_path, &new_site_css)
+        .map_err(|e| format!("write {}: {e}", new_site_path.display()))?;
+    fs::remove_file(&site_css_path)
+        .map_err(|e| format!("remove unhashed {}: {e}", site_css_path.display()))?;
 
-    let old_ref = format!("href=\"/assets/site.css?v={old_hash}\"");
-    let new_ref = format!("href=\"/assets/site.css?v={new_hash}\"");
+    let nx_css_path = out_dir.join("assets/nx.css");
+    let nx_bytes =
+        fs::read(&nx_css_path).map_err(|e| format!("read {}: {e}", nx_css_path.display()))?;
+    let nx_sha = hex_lower(&sha256(&nx_bytes));
+    if nx_sha != NX_CSS_SHA256 {
+        return Err(format!(
+            "nx.css SHA-256 mismatch: got {nx_sha}, want {NX_CSS_SHA256}"
+        ));
+    }
+    let nx_hash = nx_sha[..12].to_owned();
+    let new_nx_name = format!("nx.{nx_hash}.css");
+    let new_nx_path = out_dir.join("assets").join(&new_nx_name);
+    fs::write(&new_nx_path, &nx_bytes)
+        .map_err(|e| format!("write {}: {e}", new_nx_path.display()))?;
+    fs::remove_file(&nx_css_path)
+        .map_err(|e| format!("remove unhashed {}: {e}", nx_css_path.display()))?;
+
+    let old_site_ref = format!("href=\"/assets/site.css?v={old_site_hash}\"");
+    let new_site_ref = format!("href=\"/assets/{new_site_name}\"");
+    let old_nx_ref = format!("href=\"/assets/nx.css?v={nx_hash}\"");
+    let new_nx_ref = format!("href=\"/assets/{new_nx_name}\"");
     let mut files = Vec::new();
     walk_files(out_dir, &mut files)?;
     for path in files {
         if path.extension().and_then(|s| s.to_str()) == Some("html") {
             let html =
                 fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
-            if html.contains(&old_ref) {
-                fs::write(&path, html.replace(&old_ref, &new_ref))
-                    .map_err(|e| format!("write {}: {e}", path.display()))?;
+            let updated = html
+                .replace(&old_site_ref, &new_site_ref)
+                .replace(&old_nx_ref, &new_nx_ref);
+            if updated != html {
+                fs::write(&path, updated).map_err(|e| format!("write {}: {e}", path.display()))?;
             }
         }
     }
+
+    let mut css_assets = vec![
+        CssAsset {
+            path: format!("assets/{new_nx_name}"),
+            raw_bytes: nx_bytes.len() as u64,
+            gzip_bytes: gzip_deterministic(&nx_bytes).len() as u64,
+            sha256: nx_sha.clone(),
+        },
+        CssAsset {
+            path: format!("assets/{new_site_name}"),
+            raw_bytes: new_site_css.len() as u64,
+            gzip_bytes: gzip_deterministic(new_site_css.as_bytes()).len() as u64,
+            sha256: new_site_sha,
+        },
+    ];
+    css_assets.sort_by(|a, b| a.path.cmp(&b.path));
+
+    let manifest = BuildManifest {
+        schema_version: BUILD_MANIFEST_SCHEMA_VERSION,
+        pillar: PILLAR_NAME.to_owned(),
+        nx_css_sha256: nx_sha,
+        tier1_js_bytes: compute_tier1_js_bytes(out_dir)?,
+        css_assets,
+    };
+    let manifest_json = render_build_manifest(&manifest);
+    fs::write(out_dir.join("build-manifest.json"), manifest_json)
+        .map_err(|e| format!("write build-manifest.json: {e}"))?;
+
     let _ = verify_site(out_dir)?;
     Ok(count)
 }
@@ -1075,14 +1662,104 @@ fn verify_webfonts_if_present(root: &Path, site_css: &str) -> Result<(), String>
     Ok(())
 }
 
-fn verify_site(root: &Path) -> Result<usize, String> {
+#[derive(Debug)]
+struct VerifyReport {
+    pages: usize,
+    site_gz: u64,
+    nx_gz: u64,
+    staged: bool,
+}
+
+fn verify_site(root: &Path) -> Result<VerifyReport, String> {
     verify_favicons(root)?;
+
+    let assets_dir = root.join("assets");
+    let mut hashed_site: Vec<(String, String)> = Vec::new();
+    let mut hashed_nx: Vec<(String, String)> = Vec::new();
+    let mut all_css_paths: Vec<PathBuf> = Vec::new();
+    for entry in fs::read_dir(&assets_dir).map_err(|e| format!("read_dir assets: {e}"))? {
+        let path = entry.map_err(|e| format!("dir entry error: {e}"))?.path();
+        if !path.is_file() {
+            continue;
+        }
+        let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if name.ends_with(".css") {
+            all_css_paths.push(path.clone());
+            if let Some(h) = hashed_css_hash(name, "site") {
+                hashed_site.push((name.to_owned(), h.to_owned()));
+            } else if let Some(h) = hashed_css_hash(name, "nx") {
+                hashed_nx.push((name.to_owned(), h.to_owned()));
+            }
+        }
+    }
+    all_css_paths.sort();
+
+    let manifest_path = root.join("build-manifest.json");
+    let staged_mode = manifest_path.exists() || !hashed_site.is_empty() || !hashed_nx.is_empty();
+
+    let (site_css_rel, site_css_link, nx_css_rel, nx_css_link) = if staged_mode {
+        if assets_dir.join("site.css").exists() {
+            return Err("staged output must not contain unhashed assets/site.css.".to_owned());
+        }
+        if assets_dir.join("nx.css").exists() {
+            return Err("staged output must not contain unhashed assets/nx.css.".to_owned());
+        }
+        if hashed_site.len() != 1 {
+            return Err(format!(
+                "staged output must contain exactly one assets/site.<sha12>.css (found {}).",
+                hashed_site.len()
+            ));
+        }
+        if hashed_nx.len() != 1 {
+            return Err(format!(
+                "staged output must contain exactly one assets/nx.<sha12>.css (found {}).",
+                hashed_nx.len()
+            ));
+        }
+        if !manifest_path.is_file() {
+            return Err("staged output missing build-manifest.json.".to_owned());
+        }
+        let (site_name, _) = &hashed_site[0];
+        let (nx_name, _) = &hashed_nx[0];
+        (
+            format!("assets/{site_name}"),
+            format!("href=\"/assets/{site_name}\""),
+            format!("assets/{nx_name}"),
+            format!("href=\"/assets/{nx_name}\""),
+        )
+    } else {
+        let site_b =
+            fs::read(root.join("assets/site.css")).map_err(|e| format!("missing site.css: {e}"))?;
+        let sh = hex_lower(&sha256(&site_b))[..12].to_owned();
+        let nh = NX_CSS_SHA256[..12].to_owned();
+        (
+            "assets/site.css".to_owned(),
+            format!("href=\"/assets/site.css?v={sh}\""),
+            "assets/nx.css".to_owned(),
+            format!("href=\"/assets/nx.css?v={nh}\""),
+        )
+    };
+
     let nx_bytes =
-        fs::read(root.join("assets/nx.css")).map_err(|e| format!("missing nx.css: {e}"))?;
+        fs::read(root.join(&nx_css_rel)).map_err(|e| format!("missing {nx_css_rel}: {e}"))?;
     let nx_hex = hex_lower(&sha256(&nx_bytes));
     if nx_hex != NX_CSS_SHA256 {
         return Err(format!(
-            "nx.css SHA-256 mismatch: got {nx_hex}, want {NX_CSS_SHA256}"
+            "{nx_css_rel} SHA-256 mismatch: got {nx_hex}, want {NX_CSS_SHA256}"
+        ));
+    }
+    if staged_mode && hashed_nx[0].1 != nx_hex[..12] {
+        return Err(format!(
+            "{nx_css_rel} filename hash does not match SHA-256 prefix {}.",
+            &nx_hex[..12]
+        ));
+    }
+    let nx_gz_len = gzip_deterministic(&nx_bytes).len() as u64;
+    if nx_gz_len > NX_CSS_GZIP_CAP_BYTES {
+        return Err(format!(
+            "{nx_css_rel} deterministic gzip {nx_gz_len} B exceeds {NX_CSS_GZIP_CAP_BYTES} B cap."
         ));
     }
 
@@ -1097,13 +1774,98 @@ fn verify_site(root: &Path) -> Result<usize, String> {
     let prefs_digest = sha256(&prefs_bytes);
     let prefs_hash = hex_lower(&prefs_digest)[..12].to_owned();
     let prefs_sri = format!("sha256-{}", base64_encode(&prefs_digest));
-    let site_css_bytes = fs::read(root.join("assets/site.css"))
-        .map_err(|e| format!("missing assets/site.css: {e}"))?;
-    let site_css_hash = hex_lower(&sha256(&site_css_bytes))[..12].to_owned();
+
+    let site_css_bytes =
+        fs::read(root.join(&site_css_rel)).map_err(|e| format!("missing {site_css_rel}: {e}"))?;
+    let site_css_sha = hex_lower(&sha256(&site_css_bytes));
+    if staged_mode && hashed_site[0].1 != site_css_sha[..12] {
+        return Err(format!(
+            "{site_css_rel} filename hash does not match SHA-256 prefix {}.",
+            &site_css_sha[..12]
+        ));
+    }
+    let site_gz_len = gzip_deterministic(&site_css_bytes).len() as u64;
+    if site_gz_len > SITE_CSS_GZIP_CAP_BYTES {
+        return Err(format!(
+            "{site_css_rel} deterministic gzip {site_gz_len} B exceeds {SITE_CSS_GZIP_CAP_BYTES} B cap."
+        ));
+    }
     let site_css_text = String::from_utf8(site_css_bytes)
-        .map_err(|_| "assets/site.css is not valid UTF-8.".to_owned())?;
+        .map_err(|_| format!("{site_css_rel} is not valid UTF-8."))?;
     verify_webfonts_if_present(root, &site_css_text)?;
-    let nx_css_hash = &NX_CSS_SHA256[..12];
+
+    // Check combined @keyframes uniqueness across all assets/*.css.
+    let mut css_texts: Vec<(String, String)> = Vec::with_capacity(all_css_paths.len());
+    let mut expected_css_assets: Vec<CssAsset> = Vec::with_capacity(all_css_paths.len());
+    for p in &all_css_paths {
+        let rel = p
+            .strip_prefix(root)
+            .unwrap_or(p)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let bytes = fs::read(p).map_err(|e| format!("read {rel}: {e}"))?;
+        let text =
+            String::from_utf8(bytes.clone()).map_err(|_| format!("{rel} is not valid UTF-8."))?;
+        css_texts.push((rel.clone(), text));
+        expected_css_assets.push(CssAsset {
+            path: rel,
+            raw_bytes: bytes.len() as u64,
+            gzip_bytes: gzip_deterministic(&bytes).len() as u64,
+            sha256: hex_lower(&sha256(&bytes)),
+        });
+    }
+    expected_css_assets.sort_by(|a, b| a.path.cmp(&b.path));
+    let css_refs: Vec<(&str, &str)> = css_texts
+        .iter()
+        .map(|(k, v)| (k.as_str(), v.as_str()))
+        .collect();
+    verify_keyframes_unique(&css_refs)?;
+
+    if staged_mode {
+        let manifest_text = fs::read_to_string(&manifest_path)
+            .map_err(|e| format!("read build-manifest.json: {e}"))?;
+        let manifest = parse_build_manifest(&manifest_text)?;
+        if manifest.schema_version != BUILD_MANIFEST_SCHEMA_VERSION {
+            return Err(format!(
+                "build-manifest.json schema_version {} != {BUILD_MANIFEST_SCHEMA_VERSION}.",
+                manifest.schema_version
+            ));
+        }
+        if manifest.pillar != PILLAR_NAME {
+            return Err(format!(
+                "build-manifest.json pillar '{}' != '{PILLAR_NAME}'.",
+                manifest.pillar
+            ));
+        }
+        if manifest.nx_css_sha256 != NX_CSS_SHA256 {
+            return Err(format!(
+                "build-manifest.json nx_css_sha256 '{}' != '{NX_CSS_SHA256}'.",
+                manifest.nx_css_sha256
+            ));
+        }
+        let actual_js_bytes = compute_tier1_js_bytes(root)?;
+        if manifest.tier1_js_bytes != actual_js_bytes {
+            return Err(format!(
+                "build-manifest.json tier1_js_bytes {} != actual {actual_js_bytes}.",
+                manifest.tier1_js_bytes
+            ));
+        }
+        if !manifest
+            .css_assets
+            .windows(2)
+            .all(|w| w[0].path < w[1].path)
+        {
+            return Err(
+                "build-manifest.json css_assets must be sorted lexicographically by path."
+                    .to_owned(),
+            );
+        }
+        if manifest.css_assets != expected_css_assets {
+            return Err(
+                "build-manifest.json css_assets does not match emitted CSS files.".to_owned(),
+            );
+        }
+    }
 
     let llms =
         fs::read_to_string(root.join("llms.txt")).map_err(|e| format!("missing llms.txt: {e}"))?;
@@ -1192,11 +1954,8 @@ fn verify_site(root: &Path) -> Result<usize, String> {
                         return Err(format!("{rel}: missing favicon link {fav}."));
                     }
                 }
-                for css_link in [
-                    format!("href=\"/assets/site.css?v={site_css_hash}\""),
-                    format!("href=\"/assets/nx.css?v={nx_css_hash}\""),
-                ] {
-                    if !text.contains(&css_link) {
+                for css_link in [&site_css_link, &nx_css_link] {
+                    if !text.contains(css_link.as_str()) {
                         return Err(format!(
                             "{rel}: missing cache-busted stylesheet {css_link}."
                         ));
@@ -1230,7 +1989,12 @@ fn verify_site(root: &Path) -> Result<usize, String> {
     if html_count < 4 {
         return Err(format!("expected >= 4 HTML routes, found {html_count}."));
     }
-    Ok(html_count)
+    Ok(VerifyReport {
+        pages: html_count,
+        site_gz: site_gz_len,
+        nx_gz: nx_gz_len,
+        staged: staged_mode,
+    })
 }
 
 fn main() -> ExitCode {
@@ -1253,9 +2017,11 @@ fn main() -> ExitCode {
             }
         },
         Some("check") => match verify_site(&dir) {
-            Ok(pages) => {
+            Ok(r) => {
+                let mode = if r.staged { "immutable" } else { "source" };
                 println!(
-                    "tn-site check: OK ({pages} HTML pages, favicons valid, nx.css locked, prefs.js?v=<hash> SRI verified)"
+                    "tn-site check: OK ({} HTML pages, mode={mode}, favicons valid, nx.css locked, site.css gz={} B, nx.css gz={} B, prefs.js?v=<hash> SRI verified)",
+                    r.pages, r.site_gz, r.nx_gz
                 );
                 ExitCode::SUCCESS
             }
@@ -1373,5 +2139,325 @@ mod tests {
         assert_eq!(&woff[WOFF_HEADER_LEN..WOFF_HEADER_LEN + 4], b"test");
         assert_eq!(&woff[64..68], b"abcd");
         assert!(parse_web_manifest("[[subset]]\nfilename=\"../bad.ttf\"\nfamily=\"x\"\nweight=400\nstyle=\"normal\"\nunicode_range=\"U+0020\"\nsha256=\"0000000000000000000000000000000000000000000000000000000000000000\"").is_err());
+    }
+
+    struct BitReader<'a> {
+        data: &'a [u8],
+        pos: usize,
+        acc: u64,
+        bits: u8,
+    }
+
+    impl<'a> BitReader<'a> {
+        fn new(data: &'a [u8]) -> Self {
+            Self {
+                data,
+                pos: 0,
+                acc: 0,
+                bits: 0,
+            }
+        }
+
+        fn ensure(&mut self, n: u8) -> Result<(), String> {
+            while self.bits < n {
+                let Some(&b) = self.data.get(self.pos) else {
+                    return Err("unexpected EOF in deflate stream".to_owned());
+                };
+                self.pos += 1;
+                self.acc |= u64::from(b) << self.bits;
+                self.bits += 8;
+            }
+            Ok(())
+        }
+
+        fn read_bits(&mut self, n: u8) -> Result<u32, String> {
+            if n == 0 {
+                return Ok(0);
+            }
+            self.ensure(n)?;
+            let val = (self.acc & ((1u64 << n) - 1)) as u32;
+            self.acc >>= n;
+            self.bits -= n;
+            Ok(val)
+        }
+
+        fn read_bit_msb(&mut self) -> Result<u32, String> {
+            self.read_bits(1)
+        }
+
+        fn read_fixed_litlen(&mut self) -> Result<u16, String> {
+            let mut code = 0u16;
+            for len in 1..=9u8 {
+                code = (code << 1) | self.read_bit_msb()? as u16;
+                if len == 7 && code <= 0b001_0111 {
+                    return Ok(256 + code);
+                }
+                if len == 8 {
+                    if (0b0011_0000..=0b1011_1111).contains(&code) {
+                        return Ok(code - 0b0011_0000);
+                    }
+                    if (0b1100_0000..=0b1100_0111).contains(&code) {
+                        return Ok(280 + (code - 0b1100_0000));
+                    }
+                }
+                if len == 9 && (0b1_1001_0000..=0b1_1111_1111).contains(&code) {
+                    return Ok(144 + (code - 0b1_1001_0000));
+                }
+            }
+            Err(format!("invalid fixed huffman litlen code {code:#b}"))
+        }
+
+        fn read_fixed_dist(&mut self) -> Result<usize, String> {
+            let mut code = 0usize;
+            for _ in 0..5 {
+                code = (code << 1) | self.read_bit_msb()? as usize;
+            }
+            Ok(code)
+        }
+    }
+
+    fn gunzip_fixed_test(gz: &[u8]) -> Result<Vec<u8>, String> {
+        if gz.len() < 18 {
+            return Err("gzip stream too short".to_owned());
+        }
+        assert_eq!(
+            &gz[..10],
+            &[0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00]
+        );
+        let body = &gz[10..gz.len() - 8];
+        let want_crc = u32::from_le_bytes([
+            gz[gz.len() - 8],
+            gz[gz.len() - 7],
+            gz[gz.len() - 6],
+            gz[gz.len() - 5],
+        ]);
+        let want_len = u32::from_le_bytes([
+            gz[gz.len() - 4],
+            gz[gz.len() - 3],
+            gz[gz.len() - 2],
+            gz[gz.len() - 1],
+        ]);
+
+        let mut br = BitReader::new(body);
+        let bfinal = br.read_bits(1)?;
+        let btype = br.read_bits(2)?;
+        assert_eq!(bfinal, 1);
+        assert_eq!(btype, 1);
+
+        let mut out = Vec::new();
+        loop {
+            let sym = br.read_fixed_litlen()?;
+            if sym < 256 {
+                out.push(sym as u8);
+            } else if sym == 256 {
+                break;
+            } else {
+                let idx = (sym - 257) as usize;
+                let base_len = usize::from(DEFLATE_LEN_BASE[idx]);
+                let extra = br.read_bits(DEFLATE_LEN_EXTRA[idx])? as usize;
+                let len = base_len + extra;
+                let dsym = br.read_fixed_dist()?;
+                let base_dist = usize::from(DEFLATE_DIST_BASE[dsym]);
+                let dextra = br.read_bits(DEFLATE_DIST_EXTRA[dsym])? as usize;
+                let dist = base_dist + dextra;
+                if dist == 0 || dist > out.len() {
+                    return Err(format!(
+                        "invalid back-reference dist {dist} at len {}",
+                        out.len()
+                    ));
+                }
+                for _ in 0..len {
+                    let b = out[out.len() - dist];
+                    out.push(b);
+                }
+            }
+        }
+        assert_eq!(crc32(&out), want_crc);
+        assert_eq!(out.len() as u32, want_len);
+        Ok(out)
+    }
+
+    #[test]
+    fn gzip_deterministic_header_trailer_and_roundtrip() {
+        let repeated = "body{color:#fff;margin:0;padding:0}\n".repeat(400);
+        let cases: &[&[u8]] = &[
+            b"",
+            b"a",
+            b"hello world",
+            b"abcabcabcabcabcabcabcabcabcabc",
+            repeated.as_bytes(),
+        ];
+        for &input in cases {
+            let a = gzip_deterministic(input);
+            let b = gzip_deterministic(input);
+            assert_eq!(a, b);
+            let decoded = gunzip_fixed_test(&a).unwrap_or_else(|e| panic!("gunzip: {e}"));
+            assert_eq!(decoded, input);
+        }
+    }
+
+    #[test]
+    fn gzip_repo_css_fits_caps_and_roundtrips() {
+        let assets = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site/assets");
+        let site_css =
+            fs::read(assets.join("site.css")).unwrap_or_else(|e| panic!("site.css: {e}"));
+        let nx_css = fs::read(assets.join("nx.css")).unwrap_or_else(|e| panic!("nx.css: {e}"));
+        let site_gz = gzip_deterministic(&site_css);
+        let nx_gz = gzip_deterministic(&nx_css);
+        assert_eq!(gunzip_fixed_test(&site_gz).unwrap_or_default(), site_css);
+        assert_eq!(gunzip_fixed_test(&nx_gz).unwrap_or_default(), nx_css);
+        assert!(
+            (site_gz.len() as u64) <= SITE_CSS_GZIP_CAP_BYTES,
+            "site.css gz {} > {SITE_CSS_GZIP_CAP_BYTES}",
+            site_gz.len()
+        );
+        assert!(
+            (nx_gz.len() as u64) <= NX_CSS_GZIP_CAP_BYTES,
+            "nx.css gz {} > {NX_CSS_GZIP_CAP_BYTES}",
+            nx_gz.len()
+        );
+    }
+
+    #[test]
+    fn keyframes_uniqueness_checker() {
+        assert!(
+            verify_keyframes_unique(&[
+                (
+                    "a.css",
+                    "/* @keyframes dup {} */ @keyframes alpha { from{} to{} }"
+                ),
+                (
+                    "b.css",
+                    "@keyframes beta { from{} to{} } @keyframes dup { from{} to{} }"
+                ),
+            ])
+            .is_ok()
+        );
+        assert!(
+            verify_keyframes_unique(&[
+                ("a.css", "@keyframes fade { from{} to{} }"),
+                ("b.css", "@keyframes fade { from{} to{} }"),
+            ])
+            .is_err()
+        );
+        assert!(verify_keyframes_unique(&[("a.css", "@keyframes x {} @keyframes x {}")]).is_err());
+    }
+
+    #[test]
+    fn build_manifest_roundtrip_and_fields() {
+        let m = BuildManifest {
+            schema_version: 2,
+            pillar: "tantrh".to_owned(),
+            nx_css_sha256: NX_CSS_SHA256.to_owned(),
+            tier1_js_bytes: 555,
+            css_assets: vec![
+                CssAsset {
+                    path: "assets/nx.2c81960d82fc.css".to_owned(),
+                    raw_bytes: 25_255,
+                    gzip_bytes: 6_000,
+                    sha256: NX_CSS_SHA256.to_owned(),
+                },
+                CssAsset {
+                    path: "assets/site.5f792b9e5d02.css".to_owned(),
+                    raw_bytes: 60_240,
+                    gzip_bytes: 13_000,
+                    sha256: "5f792b9e5d02f09dd2cab14e7b9e95af83ef71c042697451abf7928b2695dbef"
+                        .to_owned(),
+                },
+            ],
+        };
+        let json = render_build_manifest(&m);
+        for key in [
+            "\"schema_version\": 2",
+            "\"pillar\": \"tantrh\"",
+            "\"nx_css_sha256\":",
+            "\"tier1_js_bytes\": 555",
+            "\"css_assets\":",
+            "\"path\":",
+            "\"raw_bytes\":",
+            "\"gzip_bytes\":",
+            "\"sha256\":",
+        ] {
+            assert!(json.contains(key), "missing key {key} in {json}");
+        }
+        let parsed = parse_build_manifest(&json).unwrap_or_else(|e| panic!("parse: {e}"));
+        assert_eq!(parsed, m);
+    }
+
+    #[test]
+    fn stage_fonts_emits_immutable_css_and_manifest() {
+        let tmp = env::temp_dir().join(format!("tn-site-m1-test-{}", std::process::id()));
+        let fonts_dir = tmp.join("fonts");
+        let out_dir = tmp.join("out");
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&fonts_dir).unwrap_or_else(|e| panic!("mkdir: {e}"));
+
+        let mut ttf = vec![0u8; 32];
+        ttf[0..4].copy_from_slice(&0x0001_0000u32.to_be_bytes());
+        ttf[4..6].copy_from_slice(&1u16.to_be_bytes());
+        ttf[12..16].copy_from_slice(b"test");
+        ttf[16..20].copy_from_slice(&0x1234_5678u32.to_be_bytes());
+        ttf[20..24].copy_from_slice(&28u32.to_be_bytes());
+        ttf[24..28].copy_from_slice(&4u32.to_be_bytes());
+        ttf[28..32].copy_from_slice(b"abcd");
+        let ttf_sha = hex_lower(&sha256(&ttf));
+        fs::write(fonts_dir.join("sample.ttf"), &ttf).unwrap_or_else(|e| panic!("write ttf: {e}"));
+        let manifest_toml = format!(
+            "[[subset]]\nfilename = \"sample.ttf\"\nfamily = \"TestFont\"\nweight = 400\nstyle = \"normal\"\nunicode_range = \"U+0020\"\nsha256 = \"{ttf_sha}\"\n"
+        );
+        fs::write(fonts_dir.join("web-manifest.toml"), manifest_toml)
+            .unwrap_or_else(|e| panic!("write toml: {e}"));
+
+        let site_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site");
+        let count = stage_fonts(&site_dir, &fonts_dir, &out_dir)
+            .unwrap_or_else(|e| panic!("stage_fonts: {e}"));
+        assert_eq!(count, 1);
+
+        assert!(!out_dir.join("assets/site.css").exists());
+        assert!(!out_dir.join("assets/nx.css").exists());
+        let nx_short = &NX_CSS_SHA256[..12];
+        assert!(out_dir.join(format!("assets/nx.{nx_short}.css")).is_file());
+
+        let m_text = fs::read_to_string(out_dir.join("build-manifest.json"))
+            .unwrap_or_else(|e| panic!("read manifest: {e}"));
+        let m = parse_build_manifest(&m_text).unwrap_or_else(|e| panic!("parse manifest: {e}"));
+        assert_eq!(m.schema_version, 2);
+        assert_eq!(m.pillar, "tantrh");
+        assert_eq!(m.nx_css_sha256, NX_CSS_SHA256);
+        let prefs_len = fs::metadata(site_dir.join("assets/prefs.js"))
+            .unwrap_or_else(|e| panic!("stat prefs.js: {e}"))
+            .len();
+        assert_eq!(m.tier1_js_bytes, prefs_len);
+        assert_eq!(m.css_assets.len(), 2);
+        assert!(m.css_assets[0].path < m.css_assets[1].path);
+        assert_eq!(m.css_assets[0].path, format!("assets/nx.{nx_short}.css"));
+        assert!(m.css_assets[1].path.starts_with("assets/site."));
+        assert!(m.css_assets[0].gzip_bytes <= NX_CSS_GZIP_CAP_BYTES);
+        assert!(m.css_assets[1].gzip_bytes <= SITE_CSS_GZIP_CAP_BYTES);
+
+        let index_html = fs::read_to_string(out_dir.join("index.html"))
+            .unwrap_or_else(|e| panic!("read index.html: {e}"));
+        assert!(index_html.contains(&format!("href=\"/{}\"", m.css_assets[0].path)));
+        assert!(index_html.contains(&format!("href=\"/{}\"", m.css_assets[1].path)));
+        assert!(!index_html.contains("/assets/site.css?v="));
+        assert!(!index_html.contains("/assets/nx.css?v="));
+
+        // Mutating build-manifest.json must fail verify_site.
+        let bad_manifest = m_text.replace(
+            &format!("\"tier1_js_bytes\": {prefs_len}"),
+            "\"tier1_js_bytes\": 0",
+        );
+        fs::write(out_dir.join("build-manifest.json"), &bad_manifest)
+            .unwrap_or_else(|e| panic!("write bad manifest: {e}"));
+        assert!(verify_site(&out_dir).is_err());
+
+        // Restoring manifest and adding unhashed site.css must fail verify_site.
+        fs::write(out_dir.join("build-manifest.json"), &m_text)
+            .unwrap_or_else(|e| panic!("restore manifest: {e}"));
+        fs::write(out_dir.join("assets/site.css"), "/* unhashed */")
+            .unwrap_or_else(|e| panic!("write unhashed: {e}"));
+        assert!(verify_site(&out_dir).is_err());
+
+        let _ = fs::remove_dir_all(&tmp);
     }
 }
