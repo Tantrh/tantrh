@@ -1373,6 +1373,15 @@ fn parse_build_manifest(text: &str) -> Result<BuildManifest, String> {
                 }
                 css_assets = Some(list);
             }
+            "design_system_version" | "webfont_mode" => {
+                let _ = read_json_string_val(&mut it)?;
+            }
+            "webfont_total_bytes" => {
+                let _ = read_json_u64(&mut it)?;
+            }
+            "route_css" => {
+                parse_json_value(&mut it)?;
+            }
             other => return Err(format!("unexpected build-manifest field '{other}'")),
         }
         skip_ws(&mut it);
@@ -2014,6 +2023,7 @@ fn verify_site(root: &Path) -> Result<VerifyReport, String> {
 struct ParitySpec {
     schema_version: u64,
     nx_css_sha256: String,
+    allowed_nx_css_sha256: Vec<String>,
     site_css_gzip_cap_bytes: u64,
     nx_css_gzip_cap_bytes: u64,
     tier1_js_bytes: u64,
@@ -2086,6 +2096,7 @@ fn unquote_yaml_scalar(raw: &str) -> Result<String, String> {
 fn parse_parity_yaml(text: &str) -> Result<ParitySpec, String> {
     let mut schema_version: Option<u64> = None;
     let mut nx_css_sha256: Option<String> = None;
+    let mut allowed_nx_css_sha256: Vec<String> = Vec::new();
     let mut site_css_gzip_cap_bytes: Option<u64> = None;
     let mut nx_css_gzip_cap_bytes: Option<u64> = None;
     let mut tier1_js_bytes: Option<u64> = None;
@@ -2110,6 +2121,19 @@ fn parse_parity_yaml(text: &str) -> Result<ParitySpec, String> {
             return Err(format!("site-parity.yaml:{line_no}: tabs are forbidden."));
         }
         let body = &trimmed[indent..];
+        if section.as_deref() == Some("allowed_nx_css_sha256")
+            && indent > 0
+            && let Some(item) = body.strip_prefix('-')
+        {
+            let val = unquote_yaml_scalar(item.trim())?.to_ascii_lowercase();
+            if val.len() != 64 || !is_lower_hex(&val) {
+                return Err(format!(
+                    "site-parity.yaml:{line_no}: allowed_nx_css_sha256 entry must be 64 lowercase hex chars, got '{val}'."
+                ));
+            }
+            allowed_nx_css_sha256.push(val);
+            continue;
+        }
         let Some((raw_key, raw_val)) = body.split_once(':') else {
             return Err(format!(
                 "site-parity.yaml:{line_no}: expected 'key: value', got '{body}'."
@@ -2205,6 +2229,11 @@ fn parse_parity_yaml(text: &str) -> Result<ParitySpec, String> {
             "site-parity.yaml nx_css_sha256 must be 64 lowercase hex chars, got '{nx_sha}'."
         ));
     }
+    if allowed_nx_css_sha256.is_empty() {
+        allowed_nx_css_sha256.push(nx_sha.clone());
+    } else if !allowed_nx_css_sha256.iter().any(|h| h == &nx_sha) {
+        allowed_nx_css_sha256.insert(0, nx_sha.clone());
+    }
     let site_cap =
         site_css_gzip_cap_bytes.ok_or("site-parity.yaml missing 'site_css_gzip_cap_bytes'.")?;
     if site_cap == 0 {
@@ -2235,6 +2264,7 @@ fn parse_parity_yaml(text: &str) -> Result<ParitySpec, String> {
     Ok(ParitySpec {
         schema_version: sv,
         nx_css_sha256: nx_sha,
+        allowed_nx_css_sha256,
         site_css_gzip_cap_bytes: site_cap,
         nx_css_gzip_cap_bytes: nx_cap,
         tier1_js_bytes: t1_js,
@@ -2719,11 +2749,11 @@ fn verify_parity_site(
 
     let nx_bytes = fs::read(&nx_path).map_err(|e| format!("read {}: {e}", nx_path.display()))?;
     let nx_sha = hex_lower(&sha256(&nx_bytes));
-    if nx_sha != spec.nx_css_sha256 {
+    if !spec.allowed_nx_css_sha256.iter().any(|h| h == &nx_sha) {
         return Err(format!(
-            "{site_name}: {} SHA-256 '{nx_sha}' != spec '{}'.",
+            "{site_name}: {} SHA-256 '{nx_sha}' is not in allowed_nx_css_sha256 ({:?}).",
             nx_path.display(),
-            spec.nx_css_sha256
+            spec.allowed_nx_css_sha256
         ));
     }
     if let Some(prefix) = nx_hash_prefix
@@ -2826,10 +2856,14 @@ fn verify_parity_site(
                 m.tier1_js_bytes, spec.tier1_js_bytes
             ));
         }
-        if m.nx_css_sha256 != spec.nx_css_sha256 {
+        if !spec
+            .allowed_nx_css_sha256
+            .iter()
+            .any(|h| h == &m.nx_css_sha256)
+        {
             return Err(format!(
-                "{site_name}: build-manifest.json nx_css_sha256 '{}' != '{}'.",
-                m.nx_css_sha256, spec.nx_css_sha256
+                "{site_name}: build-manifest.json nx_css_sha256 '{}' is not in allowed_nx_css_sha256 ({:?}).",
+                m.nx_css_sha256, spec.allowed_nx_css_sha256
             ));
         }
         if let Some(ref assets) = m.css_assets {
@@ -3806,6 +3840,67 @@ mod tests {
 
         assert!(parse_parity_yaml("schema_version: 2\n").is_err());
         assert!(parse_parity_yaml(&text.replace("301", "abc")).is_err());
+    }
+
+    #[test]
+    fn parity_spec_supports_allowed_nx_css_sha256_and_additive_manifest() {
+        let v1 = "1104b91ba98b2af55f69ebdbb8181480f865d9683bcb1638866111870ca37b1f";
+        let v2 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        let yaml = format!(
+            "schema_version: 1\n\
+nx_css_sha256: \"{v1}\"\n\
+allowed_nx_css_sha256:\n\
+\x20 - \"{v1}\"\n\
+\x20 - \"{v2}\"\n\
+site_css_gzip_cap_bytes: 32768\n\
+nx_css_gzip_cap_bytes: 12288\n\
+tier1_js_bytes: 0\n\
+tier1_csp_script_src: \"'none'\"\n\
+referrer_policy: \"strict-origin-when-cross-origin\"\n\
+route_ownership:\n\
+\x20 investors:\n\
+\x20\x20\x20 owner: \"tantrh.com\"\n\
+\x20\x20\x20 product_redirect: 301\n"
+        );
+        let spec = parse_parity_yaml(&yaml).unwrap_or_else(|e| panic!("parse dual-hash yaml: {e}"));
+        assert_eq!(
+            spec.allowed_nx_css_sha256,
+            vec![v1.to_owned(), v2.to_owned()]
+        );
+
+        let bad_yaml = yaml.replace(v2, "not-hex");
+        assert!(parse_parity_yaml(&bad_yaml).is_err());
+
+        let manifest_json = format!(
+            "{{\n\
+\x20 \"schema_version\": 2,\n\
+\x20 \"pillar\": \"sharbh\",\n\
+\x20 \"nx_css_sha256\": \"{v2}\",\n\
+\x20 \"tier1_js_bytes\": 0,\n\
+\x20 \"design_system_version\": \"editorial-v2-canary\",\n\
+\x20 \"webfont_mode\": \"editorial-system\",\n\
+\x20 \"webfont_total_bytes\": 0,\n\
+\x20 \"route_css\": {{\"\\/\": [\"assets/nx.css\", \"assets/site.css\"]}},\n\
+\x20 \"css_assets\": []\n\
+}}"
+        );
+        let parsed = parse_build_manifest(&manifest_json)
+            .unwrap_or_else(|e| panic!("parse additive build manifest: {e}"));
+        assert_eq!(parsed.nx_css_sha256, v2);
+        let pm = parse_parity_manifest(&manifest_json)
+            .unwrap_or_else(|e| panic!("parse additive parity manifest: {e}"));
+        assert_eq!(pm.nx_css_sha256, v2);
+        assert!(
+            spec.allowed_nx_css_sha256
+                .iter()
+                .any(|h| h == &pm.nx_css_sha256)
+        );
+        assert!(
+            !spec
+                .allowed_nx_css_sha256
+                .iter()
+                .any(|h| h == "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+        );
     }
 
     #[test]
