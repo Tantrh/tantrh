@@ -36,9 +36,62 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Verify live HTTP headers and /investors/ redirects across all 5 domains
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Verify live HTTP headers, nx.css SHA-256, zero executable JS, and /investors/ redirects across all 5 domains
         run: |
           set -eu
+          allowed_hashes=$(awk '
+            function clean(s) {
+              sub(/#.*/, "", s)
+              gsub(/^[[:space:]]+|[[:space:]]+$/, "", s)
+              gsub(/^["'\'']|["'\'']$/, "", s)
+              return tolower(s)
+            }
+            /^[[:space:]]*nx_css_sha256:[[:space:]]*/ {
+              val = $0
+              sub(/^[[:space:]]*nx_css_sha256:[[:space:]]*/, "", val)
+              val = clean(val)
+              if (val ~ /^[0-9a-f]{64}$/) primary = val
+              in_allowed = 0
+              next
+            }
+            /^[[:space:]]*allowed_nx_css_sha256:[[:space:]]*$/ {
+              in_allowed = 1
+              next
+            }
+            in_allowed && /^[[:space:]]*-[[:space:]]+/ {
+              val = $0
+              sub(/^[[:space:]]*-[[:space:]]+/, "", val)
+              val = clean(val)
+              if (val ~ /^[0-9a-f]{64}$/) {
+                if (list != "") list = list "\n"
+                list = list val
+              }
+              next
+            }
+            in_allowed && /^[[:space:]]*[^-[:space:]#]/ {
+              in_allowed = 0
+            }
+            END {
+              if (list != "") print list
+              else if (primary != "") print primary
+            }
+          ' site-parity.yaml)
+          if [ -z "$allowed_hashes" ]; then
+            echo "::error::No valid 64-hex nx_css_sha256 found in site-parity.yaml"
+            exit 1
+          fi
+          echo "Allowed nx.css SHA-256:"
+          printf '%s\n' "$allowed_hashes"
+
+          hash_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print tolower($1)}'
+            else
+              shasum -a 256 "$1" | awk '{print tolower($1)}'
+            fi
+          }
+
           fail=0
           for host in tantrh.com sharbh.dev prangri.dev shulni.dev mandrh.dev; do
             echo "=== ${host} ==="
@@ -69,6 +122,40 @@ jobs:
             if ! printf '%s\n' "$root_hdrs" | grep -iqE "^referrer-policy:[[:space:]]*strict-origin-when-cross-origin[[:space:]]*$"; then
               echo "::error::${host}/ Referrer-Policy is not strict-origin-when-cross-origin"
               fail=1
+            fi
+
+            root_html=$(curl -sS --max-time 15 --connect-timeout 10 --retry 3 --retry-delay 2 --retry-all-errors "https://${host}/")
+            bad_scripts=$(printf '%s' "$root_html" | grep -ioE '<script[^>]*>' | while IFS= read -r tag; do
+              if ! printf '%s\n' "$tag" | grep -iqE '^<script[^>]*[[:space:]]type="application/ld\+json"[^>]*>$' || printf '%s\n' "$tag" | grep -iqE '[[:space:]]src='; then
+                printf '%s\n' "$tag"
+              fi
+            done || true)
+            if [ -n "$bad_scripts" ]; then
+              echo "::error::${host}/ contains non-JSON-LD script tag(s): ${bad_scripts}"
+              fail=1
+            else
+              echo "executable_scripts -> 0"
+            fi
+
+            nx_href=$(printf '%s' "$root_html" | grep -oE 'href="/assets/nx\.[0-9a-f]+\.css"' | head -n 1 | sed -E 's/^href="([^"]+)"$/\1/' || true)
+            if [ -z "$nx_href" ]; then
+              echo "::error::${host}/ missing /assets/nx.<hash>.css link"
+              fail=1
+            else
+              tmp_css=$(mktemp)
+              css_code=$(curl -sS --max-time 15 --connect-timeout 10 --retry 3 --retry-delay 2 --retry-all-errors -o "$tmp_css" -w '%{http_code}' "https://${host}${nx_href}")
+              if [ "$css_code" != "200" ]; then
+                echo "::error::${host}${nx_href} returned HTTP ${css_code} (expected 200)"
+                fail=1
+              else
+                actual_sha=$(hash_file "$tmp_css")
+                echo "${nx_href} -> sha256 ${actual_sha}"
+                if ! printf '%s\n' "$allowed_hashes" | grep -qx "$actual_sha"; then
+                  echo "::error::${host}${nx_href} SHA-256 ${actual_sha} not in site-parity.yaml allowed_nx_css_sha256"
+                  fail=1
+                fi
+              fi
+              rm -f "$tmp_css"
             fi
 
             inv_hdrs=$(curl -sS -I --max-time 15 --connect-timeout 10 --retry 3 --retry-delay 2 --retry-all-errors "https://${host}/investors/" | tr -d '\r')
