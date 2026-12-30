@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <title>Tantrh — Local-First Developer Tools</title>
-<meta name="description" content="Tantrh builds Sharbh, a local-first agentic development environment, alongside independent Apache-2.0 research tracks Shulni, Prangri, and Mandrh.">
+<meta name="description" content="Tantrh builds Sharbh, a local-first agentic development environment under Apache-2.0, alongside independent research tracks Shulni, Prangri, and Mandrh.">
 <link rel="canonical" href="https://tantrh.com/">
 <meta property="og:site_name" content="Tantrh">
 <meta property="og:locale" content="en_US">
@@ -24,266 +24,235 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<link rel="preload" as="image" href="/assets/foundry-hero.jpg" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="/assets/site.css?v=3ee26fac7f87">
-<link rel="stylesheet" href="/assets/nx.css?v=1104b91ba98b">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://tantrh.com/#org","name":"Tantrh","url":"https://tantrh.com/","email":"hello@tantrh.com","logo":{"@type":"ImageObject","url":"https://tantrh.com/assets/icon.jpg"},"sameAs":["https://github.com/Tantrh","https://www.linkedin.com/company/tantrh","https://sharbh.dev/","https://shulni.dev/","https://prangri.dev/","https://mandrh.dev/"]},{"@type":"WebSite","@id":"https://tantrh.com/#website","url":"https://tantrh.com/","name":"Tantrh","publisher":{"@id":"https://tantrh.com/#org"}}]}</script>
+<link rel="stylesheet" href="/assets/site.css?v=b4bc5ee9c8da">
+<link rel="stylesheet" href="/assets/nx.css?v=01e8fb016309">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://tantrh.com/#org","name":"Tantrh","url":"https://tantrh.com/","email":"hello@tantrh.com","logo":{"@type":"ImageObject","url":"https://tantrh.com/assets/print/mark-dark.svg"},"sameAs":["https://github.com/Tantrh","https://www.linkedin.com/company/tantrh","https://sharbh.dev/","https://shulni.dev/","https://prangri.dev/","https://mandrh.dev/"]},{"@type":"WebSite","@id":"https://tantrh.com/#website","url":"https://tantrh.com/","name":"Tantrh","publisher":{"@id":"https://tantrh.com/#org"}}]}</script>
 </head>
-<body>
+<body class="page-home">
 <a class="skip-link" href="#content">Skip to content</a>
-<input class="state-input" type="radio" name="tn-theme" id="theme-light">
-<input class="state-input" type="radio" name="tn-theme" id="theme-auto" checked>
-<input class="state-input" type="radio" name="tn-theme" id="theme-dark">
-<input class="state-input" type="checkbox" id="tn-vision">
-<input class="state-input" type="radio" name="tn-morph" id="morph-auto" checked>
-<input class="state-input" type="radio" name="tn-morph" id="morph-f0">
-<input class="state-input" type="radio" name="tn-morph" id="morph-f1">
-<input class="state-input" type="radio" name="tn-morph" id="morph-f2">
-<input class="state-input" type="radio" name="tn-morph" id="morph-f3">
-<input class="state-input" type="radio" name="tn-morph" id="morph-f4">
-<input class="state-input" type="radio" name="tn-morph" id="morph-f5">
-<input class="state-input" type="radio" name="tn-density" id="density-compact">
-<input class="state-input" type="radio" name="tn-density" id="density-normal" checked>
-<input class="state-input" type="radio" name="tn-density" id="density-comfortable">
-<input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-default" checked><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-catppuccin"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-nord"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-ayu"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-rosepine"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-tokyonight"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-gruvbox"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-everforest"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-kanagawa"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-dracula"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-solarized"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-github"><input class="state-input pal-radio" type="radio" name="tn-pal" id="pal-onedark">
-<div class="page-backdrop" aria-hidden="true"></div>
 <header class="site-header"><div class="header-inner">
-<a class="brand-link" href="/"><img class="brand-mark" src="/assets/icon.jpg" alt="" width="30" height="30"><span>TANTRH</span><span class="status-pill status-pill--accent nav-pill-hide">v0.0.1 Pre-GA</span></a>
+<a class="brand-link" href="/"><img class="brand-mark svg-light" src="/assets/print/mark-light.svg" alt="" width="24" height="24"><img class="brand-mark svg-dark" src="/assets/print/mark-dark.svg" alt="" width="24" height="24"><span>TANTRH</span></a>
 <nav class="nav-primary" aria-label="Primary">
-<a href="/">Products</a>
-<a href="/security/">Security</a>
+<a href="#platform" aria-current="page">Platform</a>
+<a href="#architecture">Architecture</a>
 <a href="https://sharbh.dev/research/" rel="noopener noreferrer">Research</a>
+<a href="/security/">Security</a>
 <a href="/investors/">Investors</a>
-<a href="/about/">About</a>
 </nav>
 <div class="nav-actions">
-<div class="mode-switch desktop-only" role="group" aria-label="Color mode">
-<label class="mode-opt" for="theme-light" title="Light theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3V5M12 19V21M3 12H5M19 12H21M5.6 5.6L7 7M17 17L18.4 18.4M5.6 18.4L7 17M17 7L18.4 5.6"/></svg><span class="sr-only">Light</span></label>
-<label class="mode-opt" for="theme-auto" title="Follow system theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20H16M12 16V20"/></svg><span class="sr-only">System</span></label>
-<label class="mode-opt" for="theme-dark" title="Dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4A6.5 6.5 0 0 0 20 14.5Z"/></svg><span class="sr-only">Dark</span></label>
-</div>
-<button type="button" class="ctrl-btn desktop-only appearance-trigger" popovertarget="appearance-popover" title="Appearance settings" aria-label="Appearance settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6H20M4 12H20M4 18H20"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="18" r="2" fill="currentColor" stroke="none"/></svg><span>Appearance</span><span class="ctrl-dot" aria-hidden="true"></span></button>
-<a class="nav-icon-btn" href="https://github.com/Tantrh" rel="noopener noreferrer" title="GitHub" aria-label="Tantrh GitHub Organization"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
-<button type="button" class="mobile-menu-btn" popovertarget="mobile-nav" aria-label="Open menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span></button>
-</div></div><div class="read-progress" aria-hidden="true"></div></header>
-<nav id="mobile-nav" class="nav-pop" popover="auto" aria-label="Mobile">
+<a class="nav-icon-btn" href="https://github.com/Tantrh" rel="noopener noreferrer" title="GitHub" aria-label="Tantrh GitHub Organization"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a>
+<button type="button" class="mobile-menu-btn" popovertarget="mobile-nav" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span></button>
+</div></div></header>
+<nav id="mobile-nav" class="mobile-nav" popover="auto" aria-label="Mobile">
 <div class="pop-head"><strong>Navigation</strong><button type="button" class="pop-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button></div>
-<div class="mobile-links">
-<a href="/" aria-current="page">Products</a>
-<a href="/security/">Security</a>
+<div class="mobile-nav-list">
+<a href="#platform" aria-current="page">Platform</a>
+<a href="#architecture">Architecture</a>
 <a href="https://sharbh.dev/research/" rel="noopener noreferrer">Research</a>
+<a href="/security/">Security</a>
 <a href="/investors/">Investors</a>
 <a href="/about/">About</a>
 </div>
-<div class="mobile-lbl">Color Mode</div>
-<div class="seg-grid" role="group" aria-label="Mobile color mode">
-<label class="opt-lbl" for="theme-light" title="Light theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3V5M12 19V21M3 12H5M19 12H21M5.6 5.6L7 7M17 17L18.4 18.4M5.6 18.4L7 17M17 7L18.4 5.6"/></svg><span>Light</span></label>
-<label class="opt-lbl" for="theme-auto" title="Follow system theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20H16M12 16V20"/></svg><span>System</span></label>
-<label class="opt-lbl" for="theme-dark" title="Dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4A6.5 6.5 0 0 0 20 14.5Z"/></svg><span>Dark</span></label>
-</div>
-<div class="mobile-lbl">Spacing Density</div>
-<div class="seg-grid" role="group" aria-label="Mobile spacing density">
-<label class="opt-lbl" for="density-compact">Compact</label>
-<label class="opt-lbl" for="density-normal">Normal</label>
-<label class="opt-lbl" for="density-comfortable">Comfortable</label>
-</div>
-<div class="mobile-lbl">Visual Style</div>
-<div class="morph-auto-row"><label class="opt-lbl" for="morph-auto">Auto</label><span class="morph-auto-meta">Active: <strong class="morph-val"></strong></span></div>
-<div class="seg-grid seg-grid--style" role="group" aria-label="Mobile visual style">
-<label class="opt-lbl" for="morph-f0">Minimal</label>
-<label class="opt-lbl" for="morph-f2">Flat</label>
-<label class="opt-lbl" for="morph-f4">Balanced</label>
-<label class="opt-lbl" for="morph-f5">Glass</label>
-</div>
-<div class="mobile-lbl">Themes</div>
-<div class="pal-default-row"><label class="pal-default-pill" for="pal-default">Default</label><span class="pal-meta">Active: <strong class="pal-val"></strong></span></div>
-<div class="pal-grid" role="group" aria-label="Community themes"><label class="pal-opt" for="pal-catppuccin"><span class="pal-dot pal-dot--catppuccin" aria-hidden="true"></span><span>Catppuccin</span></label><label class="pal-opt" for="pal-nord"><span class="pal-dot pal-dot--nord" aria-hidden="true"></span><span>Nord</span></label><label class="pal-opt" for="pal-ayu"><span class="pal-dot pal-dot--ayu" aria-hidden="true"></span><span>Ayu</span></label><label class="pal-opt" for="pal-rosepine"><span class="pal-dot pal-dot--rosepine" aria-hidden="true"></span><span>Rosé Pine</span></label><label class="pal-opt" for="pal-tokyonight"><span class="pal-dot pal-dot--tokyonight" aria-hidden="true"></span><span>Tokyo Night</span></label><label class="pal-opt" for="pal-gruvbox"><span class="pal-dot pal-dot--gruvbox" aria-hidden="true"></span><span>Gruvbox</span></label><label class="pal-opt" for="pal-everforest"><span class="pal-dot pal-dot--everforest" aria-hidden="true"></span><span>Everforest</span></label><label class="pal-opt" for="pal-kanagawa"><span class="pal-dot pal-dot--kanagawa" aria-hidden="true"></span><span>Kanagawa</span></label><label class="pal-opt" for="pal-dracula"><span class="pal-dot pal-dot--dracula" aria-hidden="true"></span><span>Dracula</span></label><label class="pal-opt" for="pal-solarized"><span class="pal-dot pal-dot--solarized" aria-hidden="true"></span><span>Solarized</span></label><label class="pal-opt" for="pal-github"><span class="pal-dot pal-dot--github" aria-hidden="true"></span><span>GitHub</span></label><label class="pal-opt" for="pal-onedark"><span class="pal-dot pal-dot--onedark" aria-hidden="true"></span><span>One Dark</span></label></div>
-<div class="mobile-lbl">Accessibility</div>
-<label class="opt-lbl opt-lbl--block" for="tn-vision" title="Color vision palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/><circle cx="12" cy="12" r="2.75"/></svg><span>Color Vision Palette</span></label>
 </nav>
-<div id="appearance-popover" class="nav-pop appearance-pop" popover="auto" aria-label="Appearance settings">
-<div class="pop-head"><strong>Appearance</strong><button type="button" class="pop-close" popovertarget="appearance-popover" popovertargetaction="hide">Esc</button></div>
-<div class="mobile-lbl">Spacing Density</div>
-<div class="seg-grid" role="group" aria-label="Spacing density">
-<label class="opt-lbl" for="density-compact">Compact</label>
-<label class="opt-lbl" for="density-normal">Normal</label>
-<label class="opt-lbl" for="density-comfortable">Comfortable</label>
-</div>
-<div class="mobile-lbl">Visual Style</div>
-<div class="morph-auto-row"><label class="opt-lbl" for="morph-auto">Auto</label><span class="morph-auto-meta">Active: <strong class="morph-val"></strong></span></div>
-<div class="seg-grid seg-grid--style" role="group" aria-label="Visual style">
-<label class="opt-lbl" for="morph-f0">Minimal</label>
-<label class="opt-lbl" for="morph-f2">Flat</label>
-<label class="opt-lbl" for="morph-f4">Balanced</label>
-<label class="opt-lbl" for="morph-f5">Glass</label>
-</div>
-<div class="mobile-lbl">Themes</div>
-<div class="pal-default-row"><label class="pal-default-pill" for="pal-default">Default</label><span class="pal-meta">Active: <strong class="pal-val"></strong></span></div>
-<div class="pal-grid" role="group" aria-label="Community themes"><label class="pal-opt" for="pal-catppuccin"><span class="pal-dot pal-dot--catppuccin" aria-hidden="true"></span><span>Catppuccin</span></label><label class="pal-opt" for="pal-nord"><span class="pal-dot pal-dot--nord" aria-hidden="true"></span><span>Nord</span></label><label class="pal-opt" for="pal-ayu"><span class="pal-dot pal-dot--ayu" aria-hidden="true"></span><span>Ayu</span></label><label class="pal-opt" for="pal-rosepine"><span class="pal-dot pal-dot--rosepine" aria-hidden="true"></span><span>Rosé Pine</span></label><label class="pal-opt" for="pal-tokyonight"><span class="pal-dot pal-dot--tokyonight" aria-hidden="true"></span><span>Tokyo Night</span></label><label class="pal-opt" for="pal-gruvbox"><span class="pal-dot pal-dot--gruvbox" aria-hidden="true"></span><span>Gruvbox</span></label><label class="pal-opt" for="pal-everforest"><span class="pal-dot pal-dot--everforest" aria-hidden="true"></span><span>Everforest</span></label><label class="pal-opt" for="pal-kanagawa"><span class="pal-dot pal-dot--kanagawa" aria-hidden="true"></span><span>Kanagawa</span></label><label class="pal-opt" for="pal-dracula"><span class="pal-dot pal-dot--dracula" aria-hidden="true"></span><span>Dracula</span></label><label class="pal-opt" for="pal-solarized"><span class="pal-dot pal-dot--solarized" aria-hidden="true"></span><span>Solarized</span></label><label class="pal-opt" for="pal-github"><span class="pal-dot pal-dot--github" aria-hidden="true"></span><span>GitHub</span></label><label class="pal-opt" for="pal-onedark"><span class="pal-dot pal-dot--onedark" aria-hidden="true"></span><span>One Dark</span></label></div>
-<div class="mobile-lbl">Accessibility</div>
-<label class="opt-lbl opt-lbl--block" for="tn-vision" title="Color vision palette"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C4.5 7.5 8 5.5 12 5.5C16 5.5 19.5 7.5 22 12C19.5 16.5 16 18.5 12 18.5C8 18.5 4.5 16.5 2 12Z"/><circle cx="12" cy="12" r="2.75"/></svg><span>Color Vision Palette</span></label>
-<p class="pop-note">Preferences apply to this page only with zero scripts.</p>
-</div>
-<main id="content"><div class="container">
-<section class="hero-band" aria-label="Tantrh overview">
-<div class="hero-bg" aria-hidden="true"></div>
-<div class="hero-center">
-<img class="hero-mark" src="/assets/icon.jpg" alt="Tantrh 3D architectural emblem" width="64" height="64">
-<span class="status-pill status-pill--accent">TANTRH · OPEN-SOURCE DEVELOPER TOOLS · v0.0.1 PRE-GA</span>
+<main id="content">
+<section class="home-band hero-band" id="platform" data-band="1" aria-label="Tantrh overview">
+<div class="container hero-grid">
+<div class="hero-copy">
+<div class="eyebrow">Tantrh &middot; v0.0.1 Pre-GA &middot; Apache-2.0</div>
 <h1>Isolated, local-first developer tools.</h1>
-<p class="lead">Tantrh builds <strong>Sharbh</strong>, a local-first agentic development environment under <code>Apache-2.0</code> that isolates secrets outside child processes with zero default telemetry.</p>
+<p class="lead">Tantrh builds <strong>Sharbh</strong>, a local-first agentic development environment that keeps secrets outside child processes with zero default telemetry. Three independent research tracks advance separately behind stop-loss gates.</p>
 <div class="btn-row">
-<a class="btn btn-primary" href="https://sharbh.dev/" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7H17V16"/></svg><span>Open Sharbh</span></a>
-<a class="btn" href="/security/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L5 6V11.5C5 16 8 19.7 12 21C16 19.7 19 16 19 11.5V6L12 3Z"/><path d="M9 12L11 14L15 10"/></svg><span>Security and Trust</span></a>
+<a class="btn btn-primary" href="https://sharbh.dev/" rel="noopener noreferrer">Open Sharbh</a>
+<a class="btn" href="/security/">Security and Trust</a>
+</div>
+<div class="hero-meta">
+<span>License: <code>Apache-2.0</code> (DCO 1.1)</span>
+<span>Tier-1 JS: <code>0 B</code></span>
+<span>Telemetry: <code>0 B</code> default</span>
 </div>
 </div>
-<div class="stage-shell" aria-label="Architecture showcase">
-<input class="state-input" type="radio" name="tn-stage" id="tn-st-1" checked>
-<input class="state-input" type="radio" name="tn-stage" id="tn-st-2">
-<input class="state-input" type="radio" name="tn-stage" id="tn-st-3">
-<input class="state-input" type="radio" name="tn-stage" id="tn-st-4">
-<div class="stage-win">
-<div class="stage-topbar">
-<div class="stage-dots" aria-hidden="true"><span class="stage-dot stage-dot--r"></span><span class="stage-dot stage-dot--y"></span><span class="stage-dot stage-dot--g"></span></div>
-<div class="stage-tabs" role="group" aria-label="Tantrh architecture pillars">
-<label class="stage-tab" for="tn-st-1"><span class="stage-tab-dot" aria-hidden="true"></span>Sharbh ADE</label>
-<label class="stage-tab" for="tn-st-2"><span class="stage-tab-dot" aria-hidden="true"></span>Shulni Language</label>
-<label class="stage-tab" for="tn-st-3"><span class="stage-tab-dot" aria-hidden="true"></span>Prangri UI</label>
-<label class="stage-tab" for="tn-st-4"><span class="stage-tab-dot" aria-hidden="true"></span>Mandrh OS</label>
+<div class="arch-frame">
+<svg class="stack-svg" viewBox="0 0 420 276" width="420" height="276" role="img" aria-label="Decoupled Tantrh architecture diagram showing flagship Sharbh separated from optional research tracks Prangri, Shulni, and Mandrh by a zero required dependency boundary">
+<g class="stack-node stack-node--flagship">
+<rect x="16" y="16" width="388" height="84" rx="4"/>
+<text class="stack-tag" x="32" y="38">FLAGSHIP &middot; STANDALONE</text>
+<text class="stack-title" x="32" y="61">Sharbh — Agentic Development Environment</text>
+<text class="stack-sub" x="32" y="81">sharbh.dev &middot; 6 surfaces &middot; macOS / Linux / Windows</text>
+</g>
+<line class="stack-divider" x1="16" y1="130" x2="404" y2="130"/>
+<rect class="stack-divider-bg" x="108" y="119" width="204" height="22" rx="4"/>
+<text class="stack-divider-lbl" x="210" y="133" text-anchor="middle">ZERO REQUIRED DEPENDENCY</text>
+<g class="stack-node">
+<rect x="16" y="158" width="120" height="96" rx="4"/>
+<text class="stack-tag stack-tag--muted" x="28" y="180">R&amp;D &middot; UI</text>
+<text class="stack-title" x="28" y="203">Prangri</text>
+<text class="stack-sub" x="28" y="222">512 MiB SBC</text>
+<text class="stack-sub" x="28" y="238">prangri.dev</text>
+</g>
+<g class="stack-node">
+<rect x="150" y="158" width="120" height="96" rx="4"/>
+<text class="stack-tag stack-tag--muted" x="162" y="180">R&amp;D &middot; LANG</text>
+<text class="stack-title" x="162" y="203">Shulni</text>
+<text class="stack-sub" x="162" y="222">ISO C11 / WASI</text>
+<text class="stack-sub" x="162" y="238">shulni.dev</text>
+</g>
+<g class="stack-node">
+<rect x="284" y="158" width="120" height="96" rx="4"/>
+<text class="stack-tag stack-tag--muted" x="296" y="180">R&amp;D &middot; OS</text>
+<text class="stack-title" x="296" y="203">Mandrh</text>
+<text class="stack-sub" x="296" y="222">12-op ABI</text>
+<text class="stack-sub" x="296" y="238">mandrh.dev</text>
+</g>
+</svg>
 </div>
-</div>
-<div class="stage-panes">
-<div class="stage-pane" data-pane="1">
-<div class="stage-meta">
-<span class="status-pill status-pill--ok">Flagship · Standalone</span>
-<h2>Sharbh — Local-First Agentic Development Environment</h2>
-<p>One native daemon serves CLI, TUI, Desktop GUI, Web, Mobile, and TV clients with fail-closed Cedar policies, OS sandboxing, atomic rollback, and zero secret exposure to child processes.</p>
-<div class="stage-foot"><a class="stage-link" href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev &rarr;</a><a href="https://sharbh.dev/contain/" rel="noopener noreferrer">Containment Proof</a><a href="https://github.com/Tantrh/sharbh" rel="noopener noreferrer">Tantrh/sharbh</a></div>
-</div>
-<pre class="stage-code"><span class="stage-k">$</span> srx check --policy fail-closed
-<span class="stage-ok">OK</span>  cedar policy: 0 implicit allows
-<span class="stage-ok">OK</span>  arch gate:    0 L0+L1 upward edges
-<span class="stage-ok">OK</span>  wasi v2:      cas_inputs sealed
-<span class="stage-ok">OK</span>  telemetry:    0 B outbound default
-<span class="stage-ac">-&gt;</span>  6 surfaces ready · 33 offline katas</pre>
-</div>
-<div class="stage-pane" data-pane="2">
-<div class="stage-meta">
-<span class="status-pill status-pill--accent">R&amp;D Track · Language</span>
-<h2>Shulni — Explicit-Effect Systems and UI Language</h2>
-<p>Compiles lexical arenas to strict ISO C11 and WASI 0.3 for constrained boards, MCUs, and local AI workflows with zero hidden ambient effects.</p>
-<div class="stage-foot"><a class="stage-link" href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev &rarr;</a><a href="https://github.com/Tantrh/shulni" rel="noopener noreferrer">Tantrh/shulni</a></div>
-</div>
-<pre class="stage-code"><span class="stage-k">$</span> sn verify --suite soundness
-<span class="stage-ok">OK</span>  sn-verify:  90 case kinds checked
-<span class="stage-ok">OK</span>  sn-lsp:     semantic tokens active
-<span class="stage-ok">OK</span>  kem guard:  all-zero keys rejected
-<span class="stage-ok">OK</span>  targets:    ISO C11 · WASI 0.3
-<span class="stage-ac">-&gt;</span>  lexical arenas · 33 offline katas</pre>
-</div>
-<div class="stage-pane" data-pane="3">
-<div class="stage-meta">
-<span class="status-pill status-pill--accent">R&amp;D Track · UI Toolkit</span>
-<h2>Prangri — Security-Hardened Multi-Surface UI Toolkit</h2>
-<p>Written in Shulni for 512 MiB SBC, mobile, tablet, desktop, web, and TV targets using Safety Capsules, a 24-theme scrim LUT, and zero Electron overhead.</p>
-<div class="stage-foot"><a class="stage-link" href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev &rarr;</a><a href="https://github.com/Tantrh/prangri" rel="noopener noreferrer">Tantrh/prangri</a></div>
-</div>
-<pre class="stage-code"><span class="stage-k">$</span> pn gate --all
-<span class="stage-ok">OK</span>  safety capsules: isolated trees
-<span class="stage-ok">OK</span>  scrim lut:       24 verified themes
-<span class="stage-ok">OK</span>  live gates:      23 / 23 passing
-<span class="stage-ok">OK</span>  footprint:       512 MiB SBC ready
-<span class="stage-ac">-&gt;</span>  PBR v18 runner · 33 offline katas</pre>
-</div>
-<div class="stage-pane" data-pane="4">
-<div class="stage-meta">
-<span class="status-pill status-pill--warn">R&amp;D Track · OS Substrate</span>
-<h2>Mandrh — Capability-Isolated Agentic OS Substrate</h2>
-<p>Optional substrate with a 12-op ABI, <code>virtio-vsock</code> credential-proxy airlock, QOI 2D tile codec, Stage-2 MMIO guard, <code>dm-verity</code>, and <code>STATE</code> AEAD vault.</p>
-<div class="stage-foot"><a class="stage-link" href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev &rarr;</a><a href="https://github.com/Tantrh/mandrh" rel="noopener noreferrer">Tantrh/mandrh</a></div>
-</div>
-<pre class="stage-code"><span class="stage-k">$</span> mn audit --abi 12-op
-<span class="stage-ok">OK</span>  airlock:     virtio-vsock proxy
-<span class="stage-ok">OK</span>  isolation:   Stage-2 MMIO guard
-<span class="stage-ok">OK</span>  integrity:   dm-verity + EROFS
-<span class="stage-ok">OK</span>  syscalls:    seccomp-bpf compiled
-<span class="stage-ac">-&gt;</span>  optional target · 33 offline katas</pre>
-</div>
-</div>
-</div>
-</div>
-<div class="tele-rail" aria-label="Ecosystem telemetry">
-<div class="tele-cell"><span class="tele-val">4 Pillars</span><span class="tele-sub">Sharbh · Shulni · Prangri · Mandrh</span></div>
-<div class="tele-cell"><span class="tele-val">Apache-2.0</span><span class="tele-sub">DCO 1.1 · Zero CLA</span></div>
-<div class="tele-cell"><span class="tele-val">0 B Telemetry</span><span class="tele-sub">Local-first default</span></div>
-<div class="tele-cell"><span class="tele-val">6 Surfaces</span><span class="tele-sub">CLI · TUI · GUI · Web · Mobile · TV</span></div>
-<div class="tele-cell"><span class="tele-val">1,166 Audited Tools</span><span class="tele-sub">Clean-room matrix</span></div>
-<div class="tele-cell"><span class="tele-val">v0.0.1 Pre-GA</span><span class="tele-sub">SSH-signed main</span></div>
 </div>
 </section>
-<section class="section" aria-label="Flagship product">
-<div class="section-head"><div class="eyebrow">Flagship Product</div><h2>Sharbh runs standalone</h2></div>
-<div class="grid-2">
-<article class="card card--flagship">
-<span class="status-pill status-pill--ok">Flagship · Standalone</span>
+<section class="home-band" data-band="2" aria-label="Flagship product">
+<div class="container">
+<div class="section-head">
+<div>
+<div class="eyebrow">Flagship Product</div>
+<h2>Sharbh runs standalone today</h2>
+<p class="lead">One native daemon serves CLI, TUI, Desktop GUI, Web, Mobile, and TV clients with fail-closed Cedar policies and OS sandboxing.</p>
+</div>
+</div>
+<div class="hairline-grid hairline-grid--2">
+<article class="hairline-cell">
+<span class="status-pill status-pill--ok">Flagship &middot; Standalone</span>
 <h3>Sharbh — Agentic Development Environment</h3>
-<p>One native daemon coordinates CLI, TUI, Desktop GUI, Web, Mobile, and TV clients with fail-closed Cedar policies, OS sandboxing, atomic rollback, zero L0+L1 upward crate edges, sliding-window KV sizing, WASI v2 <code>cas_inputs</code> context seeding, <code>hayro</code> PDF rasterization, a strict five-layer arch gate, live <code>.worktreeinclude</code>, hardened <code>srx-mcp</code>, Roam, and WASI worker isolation, unified density controls, live <code>VRAM_PRESSURE</code> clamping, durable SRS outliner, <code>tools/</code> tooling separation, OpenCode <code>/diff-comments</code>, Hub WASI cluster burst guards, <code>188</code> Act-1 proof anchors, live multi-cursor editing, Tab snippets, <code>Cyber Maze</code>, <code>Cyber Cycle</code>, <code>Cyber Roll</code>, <code>Cyber Cross</code>, <code>Cyber Tank</code>, <code>Cyber Hop</code>, <code>Cyber Invade</code>, <code>Cyber Bomber</code>, <code>Cyber Meteor</code>, <code>Cyber Missile</code>, <code>Cyber Lander</code>, <code>Cyber Viper</code> (132-game suite), Prangri M1-M3B Batch 3 (<code>33/43</code> catalog) with live <code>EscPrecedence</code>, live CUJ 1 verify-before-apply, <code>0 B</code> JS Team Spaces, pure-CSS <code>12</code>-theme picker, zero-RF optical <code>SyncFrontier</code> QR routes and <code>OpticalFrontierSurfaceView</code>, live <code>AF_UNIX</code> Tier B Mandrh viewport bridge (<code>ADR-0037</code>), <code>codemode-runner@2.0.0</code>, multi-cursor Find &amp; Replace, binary SCIP protobuf, A2A v1.0, AG-UI SSE, and MCP Apps <code>ui://</code>, <code>KERNEL_V14_DDL</code>, live <code>SegmentedMailboxStore</code> HTTP drain, <code>SrxTextField</code> and <code>SplitTabStrip</code> <code>100%</code> live Settings presenters, PBR v4 core parity, OpenCode transcript thinking toggle and search, <code>Primary+K</code> chords and outliner templates, <code>Grok Build</code> runtime projection, <code>quota.updated</code> push wakeup and <code>TuiApp</code>/<code>DesktopShell</code> <code>17</code>-byte DTN wire codecs, live GPUI <code>CrumbTrail</code>, <code>StatusToastBar</code>, <code>DataTable</code>, and <code>ProgressMeter</code>, <code>BlindMailbox</code> two-phase peek/ack drain, <code>srx browser</code> live viewport RPCs, <code>ProximitySurfaceView</code> <code>17</code>-byte DTN wire codec, WorkerPipe IPC, Streamable HTTP MCP/ACP/LSP 3.18, native olmo2/olmoe/glm4/glm4moe/starcoder2/exaone4 GGUF, PBR v3.1 rigs, <code>CMD_SESSION_READ_V2</code> and <code>PTY_CURSOR_V1</code>, Wave 1B outbound ACP client, <code>srx mcp serve</code>, OAuth 2.1 PKCE and MCP 2025-11-25 reverse-RPCs, <code>--require-sigstore</code> Hub WASI verification, sandboxed <code>Lane::Lsp</code>, unified <code>DbCustodyLock</code>, <code>17</code>-byte DTN telemetry codec, unconditional <code>SubmitForm</code> receipts, Roam <code>Thing</code> inheritance, <code>DtnSpoolTelemetry</code> binary codecs, <code>v0.3</code> ABI v1 <code>edit-digest</code>, zero-SQLite <code>14 d</code> relay, <code>SpaceMembershipDag</code> with Cedar <code>inv-18</code>, sandboxed <code>Lane::Debug</code> DAP RPCs, fail-closed identity RPCs and <code>SRX-RK1-</code> leakage guard, Phase 1 <code>Lane::Routine</code> and multi-profile isolation, hardened CoW/<code>.worktreeinclude</code> and Hub WASI bursts, Cedar-gated outliner WASI queries, <code>1,166</code> clean-room dossiers, <code>ADR-0040</code> v0.1.0 convergence and confined ACP desktop chat stream, offset-indexed <code>SRXMBX2</code> <code>&lt;40 MiB</code> burst relay, <code>srx-kit</code> TUI and SSR widget presenters, multi-file LSP workspace symbols, PBR v6 rain ripples and Fresnel plasma, <code>LiveDaemonBackendDriver</code> UDS chat E2E, Prangri <code>M3B Batch 5</code> (<code>43</code>-widget Settings parity) and mobile/TV view-model snapshots, project <code>MultiBuffer</code> replace and WASI 0.3 workbench controls, <code>0 B</code> JS <code>ADR-0038</code> Frontier supervision view, WebTransport session table, <code>UserSurfaceConfig</code> tabs and GPUI Orca composers, multi-process quota E2E and <code>srx protocols check</code>, <code>srx-web</code> DTN spool posture header and <code>G17.5</code> multiframe V40-L QR lab, <code>vendor/PROVENANCE.yaml</code> checksum enforcement, <code>CAP_EXT_V2</code> and <code>KERNEL_V15_DDL</code> review/eval tables, Wave 5N <code>NavHistory</code> and Switch Header/Source, Prangri <code>ActionListModel</code>/<code>DataTableModel</code>/mobile companion presenters, fail-closed <code>AirgapLocal</code> posture badges, <code>srxd</code> lazy worker pool and <code>StateSyncAdapter</code>, <code>Tier1DispatchRouter</code>, deterministic hunk grouping and full-span SCIP export diff, Prangri <code>M3B Batch 6</code> <code>48</code>-widget Settings parity, Zed Inline Assistant and REPL/Delta controls, fail-closed SSH environment sync, computer overlays with <code>INV-GUI-10</code> redaction masks, <code>PBR v7</code> core, fail-closed optical frontier summaries, <code>llama4</code>/<code>nemotron</code>/<code>internlm2</code>/<code>minicpm</code> GGUF, optional <code>quic-quinn</code> ALPN <code>h3</code> WebTransport, Sigstore pinning and revocation, <code>ReplayTapeV2</code> and <code>TwoHalvesLivenessReceipt</code>, <code>StreamingTokenRedactor</code>, Prangri <code>M3B Batch 7</code> <code>53</code>-widget parity, ACP <code>37</code>-method <code>media/stat</code> and <code>media/preview</code>, <code>srx-mcp</code> app-control NDJSON, <code>srx-oracle</code> blind-oracle experiments, <code>PBR v8</code>, Wave 5O / LSP hierarchy / collab follow-jump / <code>F8</code> diagnostics / Delta controls, Orca GPUI worker controls / TUI autocomplete / TV inbox reader, <code>48/48</code> nightly-mutants baseline, CLI <code>review</code>/<code>eval</code>/<code>replay</code> and doctor status, <code>srx-proximity</code> DTN wire hex/<code>summary_badge</code>, Wave 5P word/subword editing and column box select, <code>RotatingPrivateLog</code> / Vault 4 / constant-time CRL tap hardening, live <code>srxd</code> protocol surface IPC and <code>quic_quinn</code> health, Seatbelt <code>SRX_ROOM_A_DIR</code> read-deny and <code>srx-sys</code> I/O migration, <code>13/13</code> Prangri mobile widget snapshot wiring, <code>DataTableModel</code>/<code>CrumbTrailModel</code>/<code>AccordionGroupModel</code> TUI/Web presenters, <code>deepseek</code>/<code>gemma</code>/<code>phi2</code>/<code>stablelm</code> GGUF, <code>DaemonAppControlBackend</code> and <code>srx computer</code> CLI, Prangri <code>M3B Batch 8</code>&ndash;<code>9</code> <code>63</code>-widget parity and <code>13/13</code> cross-surface TUI/Web/Mobile parity, multi-distro OCI publisher and <code>flake.nix</code>, <code>srx-remote</code> worker and <code>CMD_WORKER_LIST</code>, <code>PBR v10</code>&ndash;<code>v11</code> HDR/AgX, Wave 5Q editing, Git quick-diff hunk navigation, live mobile quota SSE v2, first-PR cookbook, <code>Cyber Vortex</code>, 3D Foundry favicons and <code>foundry-hero</code> parity, pinned <code>Roboto v2.138</code> and <code>Go Mono</code>, <code>exaone</code>/<code>ernie4_5</code> GGUF, live <code>A2A</code>/<code>LSP</code> streams, Orca worker dispatch, Prangri <code>68/68</code> Batch 10 Settings parity, Wave 5R editor, atomic outliner rename, ADR-0034 Unicode/TOCTOU/Seatbelt/TUF CRL hardening, <code>Cyber Dig</code>, live <code>QOI</code>/<code>PNG</code> viewport frames on <code>0 B</code> JS <code>/browser</code>, <code>CMD_SDLC_*</code> RPC handlers and Item 14 convergence suites, <code>SRX-ASSURE-07</code> Wasm section-8 guard, optical TOML Unicode guard, <code>Cyber Defend</code>, <code>PBR v11.1</code>, Prangri <code>78/78</code> Batch 12 live Settings parity, <code>exaone-moe</code>/<code>dots1</code> GGUF, Wave 5S editor, outliner scheduling/callouts, OpenCode 16/16 slash routing, TUI Team Spaces and Browser Takeover RPCs, <code>61/61</code> v1.0.0 GA backlog, <code>M1</code> immutable SHA-256 CSS and manifest v2, Wave 109 <code>1,117</code> dossiers, <code>pn-web</code> zero-JS components, <code>bailingmoe</code>/<code>bailingmoe2</code> GGUF, live 6-surface protocol rendering, Team Spaces/Browser RPCs, <code>FF-003</code> forward leases, <code>M3b Batch 5</code> parity, interactive Settings Wave 1, <code>Wave 5T</code> editor, Zed snippets/layouts, Foundry math ops, <code>OpenCode</code> Wave 21 live <code>srxd</code> E2E, and <code>ADR-0034</code>/DEK/X-Wing/DTN/TOCTOU hardening, Wave 111 <code>1,133</code> dossiers, <code>Cyber Joust</code> Kata 28, <code>RFC-A Wave A1-2</code>, <code>minimax-m2</code>/<code>pangu-embedded</code>/<code>orion</code> GGUF, <code>Wave 5V</code> editor, <code>OpenCode</code> Wave 22, <code>M3</code> <code>0 B</code> JS <code>script-src 'none'</code>, <code>M4</code> hero fold, <code>PBR v14</code>, pure-canvas Phases 1&ndash;2, Test Explorer, Wave 6H <code>srx-llm</code>, <code>SRX-ASSURE-04</code>, Orca Resume/Complete, and <code>OpenCode</code> Wave 23, <code>Cyber Climb</code> Kata 29, <code>PBR v15</code> nocturnal obsidian glass TRON look-dev, <code>RFC-A Wave A1-3a</code> <code>srxd</code> proof RPCs, freeze lane, WIP gate, and CAS GC, Phase 4 pure-canvas CSS reveal, mobile scroll-collapse, and TV tiles, Wave 6I <code>srx-llm</code> live pre-first-byte failover, mid-stream spend, and GCRA limits, <code>464</code> verified research papers (<code>252</code> peer-reviewed, <code>584</code> claims), and Orca <code>worker_done</code>/<code>worktree_remove</code>/<code>task_deps</code> guards, <code>Cyber Blitz</code> Kata 30, <code>PBR v17</code> Wave 3 TRON cinema optics, <code>488</code> verified research papers (<code>276</code> peer-reviewed, <code>608</code> claims), <code>srx-wit</code> <code>sharbh:core</code> WIT host bindings, live SSE <code>tool_calls</code>, <code>srx-sandbox-sys</code> <code>JailPlan</code>, auto-start <code>srxd</code>, scoped <code>srx-proxy</code> OAuth refresh, <code>srx-telemetry</code> OTLP CLI and 9-pillar check, loopback <code>McpRouter</code>, tighten-only <code>PolicyEngine::reload_bundle</code>, Wave 5X editor, OpenCode Wave 24, <code>M3b Batch 9</code> widget parity, and atomic outliner delete, <code>Cyber Slice</code> Kata 31, <code>PBR v18</code> Wave 4 TRON table and arena optics, <code>500</code> verified research papers (<code>288</code> peer-reviewed, <code>620</code> claims), multi-repo <code>srx-flow</code> split locks and orphan cleanup, zero-dependency <code>srx-icons</code> leaf crate, 11-pillar LSP BiDi check, SARIF artifact URI fingerprints, safe undo conflict guard, and <code>--output-format json</code> CLI, <code>Cyber Burst</code> Kata 32, <code>srx-computer</code> three-OS native accessibility bridge, Waves 1&ndash;2 deep-link ingress and palette summon, <code>srx-wasm</code> <code>wasmparser</code> migration, OpenCode Wave 25 import integrity and voice anti-evasion, <code>DarkFactory</code>/<code>Ship</code> checkpoint 0F policy guard, OAuth 2.1 check and live StreamableHTTP MCP test, <code>21/21</code> Metal pure-canvas captures with turn-0 hint chip, prebuilt <code>tools-target</code> hook routing, and 10-commit <code>srx-kernel</code>/<code>srx-collab</code>/<code>srx-vcs</code>/<code>srx-llm</code>/<code>srx-kit</code> hardening, <code>Cyber Dash</code> Kata 33, raw-cargo <code>srx-flow</code> guardrail and <code>rust-analyzer</code> <code>targetDir</code>, dismissible TUI turn-0 canvas hint and <code>editorial.md</code> five-site redesign spec, <code>0A</code>/<code>0C</code> gate-ID verification closing gap <code>#1473</code>, and <code>srx-tui</code>/<code>srx-ui</code> proximity disclosure sanitization, and 33 offline katas. Sharbh runs on macOS, Linux, and Windows with zero dependency on the three research tracks below.</p>
-<div class="card-meta"><a href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev</a><a href="https://github.com/Tantrh/sharbh" rel="noopener noreferrer">Tantrh/sharbh</a><a href="https://sharbh.dev/contain/" rel="noopener noreferrer">Containment Proof</a></div>
+<p>Executes local coding agents with deny-by-default Cedar policies, zero secret exposure to child processes, atomic rollback, and strict five-layer crate boundaries. Requires none of the three research tracks.</p>
+<div class="cell-links">
+<a href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev &rarr;</a>
+<a href="https://sharbh.dev/contain/" rel="noopener noreferrer">Containment Proof</a>
+<a href="https://github.com/Tantrh/sharbh" rel="noopener noreferrer">Tantrh/sharbh</a>
+</div>
 </article>
-<article class="card">
+<article class="hairline-cell">
 <span class="status-pill status-pill--warn">Platform Support</span>
 <h3>Hub, Catalog, Gateway, and Benchmark</h3>
-<p>Companion repositories supply signed TUF and DSSE packages (<code>hub</code>, <code>catalog</code>), a blind-streaming inference router (<code>gateway</code>), and an open confinement benchmark (<code>cagebench</code>). Official installers live in <code>homebrew-tap</code> and <code>scoop-bucket</code>.</p>
-<div class="card-meta"><a href="https://github.com/Tantrh/hub" rel="noopener noreferrer">Tantrh/hub</a><a href="https://github.com/Tantrh/gateway" rel="noopener noreferrer">Tantrh/gateway</a><a href="https://tantrh.github.io/cagebench/" rel="noopener noreferrer">cagebench</a></div>
+<p>Companion repositories provide signed TUF and DSSE packages (<code>hub</code>, <code>catalog</code>), a blind-streaming inference router (<code>gateway</code>), and an open confinement benchmark (<code>cagebench</code>). Official installers live in <code>homebrew-tap</code> and <code>scoop-bucket</code>.</p>
+<div class="cell-links">
+<a href="https://github.com/Tantrh/hub" rel="noopener noreferrer">Tantrh/hub</a>
+<a href="https://github.com/Tantrh/gateway" rel="noopener noreferrer">Tantrh/gateway</a>
+<a href="https://tantrh.github.io/cagebench/" rel="noopener noreferrer">cagebench</a>
+</div>
 </article>
 </div>
+</div>
 </section>
-<section class="section" aria-label="Independent research tracks">
-<div class="section-head"><div class="eyebrow">Independent R&amp;D Tracks</div><h2>Optional systems research behind stop-loss gates</h2></div>
-<div class="grid-3">
-<article class="card">
-<span class="status-pill">R&amp;D · Language</span>
+<section class="home-band" data-band="3" aria-label="Independent research tracks">
+<div class="container">
+<div class="section-head">
+<div>
+<div class="eyebrow">Independent R&amp;D Tracks</div>
+<h2>Optional systems research behind stop-loss gates</h2>
+<p class="lead">Each track lives in its own repository with separate releases, CI gates, and exit criteria.</p>
+</div>
+</div>
+<div class="hairline-grid hairline-grid--3">
+<article class="hairline-cell">
+<span class="status-pill">R&amp;D &middot; Language</span>
 <h3>Shulni</h3>
-<p>Explicit-effect systems and UI programming language that compiles lexical arenas to strict ISO C11 and WASI 0.3 for constrained boards, MCUs, and local AI. Includes <code>sn-verify</code> (90 soundness case kinds), <code>sn-lsp</code> semantic tokens, all-zero X-Wing and ML-KEM rejection, <code>Forge Rink</code> 3D air hockey, <code>Forge Stack</code>, <code>Forge Maze</code>, <code>Forge Cycle</code>, <code>Forge Roll</code>, <code>Forge Cross</code>, <code>Forge Tank</code>, <code>Forge Hop</code>, <code>Forge Invade</code>, <code>Forge Bomber</code>, <code>Forge Meteor</code>, <code>Forge Missile</code>, <code>Forge Lander</code>, <code>Forge Viper</code> (33 offline katas), Stage 2 contract parity and secret mutation checks, Stage 2 <code>ct_eq</code> and float safety, <code>sn-reg</code> <code>64 MiB</code> worker stack hardening, G13 neutral-light palette, neutral-light mobile tab parity, hardened MCP and DTN/vault zero-secret guards, <code>sn-lsp</code> organizeImports, onTypeFormatting, <code>willRenameFiles</code>, moniker, and resolve, multi-record TLS 1.3 ClientHello framing, depot symlink hardening, PBR v3.1 polish, DWARF v5 and CAS symlink hardening, <code>ADR-0009</code> oracle retirement contract, <code>t-v04-oracle-assets</code> and <code>t-v04-oracle-decouple</code> JSON CLI, <code>srx-sn</code> <code>worker --stdio</code> circuit breaker, zero-dep DTN telemetry, <code>HaveSummary</code>, <code>33</code>-byte beacon, and <code>137</code>-byte tombstone binary wire codecs, optical QR V40-L slicer and <code>SyncFrontierWaterline</code> codec, <code>sn-verify</code> decoupling, PBR v4.1 refractive gems, MCP preview-and-copy reviewed digest, C11/C23 keyword escaping and <code>ADR-0010</code>, Run 19 <code>G2</code> receipt, <code>sn-lsp</code> <code>willSaveWaitUntil</code>, <code>#![no_std]</code> zero-alloc DTN envelope padding codec, GBNF mod-path <code>Handle</code> fix, PBR v4 hero realism and shockwave FX, enriched <code>base</code>/<code>slice</code>/<code>crypto</code> guide cards, <code>SN-INV-01</code>/<code>SN-MEM-01</code> hints, FTLC <code>c11-devloop</code> benchmark, <code>sn-reg</code> escape-split secret hardening, <code>ADR-0011</code> C11/C23/C++23 polyglot headers and <code>cc-driver</code> routing, decoupled <code>compiler/srx-sn</code> with IR DCE export-roots and <code>SRX_BACKEND_SN_VERIFY=sn</code>, v0.1.0 agent edit-loop Run 23 receipts, PBR v5 hero rigs, 6 strict ISO C11/C23 compiler <code>libFuzzer</code> and UBSan smoke harnesses (<code>t-v04-oracle-retire</code>), worker-delegated <code>sn-lsp</code> <code>references</code>/<code>signatureHelp</code>/<code>completion</code>/<code>codeAction</code>, <code>sn-sys</code> spool wire emitters and waterline summary, light-mode hero-mark emblem, optional <code>in-process-oracle</code> <code>sn-lsp</code> gate, and hardened <code>sn-sys</code> QR headers/Base45 bounds, <code>t-v04-oracle-decouple</code> worker-delegated <code>documentHighlight</code>/<code>foldingRange</code>/<code>linkedEditingRange</code>/<code>rename</code>/<code>willSaveWaitUntil</code>, <code>PBR v7</code> core, AST clone elision and MCP frontier parity, <code>sn-bridge</code> symlink-ancestor guard, <code>sn-reg</code> <code>pkg_local</code> hardening, <code>PBR v8</code>, worker-delegated <code>semanticTokens</code>/<code>inlayHint</code>/<code>codeLens</code>/<code>moniker</code>/<code>typeHierarchy</code>, <code>O(N)</code> <code>code_lens</code>, <code>#![no_std]</code> rotating beacons, multi-CC DDC harness, <code>SN-ASSURE-01..06</code>, <code>sn-verify</code> <code>cvc5</code> soundness and conditional mut-borrow/C11 const eval, complete <code>t-v04-oracle-decouple</code> worker delegation for remaining <code>sn-lsp</code> workspace/link/formatting/command/resolve handlers, zero-alloc <code>#![no_std]</code> DTN summary badge writer, hardened <code>srx-sn</code> <code>K-INV-12</code> scrubbing and stdio frame caps, hardened <code>ADR-0009</code> seed-poisoning guard and multi-CC DDC harness, <code>SN-ASSURE-01</code>/<code>03</code> ingress Unicode guard and strict depot caps, <code>PBR v10</code>&ndash;<code>v11</code> HDR/AgX, <code>studio-wasm</code> 8 flat exports, 3-CC C23 DDC bootstrap receipts v2, <code>flake.nix</code> and multi-arch OCI, <code>1 MiB</code> L2CAP CoC spool cap, <code>sn-verify</code> v1.32/v2.29, first-PR cookbook, <code>Forge Vortex</code>, <code>sn-verify</code> v1.33/v2.30 <code>ref let</code> SMT sorts, <code>G2</code> Run 24, <code>sn-lsp</code> hardening, <code>cargo-binstall</code>, 3D Foundry favicons and <code>foundry-hero</code> parity, <code>Forge Dig</code>, <code>SnSyncFrontierWaterline</code> TOML leading-zero guard, <code>Forge Defend</code>, <code>PBR v11.1</code>, <code>SN-ASSURE-04</code>/<code>06</code> attested SARIF and verifier liveness, zero-oracle <code>solve-smt2</code> and pure-Shulni <code>studio_wasm</code> gate, <code>sn-verify</code> v1.34/v2.31, <code>M1</code> immutable SHA-256 CSS and manifest v2, <code>sn-verify</code> v1.35/v2.32 ref-alias fixes and deduplicated <code>solve-smt2</code> keys, <code>OQ-5</code> Phase 0 <code>T_link</code> receipt, <code>pn-web</code> components, <code>SN-ASSURE-06</code> liveness, post-retirement <code>srx-sn</code>, and atomic I/O/Bearer/CSS stem hardening, <code>Forge Joust</code> Kata 28, <code>ADR-0009</code> zero-oracle soak and SBOM, <code>in-toto v1</code> SARIF, and <code>OQ-5</code> Phase 0, <code>M3</code> <code>0 B</code> JS <code>script-src 'none'</code>, <code>M4</code> hero fold, <code>60/60</code> self-compile, <code>stage0</code> seed DDC, <code>sn-verify</code> v1.37/v2.34, and <code>PBR v14</code>, <code>Forge Climb</code> Kata 29, <code>PBR v15</code> TRON Ares look-dev, <code>100%</code> (<code>67/67</code>) <code>.sn</code> self-host kata completeness guard, <code>G2</code> Run 26 (<code>68.89%</code> pass@repair), bundled <code>compiler/srx-sn</code> DDC verification, <code>sn-verify</code> v1.38/v2.35, and 7-commit Bearer, pkg, IPv6, HTML, <code>AtomicSpscRing</code>, depot, and C11 crypto-wall hardening, <code>Forge Blitz</code> Kata 30, <code>PBR v17</code> Wave 3 TRON cinema optics, self-hosted <code>Stage 2b==2c</code> seed and zero-Cargo <code>sn-verify</code>/<code>sn-bridge</code> bootstrap, <code>SN-SEM-01</code> checked div/rem/shift and integer-overflow traps, zero-oracle stdio JSON <code>sn-verify</code> worker <code>v1.40/v2.37</code>, <code>G2</code> Run 27 14B/7B/<code>edit-xyz</code> receipt, <code>sn-asset-gen</code> CI, Tantrh UI headings, and 7-crate chained Bearer/PEM and <code>sn-lsp</code> nofollow hardening, <code>Forge Slice</code> Kata 31, <code>PBR v18</code> Wave 4 TRON table and arena optics, UB-free <code>wrap_*</code> and 18 integer conversion builtins, <code>LockGuard</code>/<code>staticmut</code>/<code>IR_INT_NARROW</code> hints, <code>shulni</code> flow manifest and <code>srx-flow</code> delegator, <code>Rust 1.101</code> clippy and MSVC/GCC parity, and 12-commit <code>sn-bridge</code>/<code>sn-asset-gen</code>/<code>sn-verify</code>/<code>srx-sn</code>/<code>sn-reg</code> hardening, <code>Forge Burst</code> Kata 32, and prebuilt <code>tools-target</code> hook routing, <code>Forge Dash</code> Kata 33, and fail-closed <code>pkg-check</code> CLI flag and path guards, and 33 offline katas.</p>
-<div class="card-meta"><a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev</a><a href="https://github.com/Tantrh/shulni" rel="noopener noreferrer">Tantrh/shulni</a></div>
+<p>Explicit-effect systems and UI programming language targeting strict ISO C11 and WASI 0.3 with lexical arenas, formal verification checks, and zero hidden ambient effects.</p>
+<div class="cell-links">
+<a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev &rarr;</a>
+<a href="https://github.com/Tantrh/shulni" rel="noopener noreferrer">Tantrh/shulni</a>
+</div>
 </article>
-<article class="card">
-<span class="status-pill">R&amp;D · UI Toolkit</span>
+<article class="hairline-cell">
+<span class="status-pill">R&amp;D &middot; UI Toolkit</span>
 <h3>Prangri</h3>
-<p>Security-hardened UI toolkit written in Shulni for 512 MiB SBC, mobile, tablet, desktop, web, and TV targets with Safety Capsules, a 24-theme scrim LUT, 23 live verification gates, a PBR v3.1 showcase runner, <code>fg_iou_ppm</code> settle harness, zero-alloc steady-state <code>step_frame</code>, <code>text_fold</code> <code>wave3/pn_core</code> C23/C++23 parity, <code>DisplayListWireV1</code>, <code>M3B Batch 5</code> (<code>43/43</code> catalog), <code>M3B Batches 4</code>&ndash;<code>6</code> and <code>PnKitHost</code> six-surface export, <code>WebSurfaceHost</code> optical QR collector and strict CSP <code>17</code>-byte DTN spool HUD, six-surface parity, <code>Prism Rink</code> 3D air hockey, <code>Prism Stack</code>, <code>Prism Maze</code>, <code>Prism Cycle</code>, <code>Prism Roll</code>, <code>Prism Cross</code>, <code>Prism Tank</code>, <code>Prism Hop</code>, <code>Prism Invade</code>, <code>Prism Bomber</code>, <code>Prism Meteor</code>, <code>Prism Missile</code>, <code>Prism Lander</code>, <code>Prism Viper</code> (33 offline katas), strict <code>C23</code> harnesses, <code>10/10</code> Wave 3 C++23 UBSan interop, <code>PointerCapture</code>, <code>EscPrecedence</code>, and <code>SplitRatioKernel</code> parity, <code>M14</code> fuzz-smoke, <code>48</code>-state APCA across <code>24</code> themes, <code>17</code>-byte <code>DtnSpoolHudView</code> wire codec and ingestion, <code>33</code> audited toolkit dossiers, <code>VRAM_PRESSURE</code> morph clamping, OS fidelity probe soak, <code>SeamHost</code>/<code>PaneEpochArena</code>/pacer hardening, <code>DisplayOp v2</code> SDF AA, zero-alloc <code>GlyphProvider</code>, hardened <code>pn-island</code>, RFC 9285 <code>Base45</code> optical QR reassembly, Stage B <code>OsSurfaceLeafV1</code> C11 ABI and <code>FfiFaultRing</code>, <code>LocalEditGuard</code> and <code>FocusModality</code> C23/C++23 parity, <code>Grok Build</code> runtime projection and aligned serial DAG gates, first-PR cookbook, <code>M3B Batch 8</code> (<code>58/58</code> catalog), pluggable <code>PnBackendDriver</code> and <code>cookbook-pn-kit</code>, <code>0 Hz</code> <code>workbench_settle</code>, <code>Palette32</code> Unicode fuzzy scoring, opt-in <code>kit-driver</code> <code>PnBackendDriver</code> adapters for <code>OsLeaf</code>/mobile/TV, graduated CSP inline-style guard, PBR v6 rain ripples and Fresnel plasma, native fonts in <code>kit-driver</code> and <code>/cookbook-pn-kit/</code>, light-mode hero-mark emblem, edge-retried font verification, <code>M3B Batch 9</code> (<code>63/63</code> complete widget catalog), <code>CachedGlyphProvider</code> atlas caching, sanitized proximity disclosures and active DTN HUD, <code>PBR v7</code> core, studio <code>F5</code> and <code>24</code>-theme <code>48</code>-state alignment, <code>M3B Batch 10</code> (<code>68/68</code> widget catalog), <code>PBR v8</code>, <code>PN-ASSURE-01..06</code>, polyglot C++23 <code>pn_host.h</code>, <code>xtask</code> theme parity and Miri <code>kit-driver</code>, <code>M17</code>&ndash;<code>M18</code> fuzz-smoke, <code>M3B Batches 9-10</code> in <code>WorkbenchM3bChrome</code> and <code>PnKitHost</code>, RGBA framebuffer readback and surface widget introspection, <code>FfiFaultRing</code> scrubbed <code>panic</code>/<code>gpu_reset</code> telemetry bridge, DTN overflow, <code>scrub_k_inv_12</code>, and opaque ARGB theme hardening, <code>M3B Batch 11</code> <code>73/73</code> widget catalog, <code>PN-ASSURE-01</code>/<code>02</code>/<code>03</code>/<code>06</code> TrustedChrome <code>0x0008</code> banners, taint provenance/APCA floor, and glyph spoof guard, <code>M19</code> fuzz-smoke, <code>PBR v10</code>&ndash;<code>v11</code> HDR/AgX, <code>flake.nix</code> and multi-arch OCI, <code>pn-render</code> shadow/cell/glyph-atlas LRU hardening, <code>Prism Vortex</code>, M3B Batch 12 <code>78/78</code> website components, canonical zero-JS website components in <code>pn-web</code>/<code>pn-kit</code>/<code>pn-site</code>, <code>PN-ASSURE-05</code> liveness gates, <code>M20</code> fuzz-smoke, 3D Foundry favicons and <code>foundry-hero</code> parity, <code>Prism Dig</code>, <code>OpticalFrontierSheet</code> TOML leading-zero guard, <code>PBR v11.1</code>, <code>78/78</code> six-surface CI verification, <code>PN-ASSURE-04</code>/<code>05</code> <code>pn-ffi</code> boundary caps and zero-unsafe gate, <code>M21</code> fuzz-smoke, <code>M1</code> immutable SHA-256 CSS and manifest v2, <code>Prism Defend</code> Kata 27, <code>M22</code> fuzz-smoke, <code>no-FOCUSED</code> ARIA invariant, <code>TextField</code> scrubbing and <code>register_driver</code> bounds, <code>PN-ASSURE-04</code>, <code>SHULNI_SHA</code> <code>612132ca</code>, CSP/WGSL guards, locked <code>nx.&lt;sha12&gt;.css</code>, and immutable hashed CSS headers, <code>M3</code> <code>0 B</code> JS <code>script-src 'none'</code>, <code>PBR v13</code>, <code>hello_world</code>/<code>pn-gui</code>/<code>FirstHourReceipt</code>, and <code>M24</code>, <code>Prism Joust</code> Kata 28, <code>PBR v14</code>, <code>M4</code> hero fold, <code>pn-gui</code> desktop/Homebrew/Scoop packaging, <code>M25</code> fuzz-smoke, and six-surface Band 2 seal, <code>Prism Climb</code> Kata 29, <code>PBR v15</code> TRON Legacy look-dev, <code>pn-kit</code> and <code>pn-desktop</code> on <code>/crates/</code> with closed desktop preview gaps, Lane B bundle ID and QR drop clear, <code>pn-xtask</code> archive validation, and Wave 3 <code>PN-ASSURE-03</code> <code>Cf</code> parity, <code>Prism Blitz</code> Kata 30, <code>PBR v17</code> Wave 3 TRON cinema optics, <code>PROT_READ</code> SHM seqlock reader, WebView rect-intersection occlusion, <code>M28</code> hostile-input fuzz-smoke with <code>PN-ASSURE-03/04</code> inert-ARIA/snapshot/clipboard guards, <code>20</code> shipped ABI headers, <code>pn-xtask</code> <code>version</code> and standalone <code>pre-push</code>, Tantrh arcade headings, and <code>Rust 1.101.0</code> pin, <code>Prism Slice</code> Kata 31, <code>PBR v18</code> parity, <code>prangri</code> flow manifest and <code>srx-flow</code> delegator, <code>pn-shell</code> <code>ProximityViewModel</code> disclosure sanitization, and <code>pn-web</code> numeric-IPv4/IPv6 SSRF, <code>safe_href</code> hostname, and <code>MAX_ARIA_PATCH_OPS</code> focus guards, <code>Prism Burst</code> Kata 32, <code>pn-shell</code> Zone-0 airgap badge and optical modal validation, 13-crate modular source-file split with <code>pn-xtask</code> large-file guard, and prebuilt <code>tools-target</code> hook routing, <code>Prism Dash</code> Kata 33, and <code>pn-seam</code> <code>AirgapViewModel::validate</code> with <code>CONIN$</code>/<code>CONOUT$</code> reserved stems, 33 offline katas, and zero Electron overhead.</p>
-<div class="card-meta"><a href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev</a><a href="https://github.com/Tantrh/prangri" rel="noopener noreferrer">Tantrh/prangri</a></div>
+<p>Security-hardened multi-surface UI toolkit for 512 MiB SBC, mobile, tablet, desktop, web, and TV targets with Safety Capsules, 24 verified themes, and zero Electron overhead.</p>
+<div class="cell-links">
+<a href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev &rarr;</a>
+<a href="https://github.com/Tantrh/prangri" rel="noopener noreferrer">Tantrh/prangri</a>
+</div>
 </article>
-<article class="card">
-<span class="status-pill">R&amp;D · OS Substrate</span>
+<article class="hairline-cell">
+<span class="status-pill">R&amp;D &middot; OS Substrate</span>
 <h3>Mandrh</h3>
-<p>Optional capability-isolated agentic operating system substrate. Ships a 12-op ABI, <code>virtio-vsock</code> credential-proxy airlock and flow control, VirtIO 1.2 vring guard, QOI 2D tile codec, zero-pixel intent scene graph, SSI mesh placement router, Stage-2 MMIO guard, <code>dm-verity</code>, <code>STATE</code> AEAD vault, <code>seccomp-bpf</code> compiler, vCPU trap dispatcher, <code>K_comp</code> keywrap, <code>EROFS</code> validator, PE32+ UKI Authenticode verifier, monotonic CRL registry, quiesced CoW snapshot codec, SEV-SNP/TDX/CCA quote parser, <code>#![no_std]</code> IOMMU page table, <code>#![no_std]</code> virtual timer wheel, SPAKE2+ enrollment transcript, TPM 2.0 event-log replay, <code>Summit Rink</code> 3D air hockey, <code>Summit Stack</code>, <code>Summit Maze</code>, <code>Summit Cycle</code>, <code>Summit Roll</code>, <code>Summit Cross</code>, <code>Summit Tank</code>, <code>Summit Hop</code>, <code>Summit Invade</code>, <code>Summit Bomber</code>, <code>Summit Meteor</code>, <code>Summit Missile</code>, <code>Summit Lander</code>, <code>Summit Viper</code> (33 offline katas), systemd-boot A/B assessment, UEFI GPT A/B and <code>secureboot_db</code> verifiers, RFC 9711 <code>eat_claims</code> and <code>LUKS2</code> header verifiers, <code>#![no_std]</code> <code>cpuid_filter</code>, VirtIO 1.2 <code>virtio_fs</code> jail, <code>Substrate-K</code> <code>K0</code>&ndash;<code>K31</code> (<code>W^X</code> MMU, GICv2 IRQ, frame pool, EL0 sandbox, ASID domains, EL2 Stage-2, VMID isolation, trapped vMMIO/vIRQ, Stage-2 XN/WFI traps, virtual counter, EL2 cap check, EL2 <code>W^X</code> MMU, <code>CNTHP</code> preemption, cross-VM <code>CapRing</code> IPC, dual-core SMP EL2, nested S1+S2 MMU, <code>HPFAR_EL2</code> trap, hardware GICv2 <code>GICH</code>/<code>GICV</code> vIRQ, three-level <code>EL2-&gt;EL1-&gt;EL0</code> <code>VirtIO-MMIO v2</code> <code>virtio-rng</code>, <code>VirtIO 1.2</code> split-virtqueue DMA and rogue-GPA guard, chained <code>virtio-blk</code> DMA, <code>FDT</code> v17 <code>DTB</code>, <code>PSCI 0.2</code>, trapped <code>PL011</code> <code>vUART</code> ANSI sanitization, <code>VPIDR</code>/<code>TID3</code>/<code>vGICD</code>, hardware <code>CNTV</code> <code>PPI 27</code> vTimer / Stage-2 <code>RO</code> / <code>PSCI</code> reset, live ARM <code>SMMUv3</code> <code>IOMMU</code> <code>64</code>-entry <code>STE</code> + <code>CMDQ</code>, <code>PCIe ECAM</code> Bus-0 scan <code>StreamID 8</code> <code>BME=0</code> + <code>SMMUv3</code> Stage-2 <code>STE</code> binding <code>VMID 1</code>, <code>PCIe</code> <code>virtio-rng</code> DMA and <code>SMMUv3</code> <code>F_TRANSLATION</code> fault, <code>EL1</code> driver-VM PCIe passthrough + <code>SMMUv3</code> DMA isolation + <code>INTx</code> vIRQ, driver-VM crash quarantine + <code>SMMUv3</code> <code>VMID</code> rebind + hot restart DMA + <code>CapRing</code> entropy relay), Tier B <code>virtio-vsock</code> dirty-rect viewport server (<code>ADR-0037</code>) and <code>mn viewport-serve</code>, <code>MN-1</code> live vacuum and Firecracker launch, <code>#![no_std]</code> MSI-X <code>irq_router</code>, cgroup v2 limits, <code>#![no_std]</code> SPSC <code>cap_ring</code>, DER X.509 chain verifier, <code>uffd</code> CoW pager, BLAKE3 <code>ratchet_session</code>, <code>#![no_std]</code> <code>cap_table</code>, <code>#![no_std]</code> <code>cap_audit</code> ring, <code>#![no_std]</code> <code>quota_ledger</code>, <code>cmdline_policy</code> guard, <code>sysctl_policy</code> guard, OpenSSH <code>SSHSIG</code> verifier, <code>#![no_std]</code> <code>mem_arena</code>, Ethernet/IPv4 <code>net_tap</code> filter, <code>#![no_std]</code> <code>uart_console</code>, <code>virtio_blk</code> guard, <code>virtio_balloon</code>, <code>#![no_std]</code> <code>acpi_dmar</code> parser, <code>#![no_std]</code> <code>pci_ecam</code> and <code>msr_filter</code>, <code>initrd_cpio</code> verifier, <code>quote_cache</code>, <code>attest_token</code> and RFC 9052 <code>cose_sign1</code> verifiers, <code>virtio_rng</code> reseed guard, native release pipeline, 3D Foundry brand kit, first-PR cookbook, live <code>swtpm</code> PCR 11 and Lima <code>dm-integrity</code>, real QOI dirty-rect tiles over <code>AF_UNIX FramePull</code>, light-mode hero-mark emblem, Lima <code>dm-crypt</code> / live <code>swtpm</code> NV counter, <code>MN-ASSURE-01..06</code>, <code>prng_reseed</code> OS <code>RandomState</code> entropy, <code>HOST_RPC_FLAG_EXT_TLV</code>/<code>HostStatusV2</code>/<code>WorldForkV2</code>, <code>MN-ASSURE-04</code>/<code>05</code> M1 lockfile hardening and micro-core checks, stacked Lima <code>dm-crypt</code> on <code>dm-integrity</code> <code>STATE</code>, <code>MN-ASSURE-02</code>/<code>03</code> fork isolation and <code>PagedKvPool</code> bounds, <code>flake.nix</code> + multi-arch OCI, <code>Summit Vortex</code>, <code>cargo-binstall</code>, 3D Foundry favicons and <code>foundry-hero</code> parity, <code>Summit Dig</code>, <code>K26</code>–<code>K27</code> <code>4 KiB L3</code> SMMUv3 <code>F_PERMISSION</code> RO fault and <code>EVENTQ</code> <code>SPI 106</code> rogue EL1 preemption and live quarantine, <code>K28</code> PCIe MSI-X via SMMUv3-remapped <code>GICv2M</code> doorbell and <code>CMD_SYNC</code> <code>SPI 108</code>, <code>MN-ASSURE-01</code>/<code>06</code> quote-TLV guard and <code>srx_assure_v1</code> chain, <code>M1</code> immutable SHA-256 CSS and manifest v2, <code>Summit Defend</code> Kata 27, <code>K30</code> SMMUv3 Stage-1 CD IOVA translation and <code>GERROR</code> <code>SPI 109</code> recovery, <code>MN1</code> live <code>STATE</code> NV and unsigned UKI, <code>pn-web</code> components, <code>MN-ASSURE-06</code> liveness, <code>K31</code> SMMUv3 2-level <code>STRTAB</code>, <code>TLBI_NH_VA</code>, and Stage-1 ASID switch, <code>0x0007</code> 7 B TLV, and <code>M3</code> <code>0 B</code> JS <code>script-src 'none'</code>, <code>Summit Joust</code> Kata 28, <code>M4</code> hero fold, and measured <code>K0</code>&ndash;<code>K31</code> receipts, <code>Summit Climb</code> Kata 29, and canonical <code>400/500/700</code> typography, <code>Summit Blitz</code> Kata 30, light-mode forge-beam fix, and Tantrh UI headings, <code>Summit Slice</code> Kata 31, and <code>mandrh</code> flow manifest with <code>srx-flow</code> delegator, <code>Summit Burst</code> Kata 32, and prebuilt <code>tools-target</code> hook routing, and <code>Summit Dash</code> Kata 33, and 33 offline katas. Sharbh runs without Mandrh on standard developer machines.</p>
-<div class="card-meta"><a href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev</a><a href="https://github.com/Tantrh/mandrh" rel="noopener noreferrer">Tantrh/mandrh</a></div>
+<p>Optional capability-isolated agentic OS substrate featuring a 12-op ABI, <code>virtio-vsock</code> credential-proxy airlock, Stage-2 MMIO guard, <code>dm-verity</code>, and measured attestation.</p>
+<div class="cell-links">
+<a href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev &rarr;</a>
+<a href="https://github.com/Tantrh/mandrh" rel="noopener noreferrer">Tantrh/mandrh</a>
+</div>
 </article>
 </div>
+</div>
 </section>
-</div></main>
-<footer class="site-footer"><div class="footer-inner">
-<div class="footer-grid">
+<section class="home-band" id="architecture" data-band="4" aria-label="Architecture matrix">
+<div class="container">
+<div class="section-head">
+<div>
+<div class="eyebrow">Architecture Map</div>
+<h2>Four independent pillars under one license</h2>
+</div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Pillar</th><th>Role</th><th>Dependency Boundary</th><th>License</th><th>Portal</th></tr></thead>
+<tbody>
+<tr><td><strong>Sharbh</strong></td><td>Flagship ADE (6 surfaces)</td><td>Standalone; zero track dependency</td><td><code>Apache-2.0</code></td><td><a href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev</a></td></tr>
+<tr><td><strong>Prangri</strong></td><td>Multi-surface UI toolkit</td><td>Optional R&amp;D track</td><td><code>Apache-2.0</code></td><td><a href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev</a></td></tr>
+<tr><td><strong>Shulni</strong></td><td>Explicit-effect language</td><td>Optional R&amp;D track</td><td><code>Apache-2.0</code></td><td><a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev</a></td></tr>
+<tr><td><strong>Mandrh</strong></td><td>Agentic OS substrate</td><td>Optional R&amp;D track</td><td><code>Apache-2.0</code></td><td><a href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev</a></td></tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section class="home-band" data-band="5" aria-label="Ecosystem posture">
+<div class="container">
+<div class="receipt-strip">
+<a class="receipt-item" href="#architecture"><span class="receipt-val">4 Pillars</span><span class="receipt-lbl">One flagship, three R&amp;D tracks</span><span class="receipt-ref">Zero coupling &rarr;</span></a>
+<a class="receipt-item" href="/security/"><span class="receipt-val">Apache-2.0</span><span class="receipt-lbl">DCO 1.1 &middot; Zero CLA</span><span class="receipt-ref">Security posture &rarr;</span></a>
+<a class="receipt-item" href="https://sharbh.dev/contain/" rel="noopener noreferrer"><span class="receipt-val">0 B</span><span class="receipt-lbl">Outbound telemetry by default</span><span class="receipt-ref">Containment proof &rarr;</span></a>
+<a class="receipt-item" href="/about/"><span class="receipt-val">0 B JS</span><span class="receipt-lbl">Tier-1 static web surfaces</span><span class="receipt-ref">script-src 'none' &rarr;</span></a>
+</div>
+</div>
+</section>
+<section class="home-band" data-band="6" aria-label="Next steps">
+<div class="container close-band">
+<div>
+<h2>Review verified controls or explore the flagship</h2>
+<p>Tantrh is pre-incorporation and pre-revenue at <code>v0.0.1</code>. All commits on <code>main</code> carry SSH signatures.</p>
+</div>
+<div class="btn-row">
+<a class="btn btn-primary" href="https://sharbh.dev/" rel="noopener noreferrer">Explore Sharbh</a>
+<a class="btn" href="/investors/">Investor Thesis</a>
+<a class="btn" href="https://github.com/Tantrh" rel="noopener noreferrer">GitHub</a>
+</div>
+</div>
+</section>
+</main>
+<footer class="site-footer"><div class="footer-inner-wrap">
+<div class="footer-cols">
 <div class="footer-col"><h4>Tantrh</h4><ul>
-<li>Local-first native developer tools under <code>Apache-2.0</code>.</li>
-<li>Pre-incorporation and pre-revenue at <code>v0.0.1</code>.</li>
-<li>Contact: <a href="mailto:hello@tantrh.com">hello@tantrh.com</a></li>
+<li>Local-first developer tools under <code>Apache-2.0</code>.</li>
+<li>Pre-incorporation, pre-revenue (<code>v0.0.1</code>).</li>
+<li><a href="mailto:hello@tantrh.com">hello@tantrh.com</a></li>
 </ul></div>
 <div class="footer-col"><h4>Company</h4><ul>
-<li><a href="/">Products</a></li>
+<li><a href="/">Platform</a></li>
 <li><a href="/investors/">Investors</a></li>
 <li><a href="/security/">Security and Trust</a></li>
-<li><a href="/about/">About and Org History</a></li>
+<li><a href="/about/">About and History</a></li>
 </ul></div>
 <div class="footer-col"><h4>Developer Portals</h4><ul>
 <li><a href="https://sharbh.dev/" rel="noopener noreferrer">sharbh.dev</a></li>
-<li><a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev</a></li>
 <li><a href="https://prangri.dev/" rel="noopener noreferrer">prangri.dev</a></li>
+<li><a href="https://shulni.dev/" rel="noopener noreferrer">shulni.dev</a></li>
 <li><a href="https://mandrh.dev/" rel="noopener noreferrer">mandrh.dev</a></li>
+</ul></div>
+<div class="footer-col"><h4>Resources</h4><ul>
+<li><a href="https://github.com/Tantrh" rel="noopener noreferrer">github.com/Tantrh</a></li>
+<li><a href="https://sharbh.dev/research/" rel="noopener noreferrer">Research Catalog</a></li>
+<li><a href="/.well-known/security.txt">security.txt</a></li>
 <li><a href="/llms.txt">llms.txt</a></li>
 </ul></div>
 </div>
-<div class="footer-bottom"><span>&copy; 2026 Tantrh &middot; Apache-2.0 &middot; DCO 1.1</span><span><a href="https://github.com/Tantrh" rel="noopener noreferrer">github.com/Tantrh</a> &middot; <a href="/.well-known/security.txt">security.txt</a></span></div>
+<div class="footer-bottom">
+<span>&copy; 2026 Tantrh &middot; Apache-2.0 &middot; DCO 1.1</span>
+<span><strong>0 B JS</strong> &middot; script-src 'none' &middot; System OS color scheme</span>
+</div>
 </div></footer>
 </body>
 </html>

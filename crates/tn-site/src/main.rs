@@ -22,8 +22,8 @@ const DEFAULT_LIVE_URLS: &[(&str, &str)] = &[
     ("shulni.dev", "https://shulni.dev"),
     ("mandrh.dev", "https://mandrh.dev"),
 ];
-const SITE_CSS_GZIP_CAP_BYTES: u64 = 32_768;
-const NX_CSS_GZIP_CAP_BYTES: u64 = 12_288;
+const SITE_CSS_GZIP_CAP_BYTES: u64 = 20_480;
+const NX_CSS_GZIP_CAP_BYTES: u64 = 8_192;
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
 // Accommodates 23 zero-dependency stored (uncompressed) WOFF 1.0 Sharbh font slices (~1.58 MiB).
@@ -3774,7 +3774,7 @@ mod tests {
         let nx_sha = hex_lower(&sha256(pn_web::NX_COMPONENTS_CSS.as_bytes()));
         assert_eq!(
             nx_sha,
-            "1104b91ba98b2af55f69ebdbb8181480f865d9683bcb1638866111870ca37b1f"
+            "01e8fb016309643f1474ee5edbbc2b3581e9dd186e852689f98799e5c84c0291"
         );
         assert!(
             parity.contains(&format!("nx_css_sha256: \"{nx_sha}\"")),
@@ -3828,10 +3828,10 @@ mod tests {
         assert_eq!(spec.schema_version, 1);
         assert_eq!(
             spec.nx_css_sha256,
-            "1104b91ba98b2af55f69ebdbb8181480f865d9683bcb1638866111870ca37b1f"
+            "01e8fb016309643f1474ee5edbbc2b3581e9dd186e852689f98799e5c84c0291"
         );
-        assert_eq!(spec.site_css_gzip_cap_bytes, 32_768);
-        assert_eq!(spec.nx_css_gzip_cap_bytes, 12_288);
+        assert_eq!(spec.site_css_gzip_cap_bytes, 20_480);
+        assert_eq!(spec.nx_css_gzip_cap_bytes, 8_192);
         assert_eq!(spec.tier1_js_bytes, 0);
         assert_eq!(spec.tier1_csp_script_src, "'none'");
         assert_eq!(spec.referrer_policy, "strict-origin-when-cross-origin");
