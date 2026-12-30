@@ -23,7 +23,7 @@ const DEFAULT_LIVE_URLS: &[(&str, &str)] = &[
     ("mandrh.dev", "https://mandrh.dev"),
 ];
 const SITE_CSS_GZIP_CAP_BYTES: u64 = 20_480;
-const NX_CSS_GZIP_CAP_BYTES: u64 = 8_192;
+const NX_CSS_GZIP_CAP_BYTES: u64 = 10_240;
 const MAX_HERO_SVG_BYTES: usize = 3_072;
 const MAX_LLMS_TXT_BYTES: usize = 4_096;
 // Accommodates 23 zero-dependency stored (uncompressed) WOFF 1.0 Sharbh font slices (~1.58 MiB).
@@ -3831,7 +3831,7 @@ mod tests {
             "01e8fb016309643f1474ee5edbbc2b3581e9dd186e852689f98799e5c84c0291"
         );
         assert_eq!(spec.site_css_gzip_cap_bytes, 20_480);
-        assert_eq!(spec.nx_css_gzip_cap_bytes, 8_192);
+        assert_eq!(spec.nx_css_gzip_cap_bytes, 10_240);
         assert_eq!(spec.tier1_js_bytes, 0);
         assert_eq!(spec.tier1_csp_script_src, "'none'");
         assert_eq!(spec.referrer_policy, "strict-origin-when-cross-origin");

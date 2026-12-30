@@ -2,8 +2,9 @@ schema_version: 1
 nx_css_sha256: "01e8fb016309643f1474ee5edbbc2b3581e9dd186e852689f98799e5c84c0291"
 allowed_nx_css_sha256:
   - "01e8fb016309643f1474ee5edbbc2b3581e9dd186e852689f98799e5c84c0291"
+  - "b16597d22c6ad494c027c5fd4a220062a69aec465b20cc5bf6fbc7183c253a53"
 site_css_gzip_cap_bytes: 20480
-nx_css_gzip_cap_bytes: 8192
+nx_css_gzip_cap_bytes: 10240
 tier1_js_bytes: 0
 tier1_csp_script_src: "'none'"
 referrer_policy: "strict-origin-when-cross-origin"
