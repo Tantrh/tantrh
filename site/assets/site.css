@@ -3,126 +3,64 @@
    0 B JS · 0 B Webfont transfer · Strict CSP style-src 'self' */
 
 :root {
-  color-scheme: light dark;
   --tn-font-sans: "SF Pro Text", "SF Pro Display", "Segoe UI Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --tn-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Light Mode (Web Editorial Surface Register + Brass/Gold Accent) */
-  --tn-bg: #FFFFFF;
-  --tn-band: #F7F7F8;
-  --tn-panel: #FFFFFF;
-  --tn-elevated: #F7F7F8;
-  --tn-overlay: #F0F0F2;
-  --tn-ink: #0A0B0D;
-  --tn-prose: #27272A;
-  --tn-muted: #52525B;
-  --tn-border: #E4E4E7;
-  --tn-border-mid: #D4D4D8;
-  --tn-border-strong: #D4D4D8;
-  --tn-accent: #7D5E10;
-  --tn-accent-hi: #5C4308;
-  --tn-accent-ink: #FFFFFF;
-  --tn-accent-soft: #FAF5E4;
-  --tn-focus: #7D5E10;
-  --tn-link: #7D5E10;
-  --tn-link-hover: #5C4308;
-  --tn-ok: #047857;
-  --tn-ok-soft: #ECFDF5;
-  --tn-warn: #92400E;
-  --tn-warn-soft: #FFFBEB;
-  --tn-danger: #991B1B;
-  --tn-danger-soft: #FEF2F2;
-  --tn-info: #1E40AF;
-  --tn-info-soft: #EFF6FF;
-  --tn-cta-bg: #0A0B0D;
-  --tn-cta-ink: #FFFFFF;
-  --tn-cta-hover: #27272A;
-  --tn-header-bg: #FFFFFF;
+  /* Editorial v3 Tantrh Brass/Gold Pillar Accent Hooks — nx.css owns Light/System/Dark, Morph, Density, Themes */
+  --nx-p-acc-l: #7D5E10;
+  --nx-p-acc-hi-l: #5C4308;
+  --nx-p-acc-ink-l: #FFFFFF;
+  --nx-p-acc-soft-l: #FAF5E4;
+  --nx-p-acc-d: #E7C968;
+  --nx-p-acc-hi-d: #F2DC8C;
+  --nx-p-acc-ink-d: #0A0B0D;
+  --nx-p-acc-soft-d: #26200D;
+
+  --tn-bg: var(--nx-bg);
+  --tn-band: var(--nx-band);
+  --tn-panel: var(--nx-panel);
+  --tn-elevated: var(--nx-elevated);
+  --tn-overlay: var(--nx-elevated);
+  --tn-ink: var(--nx-ink);
+  --tn-prose: var(--nx-prose);
+  --tn-muted: var(--nx-muted);
+  --tn-border: var(--nx-border);
+  --tn-border-mid: var(--nx-border-strong);
+  --tn-border-strong: var(--nx-border-strong);
+  --tn-accent: var(--nx-accent);
+  --tn-accent-hi: var(--nx-accent-hi);
+  --tn-accent-ink: var(--nx-accent-ink);
+  --tn-accent-soft: var(--nx-accent-soft);
+  --tn-focus: var(--nx-focus);
+  --tn-link: var(--nx-accent-hi);
+  --tn-link-hover: var(--nx-ink);
+  --tn-ok: var(--nx-ok);
+  --tn-ok-soft: var(--nx-ok-soft);
+  --tn-warn: var(--nx-warn);
+  --tn-warn-soft: var(--nx-warn-soft);
+  --tn-danger: var(--nx-danger);
+  --tn-danger-soft: var(--nx-danger-soft);
+  --tn-info: var(--nx-info);
+  --tn-info-soft: var(--nx-info-soft);
+  --tn-cta-bg: var(--nx-ink);
+  --tn-cta-ink: var(--nx-bg);
+  --tn-cta-hover: var(--nx-prose);
+  --tn-header-bg: var(--nx-header-bg);
 
   /* Geometry & flat elevation */
-  --tn-r-xs: 4px;
-  --tn-r-sm: 4px;
-  --tn-r-ctrl: 6px;
-  --tn-r-md: 6px;
-  --tn-r-lg: 6px;
-  --tn-r-pill: 4px;
-  --tn-shadow-md: none;
-  --tn-shadow-lg: none;
-  --tn-shadow-glow: none;
+  --tn-r-xs: var(--nx-r-xs);
+  --tn-r-sm: var(--nx-r-sm);
+  --tn-r-ctrl: var(--nx-r-ctrl);
+  --tn-r-md: var(--nx-r-md);
+  --tn-r-lg: var(--nx-r-lg);
+  --tn-r-pill: var(--nx-r-pill);
+  --tn-shadow-md: var(--nx-shadow-md);
+  --tn-shadow-lg: var(--nx-shadow-lg);
+  --tn-shadow-glow: var(--nx-shadow-glow);
 
   /* Strict 4px spacing rhythm */
   --tn-container-max: 1184px;
   --tn-container-px: 24px;
-
-  /* Shared nx v2 token bridge */
-  --nx-bg: var(--tn-bg);
-  --nx-band: var(--tn-band);
-  --nx-panel: var(--tn-panel);
-  --nx-elevated: var(--tn-elevated);
-  --nx-ink: var(--tn-ink);
-  --nx-prose: var(--tn-prose);
-  --nx-muted: var(--tn-muted);
-  --nx-border: var(--tn-border);
-  --nx-border-strong: var(--tn-border-strong);
-  --nx-accent: var(--tn-accent);
-  --nx-accent-hi: var(--tn-accent-hi);
-  --nx-accent-ink: var(--tn-accent-ink);
-  --nx-accent-soft: var(--tn-accent-soft);
-  --nx-ok: var(--tn-ok);
-  --nx-ok-soft: var(--tn-ok-soft);
-  --nx-warn: var(--tn-warn);
-  --nx-warn-soft: var(--tn-warn-soft);
-  --nx-danger: var(--tn-danger);
-  --nx-danger-soft: var(--tn-danger-soft);
-  --nx-info: var(--tn-info);
-  --nx-info-soft: var(--tn-info-soft);
-  --nx-focus: var(--tn-focus);
-  --nx-r-xs: 4px;
-  --nx-r-sm: 4px;
-  --nx-r-ctrl: 6px;
-  --nx-r-md: 6px;
-  --nx-r-lg: 6px;
-  --nx-r-pill: 4px;
-  --nx-shadow-md: none;
-  --nx-shadow-lg: none;
-  --nx-shadow-glow: none;
-  --nx-font-sans: var(--tn-font-sans);
-  --nx-font-mono: var(--tn-font-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --tn-bg: #0A0B0D;
-    --tn-band: #111317;
-    --tn-panel: #111317;
-    --tn-elevated: #181B20;
-    --tn-overlay: #1F2329;
-    --tn-ink: #F4F4F5;
-    --tn-prose: #D4D4D8;
-    --tn-muted: #A1A1AA;
-    --tn-border: #27272A;
-    --tn-border-mid: #3F3F46;
-    --tn-border-strong: #3F3F46;
-    --tn-accent: #E7C968;
-    --tn-accent-hi: #F2DC8C;
-    --tn-accent-ink: #0A0B0D;
-    --tn-accent-soft: #26200D;
-    --tn-focus: #E7C968;
-    --tn-link: #E7C968;
-    --tn-link-hover: #F2DC8C;
-    --tn-ok: #34D399;
-    --tn-ok-soft: #06281E;
-    --tn-warn: #FBBF24;
-    --tn-warn-soft: #271A06;
-    --tn-danger: #F87171;
-    --tn-danger-soft: #2B1111;
-    --tn-info: #60A5FA;
-    --tn-info-soft: #0E1F38;
-    --tn-cta-bg: #F4F4F5;
-    --tn-cta-ink: #0A0B0D;
-    --tn-cta-hover: #D4D4D8;
-    --tn-header-bg: #0A0B0D;
-  }
 }
 
 /* Base reset */
@@ -137,14 +75,6 @@ code, pre, kbd, samp { font-family: var(--tn-font-mono); }
 code { font-size: 0.875em; background: var(--tn-band); color: var(--tn-ink); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--tn-border); }
 pre { margin: 0; padding: 16px; overflow-x: auto; font-size: 0.8125rem; line-height: 1.55; background: var(--tn-band); color: var(--tn-ink); border-radius: 6px; border: 1px solid var(--tn-border); }
 pre code { padding: 0; border: 0; background: transparent; font-size: inherit; }
-
-/* OS polarity mark switching */
-.svg-light { display: inline-block; }
-.svg-dark { display: none; }
-@media (prefers-color-scheme: dark) {
-  .svg-light { display: none; }
-  .svg-dark { display: inline-block; }
-}
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .skip-link { position: fixed; left: -9999px; top: 8px; z-index: 200; background: var(--tn-cta-bg); color: var(--tn-cta-ink); padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.875rem; }

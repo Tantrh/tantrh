@@ -5,12 +5,12 @@ version = 4
 [[package]]
 name = "pn-core"
 version = "0.0.1"
-source = "git+https://github.com/Tantrh/prangri?rev=659d572486eb7e3cd283165f4af6090e01949ff5#659d572486eb7e3cd283165f4af6090e01949ff5"
+source = "git+https://github.com/Tantrh/prangri?rev=b47c557b3269bcb9a32c588e7005061107eb6d40#b47c557b3269bcb9a32c588e7005061107eb6d40"
 
 [[package]]
 name = "pn-layout"
 version = "0.0.1"
-source = "git+https://github.com/Tantrh/prangri?rev=659d572486eb7e3cd283165f4af6090e01949ff5#659d572486eb7e3cd283165f4af6090e01949ff5"
+source = "git+https://github.com/Tantrh/prangri?rev=b47c557b3269bcb9a32c588e7005061107eb6d40#b47c557b3269bcb9a32c588e7005061107eb6d40"
 dependencies = [
  "pn-core",
 ]
@@ -18,7 +18,7 @@ dependencies = [
 [[package]]
 name = "pn-render"
 version = "0.0.1"
-source = "git+https://github.com/Tantrh/prangri?rev=659d572486eb7e3cd283165f4af6090e01949ff5#659d572486eb7e3cd283165f4af6090e01949ff5"
+source = "git+https://github.com/Tantrh/prangri?rev=b47c557b3269bcb9a32c588e7005061107eb6d40#b47c557b3269bcb9a32c588e7005061107eb6d40"
 dependencies = [
  "pn-core",
  "pn-sbc",
@@ -27,12 +27,12 @@ dependencies = [
 [[package]]
 name = "pn-sbc"
 version = "0.0.1"
-source = "git+https://github.com/Tantrh/prangri?rev=659d572486eb7e3cd283165f4af6090e01949ff5#659d572486eb7e3cd283165f4af6090e01949ff5"
+source = "git+https://github.com/Tantrh/prangri?rev=b47c557b3269bcb9a32c588e7005061107eb6d40#b47c557b3269bcb9a32c588e7005061107eb6d40"
 
 [[package]]
 name = "pn-web"
 version = "0.0.1"
-source = "git+https://github.com/Tantrh/prangri?rev=659d572486eb7e3cd283165f4af6090e01949ff5#659d572486eb7e3cd283165f4af6090e01949ff5"
+source = "git+https://github.com/Tantrh/prangri?rev=b47c557b3269bcb9a32c588e7005061107eb6d40#b47c557b3269bcb9a32c588e7005061107eb6d40"
 dependencies = [
  "pn-core",
  "pn-layout",
