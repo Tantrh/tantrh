@@ -1,0 +1,5 @@
+schema_version: 1
+exempt_prefixes: ["srx", "srx-brand", "srx-docgen", "srx-font"]
+zone2_banned: ["sharbh vyuha", "trika", "dakshinacara", "vamacara"]
+rust_brand_banned: ["pure-rust", "pure rust", "rust tools", "rust ade", "rust agentic", "built in rust"]
+legacy_urls: ["github.com/sharbhdev", "sharbhdev.github.io"]

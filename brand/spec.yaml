@@ -1,0 +1,50 @@
+schema_version: 2
+pillar: tantrh
+zone: zone1
+zone1_denylist: brand/zone1-denylist.yaml
+theme_file: brand/tokens.toml
+theme_section: "[anchors.dark]"
+rim_rgb: [212, 175, 55]
+artwork_stops: ["#F6E27A", "#B8901E", "#E5E7EB", "#8A6A10"]
+cut_contour: "#EC008C"
+master:
+  path: brand/masters/foundry-subject.png
+  min_width: 2560
+  focal_rect: [0.14, 0.14, 0.72, 0.72]
+  target_fill_ratio: [0.58, 0.84]
+  icon_fill_ratio: [0.62, 0.84]
+  max_centroid_offset: 0.04
+plates:
+  emblem_full: brand/plates/emblem-full.svg
+  emblem_mono: brand/plates/emblem-mono.svg
+  lockup_dark: brand/plates/lockup-dark.svg
+  lockup_light: brand/plates/lockup-light.svg
+  trinity_lockup_dark: null
+  trinity_lockup_light: null
+  lockup_overlay_png: brand/plates/lockup-overlay.png
+  trinity_overlay_png: null
+svg_outputs:
+  - { plate: emblem_full, out: brand/assets/mark.svg, variant: dark }
+  - { plate: emblem_full, out: brand/assets/mark-light.svg, variant: light }
+  - { plate: emblem_mono, out: brand/assets/mono.svg, variant: mono }
+  - { plate: lockup_dark, out: brand/assets/lockup-dark.svg, variant: dark }
+  - { plate: lockup_light, out: brand/assets/lockup-light.svg, variant: light }
+  - { plate: emblem_mono, out: brand/print/mark-dark.svg, variant: print_dark }
+  - { plate: emblem_mono, out: brand/print/mark-light.svg, variant: print_light }
+  - { plate: emblem_mono, out: brand/print/sticker-diecut.svg, variant: print_sticker }
+curated: []
+delegated:
+  - { path: brand/tokens.toml, owner: tantrh }
+  - { glob: "brand/**/*.md", owner: docs }
+mirrors:
+  - { source: brand/assets/apple-touch-icon.png, target: site/assets/apple-touch-icon.png }
+  - { source: brand/assets/favicon-32x32.png, target: site/assets/favicon-32x32.png }
+  - { source: brand/assets/favicon.ico, target: site/favicon.ico }
+  - { source: brand/assets/foundry-hero.jpg, target: site/assets/foundry-hero.jpg }
+  - { source: brand/assets/icon.jpg, target: site/assets/icon.jpg }
+  - { source: brand/assets/mark-light.svg, target: site/assets/mark-light.svg }
+  - { source: brand/assets/mark.svg, target: site/assets/mark.svg }
+  - { source: brand/assets/social-preview.png, target: site/assets/social-preview.png }
+  - { source: brand/print/mark-dark.svg, target: site/assets/print/mark-dark.svg }
+  - { source: brand/print/mark-light.svg, target: site/assets/print/mark-light.svg }
+  - { source: brand/social/og-foundry-1200x630.jpg, target: site/assets/og-foundry-1200x630.jpg }

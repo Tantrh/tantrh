@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Tantrh geometric mark">
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="#181A22" stroke="#D4AF37" stroke-width="3" data-slot="bg_canvas" />
+  <path d="M62 62 H194 L182 86 H142 V140 L128 156 L114 140 V86 H74 Z" fill="#F8FAFC" data-slot="fg_primary" />
+  <path d="M70 140 L82 128 L128 174 L128 198 Z" fill="#F6E27A" data-slot="stop_0" />
+  <path d="M186 140 L174 128 L128 174 L128 198 Z" fill="#B8901E" data-slot="stop_1" />
+</svg>

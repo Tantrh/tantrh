@@ -1,11 +1,18 @@
-# Tantrh Brand Token Manifest (schema_version = 1).
+# Tantrh Brand Token Manifest (schema_version = 2).
 
 [meta]
-schema_version = 1
+schema_version = 2
 version = "0.0.1"
 pillar = "tantrh"
 code = "tn"
 zone = "zone-1"
+
+[anchors.dark]
+bg_recessed = "#0B0C10"
+bg_canvas = "#181A22"
+fg_primary = "#F8FAFC"
+fg_muted = "#94A3B8"
+accent_primary = "#D4AF37"
 
 [emblem]
 obsidian_void = "#0B0C10"
