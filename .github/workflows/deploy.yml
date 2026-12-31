@@ -76,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(.srx-brand-bin/srx-brand --print-commit)" = "${{ steps.brand-pin.outputs.tool_commit }}"
-          .srx-brand-bin/srx-brand check --allow-untracked --repo .
+          .srx-brand-bin/srx-brand check --strict --repo .
           cmp -s brand/assets/favicon.ico site/favicon.ico
           cmp -s brand/assets/favicon-32x32.png site/assets/favicon-32x32.png
           cmp -s brand/assets/apple-touch-icon.png site/assets/apple-touch-icon.png
