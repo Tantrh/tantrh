@@ -20,16 +20,16 @@ The Tantrh emblem represents the parent systems lab behind `Sharbh`, `Shulni`, `
 <!-- srx:brand:start:inventory_assets -->
 | Path | Size | Bytes | SHA-256 |
 | :--- | :--- | ---: | :--- |
-| `brand/assets/apple-touch-icon.png` | 180x180 | 20034 | `92062aac7c0e` |
-| `brand/assets/favicon-32x32.png` | 32x32 | 1662 | `cfeb879ed43b` |
-| `brand/assets/favicon.ico` | 32x32 | 1684 | `f6a802f1b57c` |
-| `brand/assets/foundry-hero.jpg` | 1344x756 | 54868 | `a48a7c84e566` |
-| `brand/assets/icon.jpg` | 512x512 | 25537 | `f9d4a5582a75` |
-| `brand/assets/lockup-dark.svg` | vector | 19302 | `1d023fd86dda` |
-| `brand/assets/lockup-light.svg` | vector | 19303 | `c1056b26c576` |
+| `brand/assets/apple-touch-icon.png` | 180x180 | 20212 | `ddcebef1915a` |
+| `brand/assets/favicon-32x32.png` | 32x32 | 1659 | `9d81eff7b3f8` |
+| `brand/assets/favicon.ico` | 32x32 | 1681 | `10132f311083` |
+| `brand/assets/foundry-hero.jpg` | 1344x756 | 55295 | `af69ddc03d41` |
+| `brand/assets/icon.jpg` | 512x512 | 25743 | `bbf72db89da4` |
+| `brand/assets/lockup-dark.svg` | vector | 18509 | `2fd2fc0d8265` |
+| `brand/assets/lockup-light.svg` | vector | 18510 | `2a2fd56d7ee8` |
 | `brand/assets/mark-light.svg` | vector | 470 | `a7d984884ad0` |
 | `brand/assets/mark.svg` | vector | 470 | `78ac6ebb3fb1` |
 | `brand/assets/mono.svg` | vector | 321 | `5c39d270c07e` |
-| `brand/assets/social-banner.jpg` | 1200x630 | 59208 | `dcf7996617f9` |
-| `brand/assets/social-preview.png` | 1280x640 | 241025 | `390ab25ae9b8` |
+| `brand/assets/social-banner.jpg` | 1200x630 | 56500 | `ac14604b4c11` |
+| `brand/assets/social-preview.png` | 1280x640 | 117753 | `2e5878a4cbbf` |
 <!-- srx:brand:end:inventory_assets -->
