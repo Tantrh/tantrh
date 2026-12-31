@@ -24,8 +24,8 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/site.css?v=b1f6893e566c">
-<link rel="stylesheet" href="/assets/nx.css?v=b16597d22c6a">
+<link rel="stylesheet" href="/assets/site.css?v=d662e7403eef">
+<link rel="stylesheet" href="/assets/nx.css?v=341095fba1f2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://tantrh.com/#org","name":"Tantrh","url":"https://tantrh.com/","email":"hello@tantrh.com","logo":{"@type":"ImageObject","url":"https://tantrh.com/assets/print/mark-dark.svg"},"sameAs":["https://github.com/Tantrh","https://www.linkedin.com/company/tantrh","https://sharbh.dev/","https://shulni.dev/","https://prangri.dev/","https://mandrh.dev/"]},{"@type":"WebSite","@id":"https://tantrh.com/#website","url":"https://tantrh.com/","name":"Tantrh","publisher":{"@id":"https://tantrh.com/#org"}}]}</script>
 </head>
 <body class="page-home">
@@ -111,24 +111,24 @@
 </div>
 <div class="container">
 <div class="ed-stage" role="region" aria-label="Tantrh four-pillar platform overview">
-<input class="nx-sr-in" type="radio" name="ed-st" id="ed-st-1" checked>
-<input class="nx-sr-in" type="radio" name="ed-st" id="ed-st-2">
-<input class="nx-sr-in" type="radio" name="ed-st" id="ed-st-3">
-<input class="nx-sr-in" type="radio" name="ed-st" id="ed-st-4">
+<input class="nx-sr-in ed-st-1" type="radio" name="ed-stage" id="ed-st-1" checked>
+<input class="nx-sr-in ed-st-2" type="radio" name="ed-stage" id="ed-st-2">
+<input class="nx-sr-in ed-st-3" type="radio" name="ed-stage" id="ed-st-3">
+<input class="nx-sr-in ed-st-4" type="radio" name="ed-stage" id="ed-st-4">
 <div class="ed-stage-bar"><div class="ed-stage-tabs" role="group">
-<label class="ed-stage-tab" for="ed-st-1">Sharbh ADE</label>
-<label class="ed-stage-tab" for="ed-st-2">Shulni Language</label>
-<label class="ed-stage-tab" for="ed-st-3">Prangri UI</label>
-<label class="ed-stage-tab" for="ed-st-4">Mandrh OS</label>
+<label class="ed-stage-tab ed-st-l1" for="ed-st-1">Sharbh ADE</label>
+<label class="ed-stage-tab ed-st-l2" for="ed-st-2">Shulni Language</label>
+<label class="ed-stage-tab ed-st-l3" for="ed-st-3">Prangri UI</label>
+<label class="ed-stage-tab ed-st-l4" for="ed-st-4">Mandrh OS</label>
 </div><span class="ed-stage-tag">4 Pillars &middot; 0 B JS</span></div>
-<div class="ed-stage-pane ed-stage-pane--1"><div class="ed-stage-info"><h3>Local-first agent containment</h3><p>One native daemon serves CLI, TUI, Desktop, Web, Mobile, and TV with fail-closed Cedar policies, OS sandboxing, and atomic rollback.</p><div class="ed-stage-links"><a href="https://sharbh.dev/" rel="noopener noreferrer">Open sharbh.dev</a></div></div><pre class="ed-stage-code"><code>srx-policy: DENY read .env
+<div class="ed-stage-pane ed-st-p1"><div class="ed-stage-copy"><h3>Local-first agent containment</h3><p>One native daemon serves CLI, TUI, Desktop, Web, Mobile, and TV with fail-closed Cedar policies, OS sandboxing, and atomic rollback.</p><div class="ed-stage-links"><a href="https://sharbh.dev/" rel="noopener noreferrer">Open sharbh.dev</a></div></div><pre class="ed-stage-code"><code>srx-policy: DENY read .env
 srx-sandbox: Landlock / Seatbelt / AppContainer
 0 B leaked &middot; /undo restored</code></pre></div>
-<div class="ed-stage-pane ed-stage-pane--2"><div class="ed-stage-info"><h3>Explicit effects and lexical arenas</h3><p>Independent language track compiling bounded-arena code to strict ISO C11 and WASI 0.3 with zero hidden I/O and zero garbage collection.</p><div class="ed-stage-links"><a href="https://shulni.dev/" rel="noopener noreferrer">Open shulni.dev</a></div></div><pre class="ed-stage-code"><code>fn fetch(url: Str) ! {Io, Alloc} -&gt; Bytes
+<div class="ed-stage-pane ed-st-p2"><div class="ed-stage-copy"><h3>Explicit effects and lexical arenas</h3><p>Independent language track compiling bounded-arena code to strict ISO C11 and WASI 0.3 with zero hidden I/O and zero garbage collection.</p><div class="ed-stage-links"><a href="https://shulni.dev/" rel="noopener noreferrer">Open shulni.dev</a></div></div><pre class="ed-stage-code"><code>fn fetch(url: Str) ! {Io, Alloc} -&gt; Bytes
 // -std=c11 -Werror &middot; WASI 0.3 dual target</code></pre></div>
-<div class="ed-stage-pane ed-stage-pane--3"><div class="ed-stage-info"><h3>Hardware-adaptive rendering</h3><p>Independent UI toolkit scaling from F0 wireframe terminals on 512 MiB SBCs to F5 optical glass using one shared stylesheet.</p><div class="ed-stage-links"><a href="https://prangri.dev/" rel="noopener noreferrer">Open prangri.dev</a></div></div><pre class="ed-stage-code"><code>Auto tier: CSS media queries (0 B JS)
+<div class="ed-stage-pane ed-st-p3"><div class="ed-stage-copy"><h3>Hardware-adaptive rendering</h3><p>Independent UI toolkit scaling from F0 wireframe terminals on 512 MiB SBCs to F5 optical glass using one shared stylesheet.</p><div class="ed-stage-links"><a href="https://prangri.dev/" rel="noopener noreferrer">Open prangri.dev</a></div></div><pre class="ed-stage-code"><code>Auto tier: CSS media queries (0 B JS)
 F0..F5 &middot; Light/System/Dark &middot; 12 themes</code></pre></div>
-<div class="ed-stage-pane ed-stage-pane--4"><div class="ed-stage-info"><h3>Attested microVM compartments</h3><p>Independent OS substrate isolating agent actions inside speculative copy-on-write forks with a 12-op capability ABI and zero ambient SSH.</p><div class="ed-stage-links"><a href="https://mandrh.dev/" rel="noopener noreferrer">Open mandrh.dev</a></div></div><pre class="ed-stage-code"><code>uki_boot: dm-verity OK &middot; quote bound
+<div class="ed-stage-pane ed-st-p4"><div class="ed-stage-copy"><h3>Attested microVM compartments</h3><p>Independent OS substrate isolating agent actions inside speculative copy-on-write forks with a 12-op capability ABI and zero ambient SSH.</p><div class="ed-stage-links"><a href="https://mandrh.dev/" rel="noopener noreferrer">Open mandrh.dev</a></div></div><pre class="ed-stage-code"><code>uki_boot: dm-verity OK &middot; quote bound
 12-op ABI &middot; 0 SSH ambient shells</code></pre></div>
 </div>
 </div>

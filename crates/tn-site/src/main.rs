@@ -3774,12 +3774,19 @@ mod tests {
         let nx_sha = hex_lower(&sha256(pn_web::NX_COMPONENTS_CSS.as_bytes()));
         assert_eq!(
             nx_sha,
-            "b16597d22c6ad494c027c5fd4a220062a69aec465b20cc5bf6fbc7183c253a53"
+            "341095fba1f2b8b85c35266bb3ace7ca048c5381bbb30c7b749f445f879df3ec"
         );
         assert!(
             parity.contains(&format!("nx_css_sha256: \"{nx_sha}\"")),
             "site-parity.yaml nx_css_sha256 mismatch; expected {nx_sha}"
         );
+        let home_html =
+            fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site/index.html"))
+                .unwrap_or_else(|e| panic!("read site/index.html: {e}"));
+        assert!(home_html.contains("class=\"nx-sr-in ed-st-1\""));
+        assert!(home_html.contains("class=\"ed-stage-tab ed-st-l1\""));
+        assert!(home_html.contains("class=\"ed-stage-pane ed-st-p1\""));
+        assert!(home_html.contains("class=\"ed-stage-copy\""));
     }
 
     fn write_minimal_parity_site(
@@ -3828,7 +3835,7 @@ mod tests {
         assert_eq!(spec.schema_version, 1);
         assert_eq!(
             spec.nx_css_sha256,
-            "b16597d22c6ad494c027c5fd4a220062a69aec465b20cc5bf6fbc7183c253a53"
+            "341095fba1f2b8b85c35266bb3ace7ca048c5381bbb30c7b749f445f879df3ec"
         );
         assert_eq!(spec.site_css_gzip_cap_bytes, 20_480);
         assert_eq!(spec.nx_css_gzip_cap_bytes, 10_240);

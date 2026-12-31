@@ -6,11 +6,17 @@
   --tn-font-sans: "SF Pro Text", "SF Pro Display", "Segoe UI Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --tn-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Editorial v3 Tantrh Brass/Gold Pillar Accent Hooks — nx.css owns Light/System/Dark, Morph, Density, Themes */
+  /* Editorial v3.1 Tantrh Sovereign Brass/Gold Pillar Hooks */
+  --nx-p-bg-l: #FFFFFF;
+  --nx-p-band-l: #FAF8F2;
   --nx-p-acc-l: #7D5E10;
   --nx-p-acc-hi-l: #5C4308;
   --nx-p-acc-ink-l: #FFFFFF;
   --nx-p-acc-soft-l: #FAF5E4;
+  --nx-p-bg-d: #0B0A08;
+  --nx-p-band-d: #14120E;
+  --nx-p-panel-d: #191610;
+  --nx-p-elev-d: #221E16;
   --nx-p-acc-d: #E7C968;
   --nx-p-acc-hi-d: #F2DC8C;
   --nx-p-acc-ink-d: #0A0B0D;
@@ -121,23 +127,23 @@ p { margin: 0 0 16px; max-width: 68ch; }
 .lead { font-size: 1.0625rem; line-height: 1.6; color: var(--tn-muted); max-width: 60ch; }
 .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-family: var(--tn-font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tn-accent); margin-bottom: 12px; }
 
-/* Buttons (strict 4-6px radii) */
+/* Buttons (pill geometry driven by nx.css v3.1) */
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--tn-border-strong); background: var(--tn-bg); color: var(--tn-ink); font-family: var(--tn-font-sans); font-size: 0.875rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px; border-radius: var(--nx-r-pill); border: 1px solid var(--tn-border-strong); background: var(--tn-bg); color: var(--tn-ink); font-family: var(--tn-font-sans); font-size: 0.875rem; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn:hover { background: var(--tn-band); color: var(--tn-ink); text-decoration: none; border-color: var(--tn-ink); }
-.btn-primary { background: var(--tn-cta-bg); color: var(--tn-cta-ink); border-color: var(--tn-cta-bg); }
-.btn-primary:hover { background: var(--tn-cta-hover); border-color: var(--tn-cta-hover); color: var(--tn-cta-ink); }
+.btn-primary { background: var(--nx-accent); color: var(--nx-accent-ink); border-color: var(--nx-accent); font-weight: 600; }
+.btn-primary:hover { background: var(--nx-accent-hi); border-color: var(--nx-accent-hi); color: var(--nx-accent-ink); }
 
-/* Architectural Chips (4px) */
-.status-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--tn-border); background: var(--tn-band); color: var(--tn-ink); font-family: var(--tn-font-mono); font-size: 0.75rem; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+/* Architectural Chips */
+.status-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 2px 9px; border-radius: var(--nx-r-pill); border: 1px solid var(--tn-border); background: var(--tn-band); color: var(--tn-ink); font-family: var(--tn-font-mono); font-size: 0.75rem; font-weight: 500; line-height: 1.4; white-space: nowrap; }
 .status-pill--ok { border-color: var(--tn-ok); color: var(--tn-ok); background: var(--tn-ok-soft); }
 .status-pill--warn { border-color: var(--tn-warn); color: var(--tn-warn); background: var(--tn-warn-soft); }
 .status-pill--accent { border-color: var(--tn-accent); color: var(--tn-accent); background: var(--tn-accent-soft); }
 
-/* Homepage Architectural Editorial Bands (6 bands, 1px hairline dividers) */
-.home-band { padding: 64px 0; border-bottom: 1px solid var(--tn-border); }
+/* Homepage Architectural Editorial Bands (6 bands, density driven by --nx-band-py) */
+.home-band { padding-block: var(--nx-band-py); border-bottom: 1px solid var(--tn-border); }
 .home-band:last-child { border-bottom: 0; }
-.hero-band { padding: 48px 0 64px; }
+.hero-band { padding-block: var(--nx-band-py); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
 .hero-copy h1 { margin-bottom: 16px; }
 .hero-copy .lead { margin-bottom: 0; }
@@ -162,15 +168,15 @@ p { margin: 0 0 16px; max-width: 68ch; }
 .section-head p { margin: 8px 0 0; }
 
 /* Collapsed 1px hairline grids */
-.hairline-grid { display: grid; gap: 1px; background: var(--tn-border); border: 1px solid var(--tn-border); border-radius: 6px; overflow: hidden; }
+.hairline-grid { display: grid; gap: 1px; background: var(--tn-border); border: 1px solid var(--tn-border); border-radius: var(--nx-r-md); overflow: hidden; }
 .hairline-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hairline-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hairline-cell { background: var(--tn-bg); padding: 24px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hairline-cell { background: var(--tn-panel); padding: var(--nx-pad-card); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .hairline-cell p { margin: 0; font-size: 0.9375rem; color: var(--tn-muted); }
 .cell-links { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 16px; font-family: var(--tn-font-mono); font-size: 0.75rem; font-weight: 500; }
 
 /* Receipt strip */
-.receipt-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--tn-border); border: 1px solid var(--tn-border); border-radius: 6px; overflow: hidden; }
+.receipt-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--tn-border); border: 1px solid var(--tn-border); border-radius: var(--nx-r-md); overflow: hidden; }
 .receipt-item { background: var(--tn-band); padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; color: var(--tn-ink); text-decoration: none; }
 .receipt-item:hover { background: var(--tn-elevated); text-decoration: none; color: var(--tn-ink); }
 .receipt-val { font-family: var(--tn-font-mono); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tn-ink); }
