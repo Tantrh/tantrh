@@ -197,6 +197,7 @@ p { margin: 0 0 16px; max-width: 68ch; }
 .card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--tn-border); border-radius: 6px; background: var(--tn-bg); color: var(--tn-prose); min-width: 0; }
 .card--flagship { border-color: var(--tn-accent); }
 .card p { margin: 0; font-size: 0.9375rem; }
+.card code { white-space: nowrap; }
 .card-meta { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 16px; font-family: var(--tn-font-mono); font-size: 0.75rem; }
 .notice { border-left: 4px solid var(--tn-accent); padding: 12px 16px; margin: 16px 0; background: var(--tn-band); border-top: 1px solid var(--tn-border); border-right: 1px solid var(--tn-border); border-bottom: 1px solid var(--tn-border); border-radius: 0 6px 6px 0; font-size: 0.9375rem; color: var(--tn-prose); }
 .list-clean { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 0.9375rem; }
