@@ -7,8 +7,10 @@
 
 Solid-fill SVG vector masters for stickers and print runs.
 
-| File | Purpose |
-| :--- | :--- |
-| `mark-dark.svg` | Silver and gold mark on dark backgrounds. |
-| `mark-light.svg` | Obsidian and gold mark on light backgrounds. |
-| `sticker-diecut.svg` | Die-cut sticker with bleed and magenta cut contour. |
+<!-- srx:brand:start:inventory_print -->
+| Path | Bytes | SHA-256 |
+| :--- | ---: | :--- |
+| `brand/print/mark-dark.svg` | 323 | `507ccff6e725` |
+| `brand/print/mark-light.svg` | 324 | `6048d6e062be` |
+| `brand/print/sticker-diecut.svg` | 592 | `a02cb48b9f7b` |
+<!-- srx:brand:end:inventory_print -->

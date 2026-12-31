@@ -5,10 +5,12 @@
 * **Status:** Active
 * **Standard:** ASD-STE100 Issue 9
 
-`srx-brand sync --pillar tantrh` emits these text-free wallpapers from `brand/assets/foundry-hero.jpg`.
+`srx-brand sync` emits these text-free wallpapers from `brand/masters/foundry-subject.png`.
 
-| File | Device | Resolution |
-| :--- | :--- | :--- |
-| `desktop-tantrh-foundry-2560x1440.jpg` | Desktop | `2560x1440` |
-| `ultrawide-tantrh-foundry-3440x1440.jpg` | Ultrawide | `3440x1440` |
-| `mobile-tantrh-foundry-1290x2796.jpg` | Mobile | `1290x2796` |
+<!-- srx:brand:start:inventory_wallpapers -->
+| Path | Class | Size | Bytes |
+| :--- | :--- | :--- | ---: |
+| `brand/wallpapers/desktop-tantrh-foundry-2560x1440.jpg` | generated | 2560x1440 | 162567 |
+| `brand/wallpapers/mobile-tantrh-foundry-1290x2796.jpg` | generated | 1290x2796 | 152194 |
+| `brand/wallpapers/ultrawide-tantrh-foundry-3440x1440.jpg` | generated | 3440x1440 | 198349 |
+<!-- srx:brand:end:inventory_wallpapers -->

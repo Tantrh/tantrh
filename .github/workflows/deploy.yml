@@ -23,21 +23,60 @@ jobs:
       - run: cargo clippy --manifest-path crates/tn-site/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --manifest-path crates/tn-site/Cargo.toml
       - run: cargo run --manifest-path crates/tn-site/Cargo.toml -- check
-      - name: Checkout Sharbh font and brand tools (sparse)
+      - name: Checkout font and icon tools (sparse)
         if: github.event_name != 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: Tantrh/sharbh
           ref: main
           path: .sharbh-fonts
+          persist-credentials: false
           sparse-checkout: |
             tools/srx-font
-            tools/srx-brand
             crates/srx-icons
+      - name: Read pinned brand tool commit
+        id: brand-pin
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin="$(awk '/^tool_commit:/ { gsub(/["'\''[:space:]]/, "", $2); print $2; exit }' brand/manifest.yaml)"
+          echo "$pin" | grep -Eq '^[0-9a-f]{40}$'
+          echo "tool_commit=${pin}" >> "$GITHUB_OUTPUT"
+      - name: Restore cached brand verifier binary
+        id: brand-cache
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .srx-brand-bin
+          key: srx-brand-${{ steps.brand-pin.outputs.tool_commit }}-${{ runner.os }}
+      - name: Checkout pinned brand verifier source
+        if: github.event_name != 'pull_request' && steps.brand-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: Tantrh/sharbh
+          ref: ${{ steps.brand-pin.outputs.tool_commit }}
+          path: .srx-brand-src
+          persist-credentials: false
+          sparse-checkout: |
+            tools/srx-brand
+      - name: Build pinned brand verifier binary
+        if: github.event_name != 'pull_request' && steps.brand-cache.outputs.cache-hit != 'true'
+        shell: bash
+        env:
+          SRX_BRAND_COMMIT: ${{ steps.brand-pin.outputs.tool_commit }}
+        run: |
+          set -euo pipefail
+          cargo build --release --manifest-path .srx-brand-src/tools/srx-brand/Cargo.toml
+          mkdir -p .srx-brand-bin
+          cp .srx-brand-src/tools/srx-brand/target/release/srx-brand .srx-brand-bin/srx-brand
       - name: Verify Tantrh brand manifest and site asset parity
         if: github.event_name != 'pull_request'
+        shell: bash
         run: |
-          cargo run --release --manifest-path .sharbh-fonts/tools/srx-brand/Cargo.toml -- check --pillar tantrh --repo .
+          set -euo pipefail
+          test "$(.srx-brand-bin/srx-brand --print-commit)" = "${{ steps.brand-pin.outputs.tool_commit }}"
+          .srx-brand-bin/srx-brand check --allow-untracked --repo .
           cmp -s brand/assets/favicon.ico site/favicon.ico
           cmp -s brand/assets/favicon-32x32.png site/assets/favicon-32x32.png
           cmp -s brand/assets/apple-touch-icon.png site/assets/apple-touch-icon.png

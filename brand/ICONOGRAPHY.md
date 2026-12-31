@@ -14,3 +14,22 @@ The Tantrh emblem represents the parent systems lab behind `Sharbh`, `Shulni`, `
   * `brand/assets/mono.svg` (`256×256`) — Monochrome `currentColor` mark.
   * `brand/assets/lockup-dark.svg` (`520×128`) and `brand/assets/lockup-light.svg` (`520×128`) — Horizontal `Tantrh` lockups.
 * **Print masters:** `brand/print/mark-dark.svg`, `brand/print/mark-light.svg`, and `brand/print/sticker-diecut.svg`.
+
+## Generated Assets
+
+<!-- srx:brand:start:inventory_assets -->
+| Path | Size | Bytes | SHA-256 |
+| :--- | :--- | ---: | :--- |
+| `brand/assets/apple-touch-icon.png` | 180x180 | 20034 | `92062aac7c0e` |
+| `brand/assets/favicon-32x32.png` | 32x32 | 1662 | `cfeb879ed43b` |
+| `brand/assets/favicon.ico` | 32x32 | 1684 | `f6a802f1b57c` |
+| `brand/assets/foundry-hero.jpg` | 1344x756 | 54868 | `a48a7c84e566` |
+| `brand/assets/icon.jpg` | 512x512 | 25537 | `f9d4a5582a75` |
+| `brand/assets/lockup-dark.svg` | vector | 19302 | `1d023fd86dda` |
+| `brand/assets/lockup-light.svg` | vector | 19303 | `c1056b26c576` |
+| `brand/assets/mark-light.svg` | vector | 470 | `a7d984884ad0` |
+| `brand/assets/mark.svg` | vector | 470 | `78ac6ebb3fb1` |
+| `brand/assets/mono.svg` | vector | 321 | `5c39d270c07e` |
+| `brand/assets/social-banner.jpg` | 1200x630 | 59208 | `dcf7996617f9` |
+| `brand/assets/social-preview.png` | 1280x640 | 241025 | `390ab25ae9b8` |
+<!-- srx:brand:end:inventory_assets -->

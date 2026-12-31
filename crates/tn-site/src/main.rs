@@ -371,17 +371,6 @@ fn crc32(data: &[u8]) -> u32 {
     !crc
 }
 
-fn adler32(data: &[u8]) -> u32 {
-    const MOD: u32 = 65_521;
-    let mut a: u32 = 1;
-    let mut b: u32 = 0;
-    for &byte in data {
-        a = (a + u32::from(byte)) % MOD;
-        b = (b + a) % MOD;
-    }
-    (b << 16) | a
-}
-
 // RFC 1951 Section 3.2.5 length and distance base tables.
 const DEFLATE_LEN_BASE: [u16; 29] = [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131,
@@ -606,299 +595,6 @@ fn gzip_deterministic(data: &[u8]) -> Vec<u8> {
     out.extend_from_slice(&crc32(data).to_le_bytes());
     out.extend_from_slice(&(data.len() as u32).to_le_bytes());
     out
-}
-
-fn push_png_chunk(out: &mut Vec<u8>, tag: &[u8; 4], data: &[u8]) {
-    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
-    out.extend_from_slice(tag);
-    out.extend_from_slice(data);
-    let mut crc_buf = Vec::with_capacity(4 + data.len());
-    crc_buf.extend_from_slice(tag);
-    crc_buf.extend_from_slice(data);
-    out.extend_from_slice(&crc32(&crc_buf).to_be_bytes());
-}
-
-fn encode_png_rgba(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
-    let stride = (width as usize) * 4;
-    let mut raw = Vec::with_capacity((stride + 1) * height as usize);
-    for y in 0..height as usize {
-        raw.push(0);
-        raw.extend_from_slice(&rgba[y * stride..(y + 1) * stride]);
-    }
-    let mut zlib = Vec::with_capacity(raw.len() + 6 + (raw.len() / 65_535 + 1) * 5);
-    zlib.extend_from_slice(&[0x78, 0x01]);
-    let mut offset = 0usize;
-    while offset < raw.len() {
-        let end = (offset + 65_535).min(raw.len());
-        let block = &raw[offset..end];
-        let is_last = if end == raw.len() { 1u8 } else { 0u8 };
-        let len = block.len() as u16;
-        zlib.push(is_last);
-        zlib.extend_from_slice(&len.to_le_bytes());
-        zlib.extend_from_slice(&(!len).to_le_bytes());
-        zlib.extend_from_slice(block);
-        offset = end;
-    }
-    zlib.extend_from_slice(&adler32(&raw).to_be_bytes());
-
-    let mut out = Vec::with_capacity(zlib.len() + 64);
-    out.extend_from_slice(&PNG_MAGIC);
-    let mut ihdr = Vec::with_capacity(13);
-    ihdr.extend_from_slice(&width.to_be_bytes());
-    ihdr.extend_from_slice(&height.to_be_bytes());
-    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]);
-    push_png_chunk(&mut out, b"IHDR", &ihdr);
-    push_png_chunk(&mut out, b"IDAT", &zlib);
-    push_png_chunk(&mut out, b"IEND", &[]);
-    out
-}
-
-fn encode_ico_png(png_32: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(22 + png_32.len());
-    out.extend_from_slice(&[0, 0, 1, 0, 1, 0]);
-    out.extend_from_slice(&[32, 32, 0, 0]);
-    out.extend_from_slice(&1u16.to_le_bytes());
-    out.extend_from_slice(&32u16.to_le_bytes());
-    out.extend_from_slice(&(png_32.len() as u32).to_le_bytes());
-    out.extend_from_slice(&22u32.to_le_bytes());
-    out.extend_from_slice(png_32);
-    out
-}
-
-fn dist_to_segment(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
-    let abx = bx - ax;
-    let aby = by - ay;
-    let denom = abx * abx + aby * aby;
-    let t = if denom <= f32::EPSILON {
-        0.0
-    } else {
-        (((px - ax) * abx + (py - ay) * aby) / denom).clamp(0.0, 1.0)
-    };
-    let dx = px - (ax + t * abx);
-    let dy = py - (ay + t * aby);
-    (dx * dx + dy * dy).sqrt()
-}
-
-fn rounded_rect_sdf(px: f32, py: f32, half: f32, radius: f32) -> f32 {
-    let qx = (px - 128.0).abs() - (half - radius);
-    let qy = (py - 128.0).abs() - (half - radius);
-    let ox = qx.max(0.0);
-    let oy = qy.max(0.0);
-    (ox * ox + oy * oy).sqrt() + qx.max(qy).min(0.0) - radius
-}
-
-fn lerp_u8(a: u8, b: u8, t: f32) -> u8 {
-    let t = t.clamp(0.0, 1.0);
-    (a as f32 + (b as f32 - a as f32) * t)
-        .round()
-        .clamp(0.0, 255.0) as u8
-}
-
-fn lerp_rgb(a: [u8; 3], b: [u8; 3], t: f32) -> [u8; 3] {
-    [
-        lerp_u8(a[0], b[0], t),
-        lerp_u8(a[1], b[1], t),
-        lerp_u8(a[2], b[2], t),
-    ]
-}
-
-fn lerp_rgb3(a: [u8; 3], b: [u8; 3], c: [u8; 3], mid: f32, t: f32) -> [u8; 3] {
-    let t = t.clamp(0.0, 1.0);
-    if t <= mid {
-        lerp_rgb(a, b, t / mid)
-    } else {
-        lerp_rgb(b, c, (t - mid) / (1.0 - mid))
-    }
-}
-
-fn point_in_poly(px: f32, py: f32, pts: &[(f32, f32)]) -> bool {
-    let mut inside = false;
-    let mut j = pts.len() - 1;
-    for i in 0..pts.len() {
-        let (xi, yi) = pts[i];
-        let (xj, yj) = pts[j];
-        let intersects =
-            ((yi > py) != (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) + 1e-6) + xi);
-        if intersects {
-            inside = !inside;
-        }
-        j = i;
-    }
-    inside
-}
-
-fn blend_rgba(dst: &mut [u8; 4], src: [u8; 3], alpha: f32) {
-    let a = alpha.clamp(0.0, 1.0);
-    if a <= 0.0 {
-        return;
-    }
-    let out_a = a + (dst[3] as f32 / 255.0) * (1.0 - a);
-    if out_a <= 0.0 {
-        return;
-    }
-    for c in 0..3 {
-        let sc = src[c] as f32 / 255.0;
-        let dc = dst[c] as f32 / 255.0;
-        let v = (sc * a + dc * (dst[3] as f32 / 255.0) * (1.0 - a)) / out_a;
-        dst[c] = (v * 255.0).round().clamp(0.0, 255.0) as u8;
-    }
-    dst[3] = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
-}
-
-/// Renders `site/assets/mark.svg` geometry on a 256x256 viewBox at `size` x `size`.
-fn render_mark_rgba(size: u32) -> Vec<u8> {
-    const T_POLY: [(f32, f32); 9] = [
-        (62.0, 62.0),
-        (194.0, 62.0),
-        (182.0, 86.0),
-        (142.0, 86.0),
-        (142.0, 140.0),
-        (128.0, 156.0),
-        (114.0, 140.0),
-        (114.0, 86.0),
-        (74.0, 86.0),
-    ];
-    const CHEV_L: [(f32, f32); 4] = [(70.0, 140.0), (82.0, 128.0), (128.0, 174.0), (128.0, 198.0)];
-    const CHEV_R: [(f32, f32); 4] = [
-        (186.0, 140.0),
-        (174.0, 128.0),
-        (128.0, 174.0),
-        (128.0, 198.0),
-    ];
-    let mut buf = vec![0u8; (size as usize) * (size as usize) * 4];
-    let scale = 256.0 / size as f32;
-    let aa = scale * 0.65;
-    for y in 0..size {
-        for x in 0..size {
-            let mut px = [0u8; 4];
-            let mut cov_bg = 0.0f32;
-            let mut cov_rim = 0.0f32;
-            let mut cov_spec = 0.0f32;
-            let mut cov_t = 0.0f32;
-            let mut cov_cl = 0.0f32;
-            let mut cov_cr = 0.0f32;
-            for sy in 0..2 {
-                for sx in 0..2 {
-                    let fx = (x as f32 + 0.25 + 0.5 * sx as f32) * scale;
-                    let fy = (y as f32 + 0.25 + 0.5 * sy as f32) * scale;
-                    let sdf = rounded_rect_sdf(fx, fy, 116.0, 54.0);
-                    cov_bg += (0.5 - sdf / aa).clamp(0.0, 1.0) * 0.25;
-                    let rim = sdf.abs() - 1.5;
-                    cov_rim += (0.5 - rim / aa).clamp(0.0, 1.0) * 0.25;
-                    let d_spec = dist_to_segment(fx, fy, 66.0, 15.0, 190.0, 15.0) - 0.9;
-                    cov_spec += (0.5 - d_spec / aa).clamp(0.0, 1.0) * 0.25;
-                    if point_in_poly(fx, fy, &T_POLY) {
-                        cov_t += 0.25;
-                    }
-                    if point_in_poly(fx, fy, &CHEV_L) {
-                        cov_cl += 0.25;
-                    }
-                    if point_in_poly(fx, fy, &CHEV_R) {
-                        cov_cr += 0.25;
-                    }
-                }
-            }
-            let cx = (x as f32 + 0.5) * scale;
-            let cy = (y as f32 + 0.5) * scale;
-            let ty = ((cy - 12.0) / 232.0).clamp(0.0, 1.0);
-            let bg = lerp_rgb([0x18, 0x1a, 0x22], [0x0b, 0x0c, 0x10], ty);
-            blend_rgba(&mut px, bg, cov_bg);
-
-            // Radial gold core glow
-            let dx = cx - 128.0;
-            let dy = cy - 118.0;
-            let r = (dx * dx + dy * dy).sqrt() / 112.0;
-            if r < 1.0 && cov_bg > 0.0 {
-                let glow_a = (1.0 - r).powi(2) * 0.24 * cov_bg;
-                blend_rgba(&mut px, [0xd4, 0xaf, 0x37], glow_a);
-            }
-
-            let rim_rgb = lerp_rgb3(
-                [0xe5, 0xe7, 0xeb],
-                [0xd4, 0xaf, 0x37],
-                [0x1e, 0x24, 0x30],
-                0.46,
-                ty,
-            );
-            blend_rgba(&mut px, rim_rgb, cov_rim * 0.72);
-            blend_rgba(&mut px, [0xe5, 0xe7, 0xeb], cov_spec * 0.38);
-
-            let t_grad = ((cy - 62.0) / 94.0).clamp(0.0, 1.0);
-            let silver = lerp_rgb3(
-                [0xff, 0xff, 0xff],
-                [0xe5, 0xe7, 0xeb],
-                [0x94, 0xa3, 0xb8],
-                0.52,
-                t_grad,
-            );
-            blend_rgba(&mut px, silver, cov_t);
-
-            let gl_t = (((cx - 70.0) / 58.0) + ((cy - 128.0) / 70.0)) * 0.5;
-            let gold_l = lerp_rgb3(
-                [0xf6, 0xe2, 0x7a],
-                [0xd4, 0xaf, 0x37],
-                [0xa6, 0x7c, 0x1b],
-                0.55,
-                gl_t,
-            );
-            blend_rgba(&mut px, gold_l, cov_cl);
-
-            let gr_t = (((186.0 - cx) / 58.0) + ((cy - 128.0) / 70.0)) * 0.5;
-            let gold_r = lerp_rgb3(
-                [0xe7, 0xc9, 0x68],
-                [0xb8, 0x90, 0x1e],
-                [0x7d, 0x5e, 0x10],
-                0.55,
-                gr_t,
-            );
-            blend_rgba(&mut px, gold_r, cov_cr);
-
-            let idx = ((y * size + x) as usize) * 4;
-            buf[idx..idx + 4].copy_from_slice(&px);
-        }
-    }
-    buf
-}
-
-fn write_favicons(root: &Path) -> Result<(), String> {
-    let assets = root.join("assets");
-    fs::create_dir_all(&assets).map_err(|e| format!("create assets dir: {e}"))?;
-    if let Some(repo_root) = root.parent() {
-        let brand = repo_root.join("brand/assets");
-        let ico_src = brand.join("favicon.ico");
-        let png32_src = brand.join("favicon-32x32.png");
-        let touch_src = brand.join("apple-touch-icon.png");
-        if ico_src.is_file() && png32_src.is_file() && touch_src.is_file() {
-            let ico = fs::read(&ico_src).map_err(|e| format!("read brand favicon.ico: {e}"))?;
-            let png32 =
-                fs::read(&png32_src).map_err(|e| format!("read brand favicon-32x32.png: {e}"))?;
-            let touch = fs::read(&touch_src)
-                .map_err(|e| format!("read brand apple-touch-icon.png: {e}"))?;
-            if ico.len() >= 30
-                && ico[..8] == ICO_PNG_HEADER
-                && ico[22..30] == PNG_MAGIC
-                && png32.starts_with(&PNG_MAGIC)
-                && touch.starts_with(&PNG_MAGIC)
-            {
-                fs::write(root.join("favicon.ico"), ico)
-                    .map_err(|e| format!("write favicon.ico: {e}"))?;
-                fs::write(assets.join("favicon-32x32.png"), png32)
-                    .map_err(|e| format!("write favicon-32x32.png: {e}"))?;
-                fs::write(assets.join("apple-touch-icon.png"), touch)
-                    .map_err(|e| format!("write apple-touch-icon.png: {e}"))?;
-                return Ok(());
-            }
-        }
-    }
-    let png_32 = encode_png_rgba(32, 32, &render_mark_rgba(32));
-    let png_180 = encode_png_rgba(180, 180, &render_mark_rgba(180));
-    let ico = encode_ico_png(&png_32);
-    fs::write(root.join("favicon.ico"), ico).map_err(|e| format!("write favicon.ico: {e}"))?;
-    fs::write(assets.join("favicon-32x32.png"), png_32)
-        .map_err(|e| format!("write favicon-32x32.png: {e}"))?;
-    fs::write(assets.join("apple-touch-icon.png"), png_180)
-        .map_err(|e| format!("write apple-touch-icon.png: {e}"))?;
-    Ok(())
 }
 
 fn verify_favicons(root: &Path) -> Result<(), String> {
@@ -3223,18 +2919,12 @@ fn main() -> ExitCode {
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("site"));
     match args.get(1).map(String::as_str) {
-        Some("favicons") => match write_favicons(&dir) {
-            Ok(()) => {
-                println!(
-                    "tn-site favicons: OK (wrote favicon.ico, favicon-32x32.png, apple-touch-icon.png)"
-                );
-                ExitCode::SUCCESS
-            }
-            Err(err) => {
-                eprintln!("tn-site favicons: FAILED — {err}");
-                ExitCode::FAILURE
-            }
-        },
+        Some("favicons") => {
+            eprintln!(
+                "tn-site favicons: retired; run 'srx-brand sync --repo .' to generate and mirror favicons."
+            );
+            ExitCode::FAILURE
+        }
         Some("check") => match verify_site(&dir) {
             Ok(r) => {
                 let mode = if r.staged { "immutable" } else { "source" };
@@ -3341,16 +3031,9 @@ mod tests {
     }
 
     #[test]
-    fn favicons_are_deterministic_valid_ico_and_png() {
-        let p32_a = encode_png_rgba(32, 32, &render_mark_rgba(32));
-        let p32_b = encode_png_rgba(32, 32, &render_mark_rgba(32));
-        assert_eq!(p32_a, p32_b);
-        assert_eq!(&p32_a[..8], &PNG_MAGIC);
-        let p180 = encode_png_rgba(180, 180, &render_mark_rgba(180));
-        assert_eq!(&p180[..8], &PNG_MAGIC);
-        let ico = encode_ico_png(&p32_a);
-        assert_eq!(&ico[..8], &ICO_PNG_HEADER);
-        assert_eq!(&ico[22..30], &PNG_MAGIC);
+    fn repo_favicons_pass_verification() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../site");
+        assert!(verify_favicons(&root).is_ok());
     }
 
     #[test]

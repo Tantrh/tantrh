@@ -4,3 +4,5 @@
 *.tmp
 
 target/
+.srx/brand-drafts/
+dist/brand/
