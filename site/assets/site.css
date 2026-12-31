@@ -239,8 +239,6 @@ tbody tr:hover td { background: var(--tn-band); }
 @media (max-width: 767px) {
   .nav-primary { display: none; }
   .mobile-menu-btn { display: inline-flex; }
-  .home-band { padding: 44px 0; }
-  .hero-band { padding: 32px 0 44px; }
   .hairline-grid--2, .hairline-grid--3, .receipt-strip, .grid-2, .brand-grid, .footer-cols { grid-template-columns: 1fr; }
   .btn-row .btn { min-height: 44px; }
 }
