@@ -13,7 +13,7 @@ publish = false
 description = "Zero-third-party-dependency pure-Rust static site verifier for tantrh.com."
 
 [dependencies]
-pn-web = { git = "https://github.com/Tantrh/prangri", rev = "800107e02f32d89f40a5040d1168324ca9a0446d" }
+pn-web = { git = "https://github.com/Tantrh/prangri", rev = "717d206ec735e8bf35f72c8785782cee71f47c67" }
 
 [lints.rust]
 unsafe_code = "forbid"
