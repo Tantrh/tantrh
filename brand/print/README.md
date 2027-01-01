@@ -10,7 +10,7 @@ Solid-fill SVG vector masters for stickers and print runs.
 <!-- srx:brand:start:inventory_print -->
 | Path | Bytes | SHA-256 |
 | :--- | ---: | :--- |
-| `brand/print/mark-dark.svg` | 323 | `507ccff6e725` |
-| `brand/print/mark-light.svg` | 324 | `6048d6e062be` |
-| `brand/print/sticker-diecut.svg` | 592 | `a02cb48b9f7b` |
+| `brand/print/mark-dark.svg` | 527 | `cadfddd9acd6` |
+| `brand/print/mark-light.svg` | 528 | `68b6a46b8e79` |
+| `brand/print/sticker-diecut.svg` | 796 | `7618b9cdd20f` |
 <!-- srx:brand:end:inventory_print -->

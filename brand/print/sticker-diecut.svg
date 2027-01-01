@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Die-cut sticker artwork with bleed and cut contour"><g id="artwork"><rect x="10" y="10" width="280" height="280" rx="64" fill="#181A22" /><g transform="translate(22 22)"><g fill="#F8FAFC">
-    <path d="M62 62 H194 L182 86 H142 V140 L128 156 L114 140 V86 H74 Z" />
-    <path d="M70 140 L82 128 L128 174 L174 128 L186 140 L128 198 Z" />
+    <path d="M36 96 L52 78 L62 90 L48 106 Z" />
+    <path d="M220 96 L204 78 L194 90 L208 106 Z" />
+    <path d="M28 110 L46 92 L98 164 L88 178 Z" />
+    <path d="M228 110 L210 92 L158 164 L168 178 Z" />
+    <path d="M56 106 L80 106 L128 178 L176 106 L200 106 L128 214 Z" />
+    <path d="M58 58 H198 L184 86 H146 V136 L128 162 L110 136 V86 H72 Z" />
   </g></g></g><g id="cut-contour"><rect x="22" y="22" width="256" height="256" rx="54" fill="none" stroke="#EC008C" stroke-width="0.5" /></g></svg>

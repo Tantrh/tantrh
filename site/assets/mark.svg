@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Tantrh geometric mark">
-  <rect x="12" y="12" width="232" height="232" rx="54" fill="#181A22" stroke="#181A22" stroke-width="3" />
-  <path d="M62 62 H194 L182 86 H142 V140 L128 156 L114 140 V86 H74 Z" fill="#F8FAFC" />
-  <path d="M70 140 L82 128 L128 174 L128 198 Z" fill="#F6E27A" />
-  <path d="M186 140 L174 128 L128 174 L128 198 Z" fill="#B8901E" />
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="#181A22" />
+  <path d="M36 96 L52 78 L62 90 L48 106 Z" fill="#94A3B8" />
+  <path d="M220 96 L204 78 L194 90 L208 106 Z" fill="#94A3B8" />
+  <path d="M28 110 L46 92 L98 164 L88 178 Z" fill="#94A3B8" />
+  <path d="M228 110 L210 92 L158 164 L168 178 Z" fill="#94A3B8" />
+  <path d="M56 106 L80 106 L128 178 L128 214 Z" fill="#F6E27A" />
+  <path d="M200 106 L176 106 L128 178 L128 214 Z" fill="#B8901E" />
+  <path d="M80 106 L128 178 L176 106" fill="none" stroke="#0B0C10" stroke-width="3" stroke-linejoin="round" />
+  <path d="M58 58 H198 L184 86 H146 V136 L128 162 L110 136 V86 H72 Z" fill="#F8FAFC" />
+  <path d="M78 68 H178 L172 76 H134 V134 L128 144 L122 134 V76 H84 Z" fill="#181A22" />
+  <path d="M128 76 L131 82 V132 L128 138 L125 132 V82 Z" fill="#D4AF37" />
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="none" stroke="#D4AF37" stroke-width="4" />
 </svg>
