@@ -10,9 +10,9 @@ All raster assets follow `brand/manifest.yaml` and derive icons from `brand/mast
 <!-- srx:brand:start:inventory_social -->
 | Path | Size | Channel Key | Register | Bytes |
 | :--- | :--- | :--- | :--- | ---: |
-| `brand/social/avatar-mark-512.png` | 512x512 | active | A | 100904 |
-| `brand/social/linkedin-banner-foundry.jpg` | 1584x396 | active | A | 46341 |
-| `brand/social/og-foundry-1200x630.jpg` | 1200x630 | active | A | 66158 |
-| `brand/social/x-header-foundry.jpg` | 1500x500 | active | A | 59086 |
-| `brand/social/youtube-banner-foundry.jpg` | 2560x1440 | active | A | 147234 |
+| `brand/social/avatar-mark-512.png` | 512x512 | active | A | 114965 |
+| `brand/social/linkedin-banner-foundry.jpg` | 1584x396 | active | A | 50902 |
+| `brand/social/og-foundry-1200x630.jpg` | 1200x630 | active | A | 71858 |
+| `brand/social/x-header-foundry.jpg` | 1500x500 | active | A | 65060 |
+| `brand/social/youtube-banner-foundry.jpg` | 2560x1440 | active | A | 152609 |
 <!-- srx:brand:end:inventory_social -->

@@ -10,7 +10,7 @@
 <!-- srx:brand:start:inventory_wallpapers -->
 | Path | Class | Size | Bytes |
 | :--- | :--- | :--- | ---: |
-| `brand/wallpapers/desktop-tantrh-foundry-2560x1440.jpg` | generated | 2560x1440 | 162647 |
-| `brand/wallpapers/mobile-tantrh-foundry-1290x2796.jpg` | generated | 1290x2796 | 153060 |
-| `brand/wallpapers/ultrawide-tantrh-foundry-3440x1440.jpg` | generated | 3440x1440 | 198459 |
+| `brand/wallpapers/desktop-tantrh-foundry-2560x1440.jpg` | generated | 2560x1440 | 186780 |
+| `brand/wallpapers/mobile-tantrh-foundry-1290x2796.jpg` | generated | 1290x2796 | 174071 |
+| `brand/wallpapers/ultrawide-tantrh-foundry-3440x1440.jpg` | generated | 3440x1440 | 222528 |
 <!-- srx:brand:end:inventory_wallpapers -->

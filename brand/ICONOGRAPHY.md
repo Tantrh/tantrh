@@ -20,16 +20,16 @@ The Tantrh emblem represents the parent systems lab behind `Sharbh`, `Shulni`, `
 <!-- srx:brand:start:inventory_assets -->
 | Path | Size | Bytes | SHA-256 |
 | :--- | :--- | ---: | :--- |
-| `brand/assets/apple-touch-icon.png` | 180x180 | 20212 | `ddcebef1915a` |
-| `brand/assets/favicon-32x32.png` | 32x32 | 1659 | `9d81eff7b3f8` |
-| `brand/assets/favicon.ico` | 32x32 | 1681 | `10132f311083` |
-| `brand/assets/foundry-hero.jpg` | 1344x756 | 55295 | `af69ddc03d41` |
-| `brand/assets/icon.jpg` | 512x512 | 25743 | `bbf72db89da4` |
+| `brand/assets/apple-touch-icon.png` | 180x180 | 23914 | `8f8ea3ee1d0d` |
+| `brand/assets/favicon-32x32.png` | 32x32 | 1716 | `ceefd42e0e8a` |
+| `brand/assets/favicon.ico` | 32x32 | 1738 | `a85c2638310f` |
+| `brand/assets/foundry-hero.jpg` | 1344x756 | 65156 | `d75c3e80f20f` |
+| `brand/assets/icon.jpg` | 512x512 | 32128 | `f0bdd109dbaf` |
 | `brand/assets/lockup-dark.svg` | vector | 18509 | `2fd2fc0d8265` |
 | `brand/assets/lockup-light.svg` | vector | 18510 | `2a2fd56d7ee8` |
 | `brand/assets/mark-light.svg` | vector | 470 | `a7d984884ad0` |
 | `brand/assets/mark.svg` | vector | 470 | `78ac6ebb3fb1` |
 | `brand/assets/mono.svg` | vector | 321 | `5c39d270c07e` |
-| `brand/assets/social-banner.jpg` | 1200x630 | 56500 | `ac14604b4c11` |
-| `brand/assets/social-preview.png` | 1280x640 | 117753 | `2e5878a4cbbf` |
+| `brand/assets/social-banner.jpg` | 1200x630 | 62233 | `2cefe08ed2a7` |
+| `brand/assets/social-preview.png` | 1280x640 | 124989 | `9c1ae4ab91b3` |
 <!-- srx:brand:end:inventory_assets -->
