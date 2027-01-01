@@ -3457,7 +3457,7 @@ mod tests {
         let nx_sha = hex_lower(&sha256(pn_web::NX_COMPONENTS_CSS.as_bytes()));
         assert_eq!(
             nx_sha,
-            "aa513e8a40e37b284da2c1f066db0352e49ad332b9244db097719f343c0de74e"
+            "d7f3e5af898cfd7d6af5b146f7e68eaa565b8b5f05fa52b26f6d89c88c27e668"
         );
         assert!(
             parity.contains(&format!("nx_css_sha256: \"{nx_sha}\"")),
@@ -3518,7 +3518,7 @@ mod tests {
         assert_eq!(spec.schema_version, 1);
         assert_eq!(
             spec.nx_css_sha256,
-            "aa513e8a40e37b284da2c1f066db0352e49ad332b9244db097719f343c0de74e"
+            "d7f3e5af898cfd7d6af5b146f7e68eaa565b8b5f05fa52b26f6d89c88c27e668"
         );
         assert_eq!(spec.site_css_gzip_cap_bytes, 20_480);
         assert_eq!(spec.nx_css_gzip_cap_bytes, 10_240);
