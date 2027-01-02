@@ -1,7 +1,7 @@
 schema_version: 1
-nx_css_sha256: "c20f5d79a1bacc744b70174c94b8787dd2842c37dd1f6a40ec7a62d75f858381"
+nx_css_sha256: "fc5e985af06b58bd106e1c1dae69be2fa21e416f4a43561c60dc3d766fb47478"
 allowed_nx_css_sha256:
-  - "c20f5d79a1bacc744b70174c94b8787dd2842c37dd1f6a40ec7a62d75f858381"
+  - "fc5e985af06b58bd106e1c1dae69be2fa21e416f4a43561c60dc3d766fb47478"
 site_css_gzip_cap_bytes: 20480
 nx_css_gzip_cap_bytes: 10240
 tier1_js_bytes: 0
