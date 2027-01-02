@@ -1,3 +1,19 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./brand/assets/lockup-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./brand/assets/lockup-light.svg" />
+    <img src="./brand/assets/lockup-dark.svg" width="460" alt="Tantrh horizontal wordmark lockup: metallic T-V crest with TANTRH Local-First Systems Lab wordmark" />
+  </picture>
+</p>
+
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-B8901E?style=flat-square" alt="License: Apache-2.0" /></a>
+  <a href="https://tantrh.com"><img src="https://img.shields.io/badge/Hub-tantrh.com-181A22?style=flat-square" alt="Hub: tantrh.com" /></a>
+  <a href="./facts.yaml"><img src="https://img.shields.io/badge/Status-v0.0.1_%C2%B7_Pre--GA-8A6A10?style=flat-square" alt="Status: v0.0.1 Pre-GA" /></a>
+  <a href="https://github.com/Tantrh/tantrh/actions/workflows/deploy.yml"><img src="https://github.com/Tantrh/tantrh/actions/workflows/deploy.yml/badge.svg" alt="Deploy status" /></a>
+  <a href="https://github.com/Tantrh/tantrh/actions/workflows/parity.yml"><img src="https://github.com/Tantrh/tantrh/actions/workflows/parity.yml/badge.svg" alt="Parity status" /></a>
+</p>
+
 # Tantrh (`tantrh.com`)
 
 * **Author:** Sarvex ☠ Jatasra (@sarvex)
