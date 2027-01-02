@@ -25,11 +25,11 @@ The Tantrh emblem represents the parent systems lab behind `Sharbh`, `Shulni`, `
 | `brand/assets/favicon.ico` | 32x32 | 1738 | `a85c2638310f` |
 | `brand/assets/foundry-hero.jpg` | 1344x756 | 65156 | `d75c3e80f20f` |
 | `brand/assets/icon.jpg` | 512x512 | 32128 | `f0bdd109dbaf` |
-| `brand/assets/lockup-dark.svg` | vector | 19115 | `c3e78b26fc90` |
-| `brand/assets/lockup-light.svg` | vector | 19005 | `dc0e2f4aee5e` |
-| `brand/assets/mark-light.svg` | vector | 1070 | `fdfe15dbb488` |
-| `brand/assets/mark.svg` | vector | 1070 | `c69e7cec2ce6` |
-| `brand/assets/mono.svg` | vector | 525 | `fee6bf213d09` |
+| `brand/assets/lockup-dark.svg` | vector | 68508 | `8a04215fad89` |
+| `brand/assets/lockup-light.svg` | vector | 68511 | `57044a4b49b2` |
+| `brand/assets/mark-light.svg` | vector | 50490 | `ac31bf154e45` |
+| `brand/assets/mark.svg` | vector | 50490 | `8b90bd658a25` |
+| `brand/assets/mono.svg` | vector | 6521 | `17faeddda06e` |
 | `brand/assets/social-banner.jpg` | 1200x630 | 62233 | `2cefe08ed2a7` |
 | `brand/assets/social-preview.png` | 1280x640 | 124989 | `9c1ae4ab91b3` |
 <!-- srx:brand:end:inventory_assets -->

@@ -5,7 +5,7 @@ zone1_denylist: brand/zone1-denylist.yaml
 theme_file: brand/tokens.toml
 theme_section: "[anchors.dark]"
 rim_rgb: [212, 175, 55]
-artwork_stops: ["#F6E27A", "#B8901E", "#E5E7EB", "#8A6A10"]
+artwork_stops: ["#D4AF37", "#17171C", "#2B2B2F", "#464442", "#755A2A", "#636464", "#A0803E", "#858482", "#BA9A52", "#9F9D99", "#D9BE77", "#BEBEBE", "#D4AF37", "#DFDFDD", "#F5E4AB"]
 cut_contour: "#EC008C"
 master:
   path: brand/masters/foundry-subject.png
